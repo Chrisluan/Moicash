@@ -1,4 +1,15 @@
-import { ArrowLeftRightIcon, CreditCardIcon, HistoryIcon, LayoutDashboardIcon, TagsIcon, UsersIcon, WalletIcon } from 'lucide-react'
+import {
+  ArrowLeftRightIcon,
+  ChartColumnIcon,
+  CreditCardIcon,
+  HistoryIcon,
+  LayoutDashboardIcon,
+  type LucideIcon,
+  TagsIcon,
+  TargetIcon,
+  UsersIcon,
+  WalletIcon,
+} from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import {
   Sidebar,
@@ -10,15 +21,20 @@ import {
   SidebarMenuItem,
   useSidebar,
 } from '@/components/ui/sidebar'
+import type { Modulo } from '@/features/conta/useAcesso'
 import { SeletorEspaco } from '@/features/espacos/SeletorEspaco'
 import { administra } from '@/features/membros/papeis'
 import type { Esquemas } from '@/lib/api'
 
-const itens = [
+type Item = { titulo: string; caminho: string; Icone: LucideIcon; administrativo: boolean; modulo?: Modulo }
+
+const itens: Item[] = [
   { titulo: 'Visão geral', caminho: '/', Icone: LayoutDashboardIcon, administrativo: false },
   { titulo: 'Lançamentos', caminho: '/lancamentos', Icone: ArrowLeftRightIcon, administrativo: false },
   { titulo: 'Contas', caminho: '/contas', Icone: WalletIcon, administrativo: false },
   { titulo: 'Cartões', caminho: '/cartoes', Icone: CreditCardIcon, administrativo: false },
+  { titulo: 'Metas', caminho: '/metas', Icone: TargetIcon, administrativo: false, modulo: 'metas' },
+  { titulo: 'Relatórios', caminho: '/relatorios', Icone: ChartColumnIcon, administrativo: false, modulo: 'relatorios' },
   { titulo: 'Cadastros', caminho: '/cadastros/categorias', Icone: TagsIcon, administrativo: false },
   { titulo: 'Membros', caminho: '/membros', Icone: UsersIcon, administrativo: true },
   { titulo: 'Auditoria', caminho: '/auditoria', Icone: HistoryIcon, administrativo: true },
@@ -43,6 +59,7 @@ export function MenuLateral({ perfil }: { perfil: Esquemas['Perfil'] }) {
           <SidebarMenu>
             {itens
               .filter(({ administrativo }) => administrador || !administrativo)
+              .filter(({ modulo }) => !modulo || (perfil.acessos[modulo] ?? 'nenhum') !== 'nenhum')
               .map(({ titulo, caminho, Icone }) => (
                 <SidebarMenuItem key={caminho}>
                   <SidebarMenuButton asChild isActive={estaAtivo(pathname, caminho)} tooltip={titulo}>

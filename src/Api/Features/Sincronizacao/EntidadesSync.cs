@@ -155,7 +155,7 @@ public sealed class LancamentoSync(
     protected override async Task PrepararAsync(CancellationToken cancelamento) => hoje = await calendario.HojeAsync(cancelamento);
 
     protected override IQueryable<Lancamento> Completar(IQueryable<Lancamento> consulta) =>
-        consulta.Include(l => l.Itens).Include(l => l.Tags).Include(l => l.Recorrencia).Include(l => l.Fatura).AsSplitQuery();
+        consulta.Include(l => l.Itens).Include(l => l.Tags).Include(l => l.Recorrencia).Include(l => l.Fatura).Include(l => l.Anexos).AsSplitQuery();
 
     protected override bool Visivel(Lancamento entidade) => sessao.PodeLerConta(entidade.ContaId);
 

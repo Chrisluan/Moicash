@@ -48,8 +48,14 @@ public sealed class ServicoExtrato(
     public async Task<Saldos> SaldosAsync(DateOnly? ate, CancellationToken cancelamento)
     {
         sessao.Exigir(Modulo.Lancamentos, NivelAcesso.Leitura);
-        await using var retrato = await contexto.Database.BeginTransactionAsync(
-            System.Data.IsolationLevel.RepeatableRead, cancelamento);
+        return await CalcularSaldosAsync(ate, cancelamento);
+    }
+
+    public async Task<Saldos> CalcularSaldosAsync(DateOnly? ate, CancellationToken cancelamento)
+    {
+        await using var retrato = contexto.Database.CurrentTransaction is null
+            ? await contexto.Database.BeginTransactionAsync(System.Data.IsolationLevel.RepeatableRead, cancelamento)
+            : null;
         var hoje = await calendario.HojeAsync(cancelamento);
         var limite = ate ?? new DateOnly(hoje.Year, hoje.Month, 1).AddMonths(1).AddDays(-1);
         var legiveis = sessao.ContasLegiveis();

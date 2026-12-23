@@ -41,6 +41,7 @@ public static class RegistroInfra
 
     public static void AdicionarInfraWeb(this IServiceCollection servicos, string pastaDados)
     {
+        servicos.AddSingleton(new ArmazemAnexos(pastaDados));
         servicos.AddDataProtection()
             .SetApplicationName("financas")
             .PersistKeysToFileSystem(new DirectoryInfo(Path.Combine(pastaDados, "chaves")));

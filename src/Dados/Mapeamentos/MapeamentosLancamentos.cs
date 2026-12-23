@@ -54,6 +54,7 @@ public sealed class MapeamentoLancamento : IEntityTypeConfiguration<Lancamento>
         builder.HasIndex(l => new { l.TenantId, l.RecorrenciaId, l.Seq }).IsUnique();
         builder.HasIndex(l => new { l.TenantId, l.Data, l.Ordem, l.Id });
         builder.HasIndex(l => new { l.TenantId, l.ContaId, l.Data });
+        builder.HasIndex(l => new { l.TenantId, l.DataCompetencia });
     }
 }
 

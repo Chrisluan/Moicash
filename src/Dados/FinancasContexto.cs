@@ -1,10 +1,13 @@
 using System.Linq.Expressions;
 using Dados.Mapeamentos;
 using Dominio.Acesso;
+using Dominio.Anexos;
+using Dominio.Avisos;
 using Dominio.Cadastros;
 using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Lancamentos;
+using Dominio.Metas;
 using Dominio.Sincronizacao;
 using Dominio.Trabalhos;
 using Microsoft.EntityFrameworkCore;
@@ -56,6 +59,14 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<LancamentoItem> LancamentoItens => Set<LancamentoItem>();
 
     public DbSet<LancamentoTag> LancamentoTags => Set<LancamentoTag>();
+
+    public DbSet<Meta> Metas => Set<Meta>();
+
+    public DbSet<Anexo> Anexos => Set<Anexo>();
+
+    public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
+
+    public DbSet<Preferencia> Preferencias => Set<Preferencia>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 

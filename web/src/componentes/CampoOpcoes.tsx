@@ -10,9 +10,10 @@ type Propriedades<T extends FieldValues> = {
   rotulo: string
   opcoes: Opcao[]
   vazio?: string
+  aoMudar?: () => void
 }
 
-export function CampoOpcoes<T extends FieldValues>({ controle, nome, rotulo, opcoes, vazio }: Propriedades<T>) {
+export function CampoOpcoes<T extends FieldValues>({ controle, nome, rotulo, opcoes, vazio, aoMudar }: Propriedades<T>) {
   const id = useId()
   return (
     <Controller
@@ -21,7 +22,16 @@ export function CampoOpcoes<T extends FieldValues>({ controle, nome, rotulo, opc
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={id}>{rotulo}</FieldLabel>
-          <Seletor id={id} valor={field.value} aoMudar={field.onChange} opcoes={opcoes} vazio={vazio} />
+          <Seletor
+            id={id}
+            valor={field.value}
+            aoMudar={(valor) => {
+              field.onChange(valor)
+              aoMudar?.()
+            }}
+            opcoes={opcoes}
+            vazio={vazio}
+          />
           <FieldError errors={[fieldState.error]} />
         </Field>
       )}

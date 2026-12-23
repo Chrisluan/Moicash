@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
+import { JanelaAnexos } from '@/features/anexos/JanelaAnexos'
 import { nomeCompleto } from '@/features/cadastros/opcoes'
 import { useCadastro } from '@/features/cadastros/recursos'
 import { usePodeEditar } from '@/features/conta/useAcesso'
@@ -57,8 +58,15 @@ export function ListaLancamentos({ filtros, vazio }: { filtros: Filtros; vazio: 
         </Button>
       )}
       {janela?.acao === 'excluir' && <ExcluirLancamento lancamento={janela.lancamento} aoFechar={fechar} />}
+      {janela?.acao === 'anexos' && (
+        <JanelaAnexos
+          lancamento={lancamentos.find(({ id }) => id === janela.lancamento.id) ?? janela.lancamento}
+          podeEditar={podeEditar}
+          aoFechar={fechar}
+        />
+      )}
       <JanelaLancamento
-        aberta={janela !== undefined && janela.acao !== 'excluir'}
+        aberta={janela?.acao === 'editar' || janela?.acao === 'clonar'}
         aoMudar={fechar}
         lancamento={janela?.lancamento}
         clonar={janela?.acao === 'clonar'}

@@ -1,16 +1,76 @@
-import { Vazio } from '@/componentes/Estados'
+import { SlidersHorizontalIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Button } from '@/components/ui/button'
+import { Carregando, Falha, Vazio } from '@/componentes/Estados'
+import { JanelaEdicao } from '@/componentes/JanelaEdicao'
+import { usePreferencias } from '@/features/avisos/usePreferencias'
+import { useCadastro } from '@/features/cadastros/recursos'
 import { usePerfil } from '@/features/conta/usePerfil'
+import { ConfigurarPainel } from '@/features/inicio/ConfigurarPainel'
+import { CartaoQuadro } from '@/features/inicio/CartaoQuadro'
+import { quadros } from '@/features/inicio/quadros'
 
 export function PaginaInicio() {
   const { data: perfil } = usePerfil()
+  if (perfil?.espacoAtual) return <Painel />
   return (
     <>
       <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
-      {perfil?.espacoAtual ? (
-        <Vazio titulo="Nenhum dado por aqui" descricao="Seus saldos e vencimentos vão aparecer nesta tela." />
-      ) : (
-        <Vazio titulo="Selecione um espaço" descricao="Escolha ou crie um espaço no menu lateral para continuar." />
+      <Vazio titulo="Selecione um espaço" descricao="Escolha ou crie um espaço no menu lateral para continuar." />
+    </>
+  )
+}
+
+function Painel() {
+  const [configurando, setConfigurando] = useState(false)
+  const { data: preferencias } = usePreferencias()
+  const fechar = () => setConfigurando(false)
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Visão geral</h1>
+        {preferencias && (
+          <Button variant="outline" onClick={() => setConfigurando(true)}>
+            <SlidersHorizontalIcon />
+            Personalizar
+          </Button>
+        )}
+      </div>
+      <Conteudo />
+      {preferencias && (
+        <JanelaEdicao
+          aberta={configurando}
+          aoMudar={fechar}
+          titulo="Personalizar visão geral"
+          descricao="Escolha os quadros e a ordem em que aparecem."
+        >
+          <ConfigurarPainel preferencias={preferencias} aoSalvar={fechar} />
+        </JanelaEdicao>
       )}
     </>
+  )
+}
+
+function Conteudo() {
+  const { data: perfil } = usePerfil()
+  const { data: preferencias, error: erroPreferencias, refetch: lerPreferencias } = usePreferencias()
+  const { data: contas, error: erroContas, refetch: lerContas } = useCadastro('contas')
+  const erro = erroPreferencias ?? erroContas
+  if (erro) return <Falha erro={erro} aoTentar={() => void Promise.all([lerPreferencias(), lerContas()])} />
+  if (!preferencias || !contas) return <Carregando />
+  if (contas.length === 0) {
+    return <Vazio titulo="Nenhum dado por aqui" descricao="Cadastre uma conta e lance receitas e despesas para ver seus números." />
+  }
+
+  const visiveis = preferencias.painel.filter((quadro) =>
+    quadros[quadro].modulos.some((modulo) => (perfil?.acessos[modulo] ?? 'nenhum') !== 'nenhum'),
+  )
+  if (visiveis.length === 0) return <Vazio titulo="Nenhum quadro visível" descricao="Use Personalizar para escolher o que aparece aqui." />
+  return (
+    <div className="gap-4 lg:columns-2">
+      {visiveis.map((quadro) => (
+        <CartaoQuadro key={quadro} quadro={quadro} />
+      ))}
+    </div>
   )
 }

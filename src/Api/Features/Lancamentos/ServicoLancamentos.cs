@@ -48,6 +48,23 @@ public sealed class ServicoLancamentos(
         return new PaginaLancamentos(visiveis.ConvertAll(l => LancamentoResumo.De(l, hoje)), proximo);
     }
 
+    public async Task<List<LancamentoResumo>> ListarTodosAsync(
+        ConsultaLancamentos consulta,
+        int maximo,
+        CancellationToken cancelamento)
+    {
+        sessao.Exigir(Modulo.Lancamentos, NivelAcesso.Leitura);
+        var hoje = await calendario.HojeAsync(cancelamento);
+        var filtrados = await FiltrarAsync(acervo.Visiveis(), consulta, hoje, cancelamento);
+        if (await filtrados.CountAsync(cancelamento) > maximo)
+        {
+            throw ErroAplicacao.Invalido("exportacao_grande", $"Escolha um período com até {maximo} lançamentos");
+        }
+
+        var itens = await filtrados.AsNoTracking().OrderBy(l => l.Data).ThenBy(l => l.Ordem).ThenBy(l => l.Id).ToListAsync(cancelamento);
+        return itens.ConvertAll(l => LancamentoResumo.De(l, hoje));
+    }
+
     public Task<LancamentoResumo> ObterAsync(Guid id, CancellationToken cancelamento)
     {
         sessao.Exigir(Modulo.Lancamentos, NivelAcesso.Leitura);

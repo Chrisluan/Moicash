@@ -6,7 +6,7 @@ import { api, type Esquemas, exigir } from '@/lib/api'
 import { formatarDataHora } from '@/lib/formatos'
 
 const acoes: Record<Esquemas['AcaoAuditoria'], string> = { criar: 'Criou', editar: 'Editou', excluir: 'Excluiu' }
-const entidades: Record<string, string> = { membro: 'membro', convite: 'convite', tag: 'tag', conta: 'conta', cartao: 'cartão', fatura: 'fatura', categoria: 'categoria', centro: 'centro', projeto: 'projeto', contato: 'contato', lancamento: 'lançamento', lancamento_item: 'item de lançamento', recorrencia: 'recorrência' }
+const entidades: Record<string, string> = { membro: 'membro', convite: 'convite', tag: 'tag', conta: 'conta', cartao: 'cartão', fatura: 'fatura', categoria: 'categoria', centro: 'centro', projeto: 'projeto', contato: 'contato', lancamento: 'lançamento', lancamento_item: 'item de lançamento', recorrencia: 'recorrência', meta: 'meta', anexo: 'anexo' }
 
 export function PaginaAuditoria() {
   return (

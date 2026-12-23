@@ -1,14 +1,20 @@
+using Api.Features.Anexos;
 using Api.Features.Auditoria;
 using Api.Features.Autenticacao;
+using Api.Features.Avisos;
 using Api.Features.Cadastros;
 using Api.Features.Cartoes;
 using Api.Features.MinhaConta;
 using Api.Features.Espacos;
 using Api.Features.Lancamentos;
 using Api.Features.Membros;
+using Api.Features.Metas;
+using Api.Features.Relatorios;
 using Api.Features.Sincronizacao;
 using Api.Infra;
+using Api.Infra.Trabalhos;
 using Dominio.Cadastros;
+using Dominio.Metas;
 
 namespace Api.Features;
 
@@ -42,8 +48,22 @@ public static class Registro
         servicos.AddScoped<ServicoSituacao>();
         servicos.AddScoped<ServicoLote>();
         servicos.AddScoped<ServicoExtrato>();
-        servicos.AddSingleton<CompletadorSeries>();
-        servicos.AddHostedService<TrabalhoSeries>();
+        servicos.AddScoped<ServicoAnexos>();
+        servicos.AddScoped<ServicoMetas>();
+        servicos.AddScoped<ServicoAcompanhamento>();
+        servicos.AddScoped<RegistrosFinanceiros>();
+        servicos.AddScoped<NomesCadastros>();
+        servicos.AddScoped<ServicoRelatorios>();
+        servicos.AddScoped<ServicoFluxo>();
+        servicos.AddScoped<ServicoPendencias>();
+        servicos.AddScoped<ServicoExportacao>();
+        servicos.AddScoped<ServicoPreferencias>();
+        servicos.AddScoped<ServicoNotificacoes>();
+        servicos.AddScoped<GeradorLembretes>();
+        servicos.AdicionarRotina<CompletadorSeries>();
+        servicos.AdicionarRotina<RotinaLembretes>();
+        servicos.AdicionarRotina<LimpezaAnexos>();
+        servicos.AddHostedService<TrabalhoRotinas>();
         servicos.AddScoped<ServicoSync>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoContas, Conta, DadosConta, ContaResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoCategorias, Categoria, DadosCategoria, CategoriaResumo>>();
@@ -51,6 +71,7 @@ public static class Registro
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoProjetos, Projeto, DadosProjeto, ProjetoResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoContatos, Contato, DadosContato, ContatoResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoTags, Tag, DadosTag, TagResumo>>();
+        servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoMetas, Meta, DadosMeta, MetaResumo>>();
         servicos.AddScoped<IEntidadeSync, CartaoSync>();
         servicos.AddScoped<IEntidadeSync, FaturaSync>();
         servicos.AddScoped<IEntidadeSync, LancamentoSync>();
@@ -68,6 +89,17 @@ public static class Registro
         api.MapearCadastros();
         api.MapearCartoes();
         api.MapearLancamentos();
+        api.MapearAnexos();
+        api.MapearMetas();
+        api.MapearRelatorios();
+        api.MapearAvisos();
         api.MapearSincronizacao();
+    }
+
+    private static void AdicionarRotina<T>(this IServiceCollection servicos)
+        where T : Rotina
+    {
+        servicos.AddSingleton<T>();
+        servicos.AddSingleton<Rotina>(s => s.GetRequiredService<T>());
     }
 }

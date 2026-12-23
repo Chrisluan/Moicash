@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Carregando } from '@/componentes/Estados'
+import { Lembretes } from '@/features/avisos/Lembretes'
 import { DadosPessoais } from '@/features/conta/DadosPessoais'
 import { SessoesAtivas } from '@/features/conta/SessoesAtivas'
 import { TrocarSenha } from '@/features/conta/TrocarSenha'
@@ -17,6 +18,11 @@ export function PaginaConta() {
       <Secao titulo="Dados">
         <DadosPessoais perfil={perfil} />
       </Secao>
+      {perfil.espacoAtual && (
+        <Secao titulo="Lembretes">
+          <Lembretes />
+        </Secao>
+      )}
       <Secao titulo="Verificação em duas etapas">
         <VerificacaoDuasEtapas ativa={perfil.mfaAtivo} />
       </Secao>

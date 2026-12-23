@@ -6,6 +6,7 @@ using Dominio.Acesso;
 using Dominio.Cadastros;
 using Dominio.Comum;
 using Dominio.Lancamentos;
+using Dominio.Metas;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Features.Cadastros;
@@ -31,12 +32,14 @@ public abstract class ServicoCadastro<T, TDados, TResumo>(FinancasContexto conte
     where TDados : IDadosCadastro
     where TResumo : IResumoCadastro
 {
-    public bool PodeLer =>
+    public virtual bool PodeLer =>
         sessao.Nivel(Modulo.Cadastros) >= NivelAcesso.Leitura || sessao.Nivel(Modulo.Lancamentos) >= NivelAcesso.Leitura;
 
     protected FinancasContexto Contexto => contexto;
 
     protected SessaoAtual Sessao => sessao;
+
+    protected virtual Modulo ModuloDono => Modulo.Cadastros;
 
     protected virtual int TamanhoNome => Cadastro.TamanhoNomePadrao;
 
@@ -110,7 +113,7 @@ public abstract class ServicoCadastro<T, TDados, TResumo>(FinancasContexto conte
 
     protected async Task<TRetorno> GravarAsync<TRetorno>(Func<Task<TRetorno>> acao, CancellationToken cancelamento)
     {
-        sessao.Exigir(Modulo.Cadastros, NivelAcesso.Escrita);
+        sessao.Exigir(ModuloDono, NivelAcesso.Escrita);
         return await contexto.ComTravaAsync(sessao.Membro.TenantId, acao, cancelamento);
     }
 
@@ -169,6 +172,7 @@ public abstract class ServicoCadastroMesclavel<T, TDados, TResumo>(FinancasConte
                 serie.Modelo = serie.Modelo!.Trocar(id, destinoId);
             }
 
+            await MoverMetasAsync(id, destinoId, cancelamento);
             Contexto.Remove(origem);
             await Contexto.SaveChangesAsync(cancelamento);
             return Resumir(destino);
@@ -176,13 +180,27 @@ public abstract class ServicoCadastroMesclavel<T, TDados, TResumo>(FinancasConte
         cancelamento);
 
     protected override async Task<bool> EmUsoAsync(Guid id, CancellationToken cancelamento) =>
-        await UsadosPor(id).AnyAsync(cancelamento);
+        await UsadosPor(id).AnyAsync(cancelamento) || await MetasDe(id).AnyAsync(cancelamento);
 
     protected abstract IQueryable<Lancamento> UsadosPor(Guid id);
 
     protected abstract void Trocar(Lancamento lancamento, Guid origem, Guid destino);
 
     protected virtual Task MoverAsync(T origem, T destino, CancellationToken cancelamento) => Task.CompletedTask;
+
+    private IQueryable<Meta> MetasDe(Guid id) =>
+        Contexto.Metas.Where(m => m.CategoriaId == id || m.CentroId == id || m.ProjetoId == id);
+
+    private async Task MoverMetasAsync(Guid origem, Guid destino, CancellationToken cancelamento)
+    {
+        var movidas = await MetasDe(origem).ToListAsync(cancelamento);
+        var existentes = await MetasDe(destino).ToListAsync(cancelamento);
+        movidas.ForEach(m => m.Trocar(origem, destino));
+        if (movidas.Exists(m => existentes.Exists(m.Sobrepoe)))
+        {
+            throw ErroAplicacao.Conflito("meta_sobreposta", "Os dois cadastros têm metas no mesmo período. Ajuste uma delas antes de mesclar");
+        }
+    }
 
     private Task<List<Lancamento>> AfetadosAsync(Guid id, CancellationToken cancelamento) =>
         UsadosPor(id).Include(l => l.Itens).Include(l => l.Tags).AsSplitQuery().ToListAsync(cancelamento);

@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using Dominio.Anexos;
 using Dominio.Cartoes;
 using Dominio.Lancamentos;
 
@@ -77,6 +78,11 @@ public sealed record SerieResumo(Guid Id, int Seq, TipoRecorrencia Tipo, Frequen
 
 public sealed record FaturaDoLancamento(Guid Id, Guid CartaoId, DateOnly Competencia, bool Escolhida, bool Fechada);
 
+public sealed record AnexoResumo(Guid Id, string Nome, string TipoConteudo, long TamanhoBytes)
+{
+    public static AnexoResumo De(Anexo anexo) => new(anexo.Id, anexo.Nome, anexo.TipoConteudo, anexo.TamanhoBytes);
+}
+
 public sealed record LancamentoResumo(
     Guid Id,
     long Rev,
@@ -96,7 +102,8 @@ public sealed record LancamentoResumo(
     SerieResumo? Serie,
     FaturaDoLancamento? Fatura,
     IReadOnlyList<ItemResumo> Itens,
-    IReadOnlyList<Guid> TagIds)
+    IReadOnlyList<Guid> TagIds,
+    IReadOnlyList<AnexoResumo> Anexos)
 {
     public static LancamentoResumo De(Lancamento lancamento, DateOnly hoje) => new(
         lancamento.Id,
@@ -129,7 +136,8 @@ public sealed record LancamentoResumo(
             i.ContaDestinoId,
             i.ValorDestinoCentavos,
             i.ConciliadoDestinoEm is not null)).ToList(),
-        lancamento.Tags.Select(t => t.TagId).ToList());
+        lancamento.Tags.Select(t => t.TagId).ToList(),
+        lancamento.Anexos.Where(a => a.ExcluidoEm is null).OrderBy(a => a.Id).Select(AnexoResumo.De).ToList());
 }
 
 public sealed record ConsultaLancamentos(

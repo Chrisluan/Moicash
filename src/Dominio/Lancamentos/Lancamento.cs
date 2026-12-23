@@ -1,3 +1,4 @@
+using Dominio.Anexos;
 using Dominio.Cartoes;
 using Dominio.Comum;
 
@@ -63,6 +64,8 @@ public sealed class Lancamento : EntidadeTenant
     public List<LancamentoItem> Itens { get; } = [];
 
     public List<LancamentoTag> Tags { get; } = [];
+
+    public List<Anexo> Anexos { get; } = [];
 
     public IEnumerable<LancamentoItem> ItensAtivos => Itens.Where(i => i.ExcluidoEm is null).OrderBy(i => i.Posicao);
 

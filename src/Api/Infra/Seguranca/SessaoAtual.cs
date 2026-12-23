@@ -26,6 +26,8 @@ public sealed class SessaoAtual
         membro = membroAtual;
     }
 
+    public void AssumirMembro(Membro membroAtual) => membro = membroAtual;
+
     public NivelAcesso Nivel(Modulo modulo) => Permissoes.Nivel(Membro.Papel, Membro.Permissoes, modulo);
 
     public void Exigir(Modulo modulo, NivelAcesso minimo)

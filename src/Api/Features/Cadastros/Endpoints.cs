@@ -17,7 +17,7 @@ public static class Endpoints
         rotas.MapearMesclavel<ServicoTags, Tag, DadosTag, TagResumo>("tags");
     }
 
-    private static RouteGroupBuilder MapearCadastro<TServico, T, TDados, TResumo>(this IEndpointRouteBuilder rotas, string recurso)
+    public static RouteGroupBuilder MapearCadastro<TServico, T, TDados, TResumo>(this IEndpointRouteBuilder rotas, string recurso)
         where TServico : ServicoCadastro<T, TDados, TResumo>
         where T : Cadastro, new()
         where TDados : IDadosCadastro

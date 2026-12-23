@@ -15,6 +15,9 @@ public sealed class EmailsCapturados : IEnviadorEmail
 
     public void Enfileirar(MensagemEmail mensagem) => mensagens.Enqueue(mensagem);
 
+    public int Contar(string para, string trecho) =>
+        mensagens.Count(m => m.Para == para && m.Texto.Contains(trecho, StringComparison.Ordinal));
+
     public string UltimoToken(string para, string pagina)
     {
         var texto = mensagens.Last(m => m.Para == para && m.Texto.Contains(pagina, StringComparison.Ordinal)).Texto;
@@ -115,6 +118,16 @@ public sealed class Cliente
         await ExigirAsync(resposta, HttpStatusCode.OK);
         var token = (await CorpoAsync(resposta)).GetProperty("token").GetString();
         await ExigirAsync(await convidado.PostAsync("/api/convites/aceitar", new { token }), HttpStatusCode.NoContent);
+        return convidado;
+    }
+
+    public async Task<Cliente> RestringirAsync(ServidorTeste servidor, object permissoes, Dictionary<Guid, string> contas)
+    {
+        var convidado = await ConvidarAsync(await servidor.NovoCliente().CadastrarAsync(), "leitor");
+        var membro = await MembroAsync(convidado.Email);
+        await ExigirAsync(
+            await EnviarAsync(HttpMethod.Put, $"/api/membros/{Id(membro)}", Rev(membro), new { papel = "personalizado", permissoes, contas }),
+            HttpStatusCode.OK);
         return convidado;
     }
 

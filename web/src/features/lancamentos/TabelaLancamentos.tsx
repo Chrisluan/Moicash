@@ -1,4 +1,6 @@
 import { type ColumnDef, type OnChangeFn, type RowSelectionState, rowSelectionFeature, tableFeatures, useTable } from '@tanstack/react-table'
+import { PaperclipIcon } from 'lucide-react'
+import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { type Abrir, AcoesLancamento } from '@/features/lancamentos/AcoesLancamento'
@@ -36,7 +38,7 @@ function resumirItens({ itens }: Lancamento, { contas, categorias }: Nomes) {
   return categorias.get(categoriaId ?? '') ?? 'Sem categoria'
 }
 
-function Descricao({ lancamento, nomes }: { lancamento: Lancamento; nomes: Nomes }) {
+function Descricao({ lancamento, nomes, aoAbrir }: { lancamento: Lancamento; nomes: Nomes; aoAbrir: Abrir }) {
   const { serie, fatura, estornado, estornoDeId } = lancamento
   const detalhes = [
     resumirItens(lancamento, nomes),
@@ -47,9 +49,21 @@ function Descricao({ lancamento, nomes }: { lancamento: Lancamento; nomes: Nomes
     estornoDeId && 'Estorno',
   ]
   return (
-    <div className="min-w-0">
-      <p className="truncate font-medium">{lancamento.descricao}</p>
-      <p className="truncate text-sm text-muted-foreground">{detalhes.filter(Boolean).join(' · ')}</p>
+    <div className="flex min-w-0 items-center gap-2">
+      <div className="min-w-0">
+        <p className="truncate font-medium">{lancamento.descricao}</p>
+        <p className="truncate text-sm text-muted-foreground">{detalhes.filter(Boolean).join(' · ')}</p>
+      </div>
+      {lancamento.anexos.length > 0 && (
+        <Button
+          variant="ghost"
+          size="icon"
+          aria-label={`Ver anexos de ${lancamento.descricao}`}
+          onClick={() => aoAbrir('anexos', lancamento)}
+        >
+          <PaperclipIcon />
+        </Button>
+      )}
     </div>
   )
 }
@@ -69,7 +83,7 @@ export function TabelaLancamentos({ lancamentos, nomes, podeEditar, selecao, aoS
   const celular = useIsMobile()
   const colunas: Coluna[] = [
     { id: 'data', header: 'Data', cell: ({ row }) => formatarData(row.original.dataEfetiva ?? row.original.dataPrevista) },
-    { id: 'descricao', header: 'Descrição', cell: ({ row }) => <Descricao lancamento={row.original} nomes={nomes} /> },
+    { id: 'descricao', header: 'Descrição', cell: ({ row }) => <Descricao lancamento={row.original} nomes={nomes} aoAbrir={aoAbrir} /> },
     { id: 'conta', header: 'Conta', cell: ({ row }) => nomes.contas.get(row.original.contaId)?.nome },
     { id: 'status', header: 'Situação', cell: ({ row }) => <SeloStatus status={row.original.status} /> },
     { id: 'valor', header: 'Valor', cell: ({ row }) => <Valor lancamento={row.original} nomes={nomes} /> },
@@ -97,7 +111,7 @@ export function TabelaLancamentos({ lancamentos, nomes, podeEditar, selecao, aoS
               />
             )}
             <div className="min-w-0 flex-1">
-              <Descricao lancamento={linha.original} nomes={nomes} />
+              <Descricao lancamento={linha.original} nomes={nomes} aoAbrir={aoAbrir} />
               <p className="text-sm text-muted-foreground">
                 {formatarData(linha.original.dataEfetiva ?? linha.original.dataPrevista)}
               </p>

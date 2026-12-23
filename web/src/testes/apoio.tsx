@@ -20,8 +20,16 @@ export const perfil: Esquemas['Perfil'] = {
   emailConfirmado: true,
   mfaAtivo: false,
   espacoAtual: espaco,
-  acessos: { lancamentos: 'escrita', cadastros: 'escrita' },
+  acessos: { lancamentos: 'escrita', cadastros: 'escrita', metas: 'escrita', relatorios: 'escrita' },
   espacos: [espaco],
+}
+export const preferencias: Esquemas['PreferenciasResumo'] = {
+  rev: 0,
+  painel: ['saldos', 'pendencias', 'faturas', 'metas', 'evolucao', 'categorias'],
+  avisarVencimentos: true,
+  avisarPorEmail: false,
+  antecedenciaDias: 1,
+  hora: 8,
 }
 export const semSessao = { status: 401, corpo: { codigo: 'nao_autenticado' } }
 
@@ -32,7 +40,7 @@ export function responder(rota: string, ...lista: Resposta[]) {
 async function buscar(entrada: RequestInfo | URL) {
   const requisicao = entrada as Request
   const rota = `${requisicao.method} ${new URL(requisicao.url).pathname}`
-  const texto = await requisicao.text()
+  const texto = requisicao.headers.get('Content-Type') === 'application/json' ? await requisicao.text() : ''
   enviadas.push({ rota, corpo: texto ? JSON.parse(texto) : null, app: requisicao.headers.get('X-App') })
   const lista = respostas.get(rota) ?? [{ status: 404, corpo: { codigo: 'nao_encontrado' } }]
   const { status = 200, corpo } = lista.length > 1 ? lista.shift()! : lista[0]
@@ -59,6 +67,9 @@ export function prepararServidor() {
     respostas.clear()
     enviadas.length = 0
     responder('GET /api/eu', { corpo: perfil })
+    responder('GET /api/preferencias', { corpo: preferencias })
+    responder('GET /api/notificacoes', { corpo: { itens: [], naoLidas: 0, proximo: null } })
+    responder('GET /api/contas', { corpo: { itens: [], proximo: null } })
     vi.stubGlobal('fetch', buscar)
   })
 }

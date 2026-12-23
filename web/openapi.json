@@ -778,6 +778,418 @@
         }
       }
     },
+    "/api/lancamentos/{id}/anexos": {
+      "post": {
+        "tags": [
+          "Anexos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "arquivo"
+                ],
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "arquivo": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "anexoId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnexoResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/anexos/{id}": {
+      "get": {
+        "tags": [
+          "Anexos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Anexos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/metas/acompanhamento": {
+      "get": {
+        "tags": [
+          "Metas"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AcompanhamentoMeta"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lancamentos/exportar": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "De",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Ate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ContaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "CategoriaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "CentroId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ProjetoId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ContatoId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "TagId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "FaturaId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Tipo",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Status",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Busca",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/preferencias": {
+      "get": {
+        "tags": [
+          "Avisos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Avisos"
+        ],
+        "parameters": [
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosPreferencias"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreferenciasResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes": {
+      "get": {
+        "tags": [
+          "Avisos"
+        ],
+        "parameters": [
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "limite",
+            "in": "query",
+            "schema": {
+              "maximum": 50,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 20
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaNotificacoes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/notificacoes/{id}/ler": {
+      "post": {
+        "tags": [
+          "Avisos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/notificacoes/ler-todas": {
+      "post": {
+        "tags": [
+          "Avisos"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/contas": {
       "get": {
         "tags": [
@@ -2853,6 +3265,562 @@
         }
       }
     },
+    "/api/metas": {
+      "get": {
+        "tags": [
+          "Metas"
+        ],
+        "parameters": [
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfMetaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Metas"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosMeta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/metas/{id}": {
+      "get": {
+        "tags": [
+          "Metas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Metas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosMeta"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MetaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Metas"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/relatorios/resumo": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "De",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Regime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Agrupar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Moeda",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "BRL"
+            }
+          },
+          {
+            "name": "SomenteConfirmados",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResumoPeriodo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorios/itens": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "De",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Regime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Agrupar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Moeda",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "BRL"
+            }
+          },
+          {
+            "name": "SomenteConfirmados",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "GrupoId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "SemGrupo",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaItens"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorios/fluxo": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "moeda",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FluxoCaixa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorios/balanco": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "data",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "moeda",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Balanco"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorios/pendencias": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "Ate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Moeda",
+            "in": "query",
+            "schema": {
+              "maxLength": 3,
+              "minLength": 0,
+              "type": "string"
+            }
+          },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Pendencias"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/relatorios/exportar/{relatorio}": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "relatorio",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "De",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Regime",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Agrupar",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Moeda",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "default": "BRL"
+            }
+          },
+          {
+            "name": "SomenteConfirmados",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/sync": {
       "get": {
         "tags": [
@@ -2955,6 +3923,49 @@
           "excluir"
         ]
       },
+      "AcompanhamentoMeta": {
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "teto",
+          "moeda",
+          "planejadoCentavos",
+          "confirmadoCentavos",
+          "projetadoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoMeta"
+          },
+          "teto": {
+            "type": "boolean"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "planejadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "projetadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "AjusteFimDeSemana": {
         "enum": [
           "manter",
@@ -2975,6 +3986,76 @@
             "format": "uuid"
           },
           "rev": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "AnexoResumo": {
+        "required": [
+          "id",
+          "nome",
+          "tipoConteudo",
+          "tamanhoBytes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipoConteudo": {
+            "type": "string"
+          },
+          "tamanhoBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "Balanco": {
+        "required": [
+          "moeda",
+          "data",
+          "ativos",
+          "passivos",
+          "totalAtivosCentavos",
+          "totalPassivosCentavos",
+          "patrimonioCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "ativos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContaBalanco"
+            }
+          },
+          "passivos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContaBalanco"
+            }
+          },
+          "totalAtivosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalPassivosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "patrimonioCentavos": {
             "type": "integer",
             "format": "int64"
           }
@@ -3159,6 +4240,31 @@
               "null",
               "integer"
             ],
+            "format": "int64"
+          }
+        }
+      },
+      "ContaBalanco": {
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "saldoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoConta"
+          },
+          "saldoCentavos": {
+            "type": "integer",
             "format": "int64"
           }
         }
@@ -3946,6 +5052,74 @@
           }
         }
       },
+      "DadosMeta": {
+        "required": [
+          "nome",
+          "tipo",
+          "valorCentavos",
+          "inicio"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoMeta"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "categoriaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "centroId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "projetoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "moeda": {
+            "type": "string",
+            "default": "BRL"
+          },
+          "arquivada": {
+            "type": "boolean",
+            "default": false
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "DadosOrdem": {
         "required": [
           "ids"
@@ -3960,6 +5134,38 @@
               "type": "string",
               "format": "uuid"
             }
+          }
+        }
+      },
+      "DadosPreferencias": {
+        "required": [
+          "painel",
+          "avisarVencimentos",
+          "avisarPorEmail",
+          "antecedenciaDias",
+          "hora"
+        ],
+        "type": "object",
+        "properties": {
+          "painel": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuadroPainel"
+            }
+          },
+          "avisarVencimentos": {
+            "type": "boolean"
+          },
+          "avisarPorEmail": {
+            "type": "boolean"
+          },
+          "antecedenciaDias": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hora": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -4355,6 +5561,34 @@
           }
         }
       },
+      "FluxoCaixa": {
+        "required": [
+          "moeda",
+          "saldoInicialCentavos",
+          "saldoFinalCentavos",
+          "meses"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "saldoInicialCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoFinalCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesFluxo"
+            }
+          }
+        }
+      },
       "FormaPagamento": {
         "enum": [
           "dinheiro",
@@ -4379,6 +5613,52 @@
           "semestral",
           "anual"
         ]
+      },
+      "GrupoResumo": {
+        "required": [
+          "id",
+          "nome",
+          "receitasCentavos",
+          "despesasCentavos",
+          "resultadoCentavos",
+          "porMesCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "receitasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "porMesCentavos": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          }
+        }
+      },
+      "IFormFile": {
+        "type": "string",
+        "format": "binary"
       },
       "ItemResumo": {
         "required": [
@@ -4461,7 +5741,8 @@
           "serie",
           "fatura",
           "itens",
-          "tagIds"
+          "tagIds",
+          "anexos"
         ],
         "type": "object",
         "properties": {
@@ -4571,6 +5852,12 @@
               "type": "string",
               "format": "uuid"
             }
+          },
+          "anexos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AnexoResumo"
+            }
           }
         }
       },
@@ -4644,6 +5931,129 @@
           }
         }
       },
+      "LinhaItem": {
+        "required": [
+          "id",
+          "lancamentoId",
+          "data",
+          "descricao",
+          "contaId",
+          "categoriaId",
+          "contatoId",
+          "tipo",
+          "valorCentavos",
+          "confirmado"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lancamentoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "contaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "categoriaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "contatoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoItem"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "confirmado": {
+            "type": "boolean"
+          }
+        }
+      },
+      "LinhaPendencia": {
+        "required": [
+          "id",
+          "lancamentoId",
+          "cartaoId",
+          "data",
+          "vencida",
+          "descricao",
+          "contaId",
+          "contatoId",
+          "moeda",
+          "valorCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "lancamentoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cartaoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "vencida": {
+            "type": "boolean"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "contaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contatoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "LoteSync": {
         "required": [
           "operacoes"
@@ -4707,6 +6117,145 @@
             "additionalProperties": {
               "$ref": "#/components/schemas/NivelAcesso"
             }
+          }
+        }
+      },
+      "MesFluxo": {
+        "required": [
+          "mes",
+          "receitasCentavos",
+          "despesasCentavos",
+          "faturasCentavos",
+          "transferenciasCentavos",
+          "saldoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "receitasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "faturasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "transferenciasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MesResumo": {
+        "required": [
+          "mes",
+          "receitasCentavos",
+          "despesasCentavos",
+          "resultadoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "receitasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MetaResumo": {
+        "required": [
+          "id",
+          "rev",
+          "nome",
+          "tipo",
+          "valorCentavos",
+          "inicio",
+          "fim",
+          "categoriaId",
+          "centroId",
+          "projetoId",
+          "moeda",
+          "arquivada"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoMeta"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inicio": {
+            "type": "string",
+            "format": "date"
+          },
+          "fim": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "categoriaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "centroId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "projetoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "arquivada": {
+            "type": "boolean"
           }
         }
       },
@@ -4820,6 +6369,39 @@
           "escrita"
         ]
       },
+      "NotificacaoResumo": {
+        "required": [
+          "id",
+          "tipo",
+          "data",
+          "titulo",
+          "texto",
+          "lida"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoNotificacao"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          },
+          "lida": {
+            "type": "boolean"
+          }
+        }
+      },
       "OpcoesAutenticacao": {
         "required": [
           "emailAtivo"
@@ -4888,6 +6470,27 @@
           }
         }
       },
+      "PaginaItens": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaItem"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "PaginaLancamentos": {
         "required": [
           "itens",
@@ -4906,6 +6509,33 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PaginaNotificacoes": {
+        "required": [
+          "itens",
+          "naoLidas",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/NotificacaoResumo"
+            }
+          },
+          "naoLidas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -5041,6 +6671,28 @@
           }
         }
       },
+      "PaginaOfMetaResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MetaResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "PaginaOfProjetoResumo": {
         "required": [
           "itens",
@@ -5116,6 +6768,39 @@
           "personalizado"
         ]
       },
+      "Pendencias": {
+        "required": [
+          "ate",
+          "totais",
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "ate": {
+            "type": "string",
+            "format": "date"
+          },
+          "totais": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TotalPendencias"
+            }
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaPendencia"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "Perfil": {
         "required": [
           "usuarioId",
@@ -5169,6 +6854,43 @@
           }
         }
       },
+      "PreferenciasResumo": {
+        "required": [
+          "rev",
+          "painel",
+          "avisarVencimentos",
+          "avisarPorEmail",
+          "antecedenciaDias",
+          "hora"
+        ],
+        "type": "object",
+        "properties": {
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "painel": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/QuadroPainel"
+            }
+          },
+          "avisarVencimentos": {
+            "type": "boolean"
+          },
+          "avisarPorEmail": {
+            "type": "boolean"
+          },
+          "antecedenciaDias": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "hora": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ProjetoResumo": {
         "required": [
           "id",
@@ -5209,6 +6931,16 @@
             "type": "boolean"
           }
         }
+      },
+      "QuadroPainel": {
+        "enum": [
+          "saldos",
+          "pendencias",
+          "faturas",
+          "metas",
+          "evolucao",
+          "categorias"
+        ]
       },
       "RegistroResumo": {
         "required": [
@@ -5352,6 +7084,46 @@
             ]
           },
           "atual": {}
+        }
+      },
+      "ResumoPeriodo": {
+        "required": [
+          "moeda",
+          "receitasCentavos",
+          "despesasCentavos",
+          "resultadoCentavos",
+          "meses",
+          "grupos"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "receitasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesResumo"
+            }
+          },
+          "grupos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrupoResumo"
+            }
+          }
         }
       },
       "SaldoConta": {
@@ -5580,6 +7352,20 @@
           "indefinido"
         ]
       },
+      "TipoMeta": {
+        "enum": [
+          "categoria",
+          "centro",
+          "projeto",
+          "economia",
+          "investimento"
+        ]
+      },
+      "TipoNotificacao": {
+        "enum": [
+          "vencimentos"
+        ]
+      },
       "TipoRecorrencia": {
         "enum": [
           "parcelada",
@@ -5638,6 +7424,47 @@
             "format": "int64"
           }
         }
+      },
+      "TotalPendencias": {
+        "required": [
+          "moeda",
+          "quantidadeVencidas",
+          "quantidadeAVencer",
+          "pagarVencidoCentavos",
+          "pagarAVencerCentavos",
+          "receberVencidoCentavos",
+          "receberAVencerCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "quantidadeVencidas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "quantidadeAVencer": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "pagarVencidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pagarAVencerCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "receberVencidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "receberAVencerCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       }
     }
   },
@@ -5659,6 +7486,18 @@
     },
     {
       "name": "Lancamentos"
+    },
+    {
+      "name": "Anexos"
+    },
+    {
+      "name": "Metas"
+    },
+    {
+      "name": "Relatorios"
+    },
+    {
+      "name": "Avisos"
     },
     {
       "name": "Cadastros"

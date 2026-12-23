@@ -1,5 +1,6 @@
 import { useDeferredValue } from 'react'
 import { Input } from '@/components/ui/input'
+import { Exportar } from '@/componentes/Exportar'
 import { NavegadorMes } from '@/componentes/NavegadorMes'
 import { Seletor } from '@/componentes/Seletor'
 import { useFiltros } from '@/componentes/useFiltros'
@@ -8,6 +9,7 @@ import { useCadastro } from '@/features/cadastros/recursos'
 import { ListaLancamentos } from '@/features/lancamentos/ListaLancamentos'
 import { opcoesStatus, opcoesTipo } from '@/features/lancamentos/rotulos'
 import type { Filtros } from '@/features/lancamentos/useLancamentos'
+import { api, exigir } from '@/lib/api'
 import { limitesDoMes } from '@/lib/formatos'
 
 export function PaginaLancamentos() {
@@ -31,7 +33,15 @@ export function PaginaLancamentos() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Lançamentos</h1>
-        <NavegadorMes mes={mes} aoMudar={(novo) => mudar('mes', novo)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <NavegadorMes mes={mes} aoMudar={(novo) => mudar('mes', novo)} />
+          <Exportar
+            nome={`lancamentos-${mes}`}
+            buscar={(formato) =>
+              exigir(api.GET('/api/lancamentos/exportar', { params: { query: { ...filtros, formato } }, parseAs: 'blob' }))
+            }
+          />
+        </div>
       </div>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">
         <Input

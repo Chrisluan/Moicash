@@ -33,6 +33,25 @@ public sealed class ConsultasGlobais(FinancasContexto contexto)
             .Distinct()
             .ToListAsync(cancelamento);
 
+    public Task<List<Guid>> TenantsComAnexoSemLancamentoAsync(CancellationToken cancelamento)
+    {
+        var lancamentos = contexto.Lancamentos.IgnoreQueryFilters([Filtros.Tenant]);
+        return contexto.Anexos
+            .IgnoreQueryFilters([Filtros.Tenant])
+            .Where(a => !lancamentos.Any(l => l.TenantId == a.TenantId && l.Id == a.LancamentoId))
+            .Select(a => a.TenantId)
+            .Distinct()
+            .ToListAsync(cancelamento);
+    }
+
+    public Task<List<Guid>> TenantsComVencimentoAsync(DateOnly limite, CancellationToken cancelamento) =>
+        contexto.Lancamentos
+            .IgnoreQueryFilters([Filtros.Tenant])
+            .Where(l => l.ConfirmadoEm == null && l.Data <= limite)
+            .Select(l => l.TenantId)
+            .Union(contexto.Cartoes.IgnoreQueryFilters([Filtros.Tenant]).Where(c => c.ContaPagamentoId != null).Select(c => c.TenantId))
+            .ToListAsync(cancelamento);
+
     private IQueryable<Membro> MembrosDoUsuario(Guid usuarioId) =>
         contexto.Membros.IgnoreQueryFilters([Filtros.Tenant]).AsNoTracking().Where(m => m.UsuarioId == usuarioId);
 }

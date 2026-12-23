@@ -3,7 +3,7 @@ using Dominio.Trabalhos;
 using Microsoft.EntityFrameworkCore;
 using MySqlConnector;
 
-namespace Api.Infra;
+namespace Api.Infra.Trabalhos;
 
 public static class ReservaTrabalho
 {

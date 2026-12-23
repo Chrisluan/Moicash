@@ -1,6 +1,7 @@
 import { Navigate, Outlet, useLocation } from 'react-router'
 import { SidebarInset, SidebarProvider, SidebarTrigger } from '@/components/ui/sidebar'
 import { Carregando, Falha } from '@/componentes/Estados'
+import { Sino } from '@/features/avisos/Sino'
 import { semSessao, usePerfil } from '@/features/conta/usePerfil'
 import { NovoLancamento } from '@/features/lancamentos/NovoLancamento'
 import { MenuLateral } from '@/layout/MenuLateral'
@@ -22,11 +23,14 @@ export function Estrutura() {
 
   return (
     <SidebarProvider>
-      <MenuLateral perfil={perfil} />
+      <div className="contents print:hidden">
+        <MenuLateral perfil={perfil} />
+      </div>
       <SidebarInset className="min-w-0">
-        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background px-4">
+        <header className="sticky top-0 z-10 flex h-14 items-center gap-2 border-b bg-background px-4 print:hidden">
           <SidebarTrigger />
           <div className="ml-auto flex items-center gap-2">
+            {perfil.espacoAtual && <Sino />}
             <SeletorTema />
             <MenuUsuario nome={perfil.nome} />
             {perfil.acessos.lancamentos === 'escrita' && <NovoLancamento />}

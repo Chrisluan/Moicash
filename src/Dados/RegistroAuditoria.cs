@@ -27,6 +27,11 @@ public static class RegistroAuditoria
 
     public static Auditoria? Criar(EntityEntry<EntidadeTenant> entrada, ContextoAtual atual, DateTime agora)
     {
+        if (entrada.Metadata.ClrType.GetCustomAttribute<NaoAuditarAttribute>() is not null)
+        {
+            return null;
+        }
+
         var acao = AcaoDe(entrada);
         var propriedades = entrada.Properties
             .Where(p => DeveAuditar(p) && (acao != AcaoAuditoria.Editar || p.IsModified))

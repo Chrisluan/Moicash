@@ -51,6 +51,7 @@ const lancamento: Esquemas['LancamentoResumo'] = {
     },
   ],
   tagIds: [],
+  anexos: [{ id: 'a1', nome: 'recibo.pdf', tipoConteudo: 'application/pdf', tamanhoBytes: 2048 }],
 }
 
 const moeda = (centavos: number) => formatarMoeda(centavos).replace(/\s/g, ' ')
@@ -71,8 +72,8 @@ async function escolher(campo: string, opcao: string) {
 test('nova despesa parcelada digita centavos e envia valor negativo', async () => {
   cadastrar()
   responder('POST /api/lancamentos', { corpo: lancamento })
-  abrir()
-  await screen.findByText('Nenhum dado por aqui')
+  abrir('/contas')
+  await screen.findByRole('heading', { name: 'Contas' })
   await userEvent.keyboard('n')
 
   await userEvent.type(await screen.findByLabelText('Descrição'), 'Geladeira')
@@ -97,8 +98,8 @@ test('nova despesa parcelada digita centavos e envia valor negativo', async () =
 test('transferência exige conta de destino', async () => {
   cadastrar({ contas: [conta, { ...conta, id: 'c2', nome: 'Carteira' }] })
   responder('POST /api/lancamentos', { corpo: lancamento })
-  abrir()
-  await screen.findByText('Nenhum dado por aqui')
+  abrir('/contas')
+  await screen.findByRole('heading', { name: 'Contas' })
   await userEvent.keyboard('n')
 
   await userEvent.type(await screen.findByLabelText('Descrição'), 'Saque')
@@ -236,4 +237,17 @@ test('cadastro em uso mostra o motivo da recusa', async () => {
 
 test('limites do mês respeitam ano bissexto', () => {
   expect(limitesDoMes('2028-02')).toEqual({ de: '2028-02-01', ate: '2028-02-29' })
+})
+
+test('anexos do lançamento aparecem e podem ser excluídos', async () => {
+  cadastrar()
+  responder('GET /api/lancamentos', pagina(lancamento))
+  responder('DELETE /api/anexos/a1', {})
+  abrir('/lancamentos?mes=2026-12')
+  await userEvent.click(await screen.findByRole('button', { name: 'Ver anexos de Compra da semana' }))
+  const janela = within(await screen.findByRole('dialog', { name: 'Anexos' }))
+  expect(janela.getByText('2 KB')).toBeInTheDocument()
+  expect(janela.getByLabelText('Enviar arquivo')).toBeEnabled()
+  await userEvent.click(janela.getByRole('button', { name: 'Excluir recibo.pdf' }))
+  await waitFor(() => expect(enviadas.map(({ rota }) => rota)).toContain('DELETE /api/anexos/a1'))
 })
