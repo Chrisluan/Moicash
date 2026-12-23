@@ -3420,6 +3420,71 @@
         }
       }
     },
+    "/api/copia": {
+      "get": {
+        "tags": [
+          "Copias"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Copias"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "arquivo"
+                ],
+                "type": "object",
+                "properties": {
+                  "arquivo": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoRestauracao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/importacoes/modelo": {
       "get": {
         "tags": [
@@ -7964,6 +8029,38 @@
           }
         }
       },
+      "ResultadoRestauracao": {
+        "required": [
+          "lancamentos",
+          "cadastros",
+          "recorrencias",
+          "anexos",
+          "jaExistiam"
+        ],
+        "type": "object",
+        "properties": {
+          "lancamentos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cadastros": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recorrencias": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "anexos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "jaExistiam": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
       "ResultadoSync": {
         "required": [
           "opId",
@@ -8524,6 +8621,9 @@
     },
     {
       "name": "Cartoes"
+    },
+    {
+      "name": "Copias"
     },
     {
       "name": "Importacoes"

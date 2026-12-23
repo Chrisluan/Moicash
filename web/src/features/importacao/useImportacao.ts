@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 import { useInvalidarFinancas } from '@/features/cadastros/recursos'
 import { api, ErroApi, type Esquemas, exigir } from '@/lib/api'
@@ -6,10 +6,12 @@ import { api, ErroApi, type Esquemas, exigir } from '@/lib/api'
 export type Linha = Esquemas['LinhaPrevia']
 export type Escolha = 'criar' | 'casar' | 'ignorar'
 export type Resultado = Esquemas['ResultadoImportacao']
+export type ResultadoCopia = Esquemas['ResultadoRestauracao']
 export type Envio = { arquivo: File; contaId: string; inverter: boolean }
 export type Decisao = { linha: Linha; escolha: Escolha; categoriaId: string | null }
 
 const TAMANHO_MAXIMO = 5 * 1024 * 1024
+const TAMANHO_MAXIMO_COPIA = 500 * 1024 * 1024 - 64 * 1024
 const LOTE = 100
 
 export function usePrevia(aoLer: (linhas: Linha[]) => void) {
@@ -28,6 +30,22 @@ export function usePrevia(aoLer: (linhas: Linha[]) => void) {
       )
     },
     onSuccess: ({ linhas }) => aoLer(linhas),
+  })
+}
+
+export function useRestaurar(aoTerminar: (resultado: ResultadoCopia) => void) {
+  const consultas = useQueryClient()
+  return useMutation({
+    mutationFn: async (arquivo: File) => {
+      if (arquivo.size > TAMANHO_MAXIMO_COPIA) throw new ErroApi(400, 'tamanho_invalido', 'Envie um arquivo de até 500 MB')
+      const corpo = new FormData()
+      corpo.append('arquivo', arquivo)
+      return exigir(api.POST('/api/copia', { body: { arquivo: arquivo.name }, bodySerializer: () => corpo }))
+    },
+    onSuccess: async (resultado) => {
+      aoTerminar(resultado)
+      await consultas.invalidateQueries()
+    },
   })
 }
 

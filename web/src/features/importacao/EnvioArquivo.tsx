@@ -11,18 +11,23 @@ import { AvisoErro } from '@/componentes/Estados'
 import { Seletor } from '@/componentes/Seletor'
 import { opcoesDe } from '@/features/cadastros/opcoes'
 import { useCadastro } from '@/features/cadastros/recursos'
-import { type Linha, usePrevia } from '@/features/importacao/useImportacao'
+import { type Linha, type ResultadoCopia, usePrevia, useRestaurar } from '@/features/importacao/useImportacao'
 import { api, exigir, mensagemDe } from '@/lib/api'
 import { baixar } from '@/lib/baixar'
 
-export function EnvioArquivo({ aoLer }: { aoLer: (linhas: Linha[]) => void }) {
+type Propriedades = { aoLer: (linhas: Linha[]) => void; aoRestaurar: (resultado: ResultadoCopia) => void }
+
+export function EnvioArquivo({ aoLer, aoRestaurar }: Propriedades) {
   const id = useId()
   const [arquivo, setArquivo] = useState<File>()
   const [contaId, setContaId] = useState('')
   const [inverter, setInverter] = useState(false)
   const { data: contas } = useCadastro('contas')
   const { data: cartoes } = useCadastro('cartoes')
-  const { mutate, error, isPending } = usePrevia(aoLer)
+  const previa = usePrevia(aoLer)
+  const restauracao = useRestaurar(aoRestaurar)
+  const ehCopia = arquivo?.name.toLowerCase().endsWith('.zip') === true
+  const { error, isPending } = ehCopia ? restauracao : previa
   const { mutate: baixarModelo, isPending: baixando } = useMutation({
     mutationFn: async () => {
       const conteudo: unknown = await exigir(api.GET('/api/importacoes/modelo', { parseAs: 'blob' }))
@@ -38,7 +43,9 @@ export function EnvioArquivo({ aoLer }: { aoLer: (linhas: Linha[]) => void }) {
       className="flex max-w-xl flex-col gap-4"
       onSubmit={(evento) => {
         evento.preventDefault()
-        if (arquivo) mutate({ arquivo, contaId, inverter })
+        if (!arquivo) return
+        if (ehCopia) restauracao.mutate(arquivo)
+        else previa.mutate({ arquivo, contaId, inverter })
       }}
     >
       <Field>
@@ -46,27 +53,36 @@ export function EnvioArquivo({ aoLer }: { aoLer: (linhas: Linha[]) => void }) {
         <Input
           id={`${id}-arquivo`}
           type="file"
-          accept=".ofx,.ofc,.csv,.txt,.xlsx,.qif"
+          accept=".ofx,.ofc,.csv,.txt,.xlsx,.qif,.zip"
           onChange={({ target }) => setArquivo(target.files?.[0])}
         />
         <FieldDescription>
-          Extrato do banco em OFX, OFC ou QIF, ou planilha CSV ou XLSX. Até 5 MB e 2.000 lançamentos. O arquivo de Exportar também
-          serve.
+          Extrato do banco em OFX, OFC ou QIF, ou planilha CSV ou XLSX, até 5 MB e 2.000 lançamentos. A cópia completa (ZIP) de
+          Exportar também serve.
         </FieldDescription>
       </Field>
-      <Field>
-        <FieldLabel htmlFor={`${id}-conta`}>Conta</FieldLabel>
-        <Seletor id={`${id}-conta`} valor={contaId} aoMudar={setContaId} opcoes={semRepetir} vazio="Usar a conta do arquivo" />
-        <FieldDescription>Extrato de banco precisa de uma conta. Planilha com a coluna Conta dispensa.</FieldDescription>
-      </Field>
-      <div className="flex items-center gap-2">
-        <Switch id={`${id}-inverter`} checked={inverter} onCheckedChange={setInverter} />
-        <Label htmlFor={`${id}-inverter`}>Inverter sinais (fatura em que a compra vem positiva)</Label>
-      </div>
+      {ehCopia ? (
+        <p className="text-sm text-muted-foreground">
+          A cópia completa traz contas, cartões, categorias, metas, repetições e lançamentos de uma vez. Cadastros com o mesmo nome são
+          aproveitados, lançamentos que já existem aqui não mudam e nada é apagado. Só o dono ou um administrador pode importar.
+        </p>
+      ) : (
+        <>
+          <Field>
+            <FieldLabel htmlFor={`${id}-conta`}>Conta</FieldLabel>
+            <Seletor id={`${id}-conta`} valor={contaId} aoMudar={setContaId} opcoes={semRepetir} vazio="Usar a conta do arquivo" />
+            <FieldDescription>Extrato de banco precisa de uma conta. Planilha com a coluna Conta dispensa.</FieldDescription>
+          </Field>
+          <div className="flex items-center gap-2">
+            <Switch id={`${id}-inverter`} checked={inverter} onCheckedChange={setInverter} />
+            <Label htmlFor={`${id}-inverter`}>Inverter sinais (fatura em que a compra vem positiva)</Label>
+          </div>
+        </>
+      )}
       <AvisoErro erro={error} />
       <div className="flex flex-wrap gap-2">
         <Button type="submit" disabled={!arquivo || isPending}>
-          {isPending ? 'Lendo…' : 'Conferir arquivo'}
+          {ehCopia ? (isPending ? 'Importando…' : 'Importar cópia completa') : isPending ? 'Lendo…' : 'Conferir arquivo'}
         </Button>
         <Button type="button" variant="outline" disabled={baixando} onClick={() => baixarModelo()}>
           <DownloadIcon />

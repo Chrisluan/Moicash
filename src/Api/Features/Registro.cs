@@ -5,6 +5,7 @@ using Api.Features.Avisos;
 using Api.Features.Cadastros;
 using Api.Features.Cartoes;
 using Api.Features.MinhaConta;
+using Api.Features.Copias;
 using Api.Features.Espacos;
 using Api.Features.Importacoes;
 using Api.Features.Lancamentos;
@@ -52,6 +53,10 @@ public static class Registro
         servicos.AddScoped<ServicoLote>();
         servicos.AddScoped<ServicoExtrato>();
         servicos.AddScoped<ServicoAnexos>();
+        servicos.AddScoped<EsquemaCopia>();
+        servicos.AddScoped<LeitorCopia>();
+        servicos.AddScoped<ServicoCopia>();
+        servicos.AddScoped<ServicoRestauracao>();
         servicos.AddScoped<ServicoPrevia>();
         servicos.AddScoped<ServicoImportacao>();
         servicos.AddScoped<ServicoTransferencias>();
@@ -98,6 +103,7 @@ public static class Registro
         api.MapearCartoes();
         api.MapearLancamentos();
         api.MapearAnexos();
+        api.MapearCopias();
         api.MapearImportacoes();
         api.MapearTransferencias();
         api.MapearMetas();

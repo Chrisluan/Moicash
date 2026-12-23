@@ -3,17 +3,16 @@ import { useDeferredValue } from 'react'
 import { Link } from 'react-router'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
-import { Exportar } from '@/componentes/Exportar'
 import { NavegadorMes } from '@/componentes/NavegadorMes'
 import { Seletor } from '@/componentes/Seletor'
 import { useFiltros } from '@/componentes/useFiltros'
 import { opcoesCategoria, opcoesDe } from '@/features/cadastros/opcoes'
 import { useCadastro } from '@/features/cadastros/recursos'
 import { usePodeEditar } from '@/features/conta/useAcesso'
+import { ExportarLancamentos } from '@/features/lancamentos/ExportarLancamentos'
 import { ListaLancamentos } from '@/features/lancamentos/ListaLancamentos'
 import { opcoesStatus, opcoesTipo } from '@/features/lancamentos/rotulos'
 import type { Filtros } from '@/features/lancamentos/useLancamentos'
-import { api, exigir } from '@/lib/api'
 import { limitesDoMes } from '@/lib/formatos'
 
 export function PaginaLancamentos() {
@@ -48,12 +47,7 @@ export function PaginaLancamentos() {
               </Link>
             </Button>
           )}
-          <Exportar
-            nome={`lancamentos-${mes}`}
-            buscar={(formato) =>
-              exigir(api.GET('/api/lancamentos/exportar', { params: { query: { ...filtros, formato } }, parseAs: 'blob' }))
-            }
-          />
+          <ExportarLancamentos mes={mes} filtros={filtros} />
         </div>
       </div>
       <div className="grid grid-cols-2 gap-2 lg:grid-cols-5">

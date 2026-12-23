@@ -5,15 +5,17 @@ import { Vazio } from '@/componentes/Estados'
 import { usePodeEditar } from '@/features/conta/useAcesso'
 import { EnvioArquivo } from '@/features/importacao/EnvioArquivo'
 import { Revisao } from '@/features/importacao/Revisao'
-import type { Linha, Resultado } from '@/features/importacao/useImportacao'
+import type { Linha, Resultado, ResultadoCopia } from '@/features/importacao/useImportacao'
 
 export function PaginaImportar() {
   const podeEditar = usePodeEditar('lancamentos')
   const [linhas, setLinhas] = useState<Linha[]>()
   const [resultado, setResultado] = useState<Resultado>()
+  const [copia, setCopia] = useState<ResultadoCopia>()
   const recomecar = () => {
     setLinhas(undefined)
     setResultado(undefined)
+    setCopia(undefined)
   }
 
   return (
@@ -22,19 +24,38 @@ export function PaginaImportar() {
       {!podeEditar ? (
         <Vazio titulo="Sem permissão" descricao="Você precisa poder editar lançamentos para importar." />
       ) : resultado ? (
-        <Conclusao resultado={resultado} aoRecomecar={recomecar} />
+        <Conclusao partes={partesDe(resultado)} aoRecomecar={recomecar} />
+      ) : copia ? (
+        <Conclusao partes={partesDaCopia(copia)} aoRecomecar={recomecar} />
       ) : linhas ? (
         <Revisao linhas={linhas} aoVoltar={recomecar} aoTerminar={setResultado} />
       ) : (
-        <EnvioArquivo aoLer={setLinhas} />
+        <EnvioArquivo aoLer={setLinhas} aoRestaurar={setCopia} />
       )}
     </>
   )
 }
 
-function Conclusao({ resultado: { criados, casados, repetidos }, aoRecomecar }: { resultado: Resultado; aoRecomecar: () => void }) {
+function partesDe({ criados, casados, repetidos }: Resultado) {
   const partes = [`${criados} criados`, `${casados} casados com lançamentos existentes`]
   if (repetidos > 0) partes.push(`${repetidos} já estavam importados`)
+  return partes
+}
+
+const contar = (quantidade: number, singular: string, plural: string) => `${quantidade} ${quantidade === 1 ? singular : plural}`
+
+function partesDaCopia({ lancamentos, cadastros, recorrencias, anexos, jaExistiam }: ResultadoCopia) {
+  const partes = [
+    contar(lancamentos, 'lançamento', 'lançamentos'),
+    contar(cadastros, 'cadastro', 'cadastros'),
+    contar(recorrencias, 'repetição', 'repetições'),
+    contar(anexos, 'anexo', 'anexos'),
+  ]
+  if (jaExistiam > 0) partes.push(contar(jaExistiam, 'lançamento já existia e ficou como estava', 'lançamentos já existiam e ficaram como estavam'))
+  return partes
+}
+
+function Conclusao({ partes, aoRecomecar }: { partes: string[]; aoRecomecar: () => void }) {
   return (
     <div role="status" className="flex flex-col gap-4">
       <Vazio titulo="Importação concluída" descricao={`${partes.join(', ')}.`} />
