@@ -10,6 +10,7 @@ public enum QuadroPainel
     Metas,
     Evolucao,
     Categorias,
+    Ganhos,
 }
 
 [NaoAuditar]

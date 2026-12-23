@@ -13,9 +13,9 @@ public sealed class AvisosTestes(ServidorTeste servidor) : IClassFixture<Servido
         var cliente = await servidor.NovoCliente().CadastrarAsync();
         var padrao = await cliente.LerAsync("/api/preferencias");
         Assert.Equal(0, Cliente.Rev(padrao));
-        Assert.Equal(6, padrao.GetProperty("painel").GetArrayLength());
-        var salvas = await SalvarAsync(cliente, 0, 7, false, ["metas", "saldos"]);
-        Assert.Equal(["metas", "saldos"], salvas.GetProperty("painel").EnumerateArray().Select(q => q.GetString()));
+        Assert.Equal(7, padrao.GetProperty("painel").GetArrayLength());
+        var salvas = await SalvarAsync(cliente, 0, 7, false, ["metas", "saldos", "ganhos"]);
+        Assert.Equal(["metas", "saldos", "ganhos"], salvas.GetProperty("painel").EnumerateArray().Select(q => q.GetString()));
         await Cliente.ExigirAsync(
             await cliente.EnviarAsync(HttpMethod.Put, "/api/preferencias", 0, Preferencias(9, false, [])), HttpStatusCode.PreconditionFailed);
         await Cliente.ExigirAsync(
@@ -24,7 +24,7 @@ public sealed class AvisosTestes(ServidorTeste servidor) : IClassFixture<Servido
             await cliente.EnviarAsync(HttpMethod.Put, "/api/preferencias", Cliente.Rev(salvas), Preferencias(1, false, ["metas", "metas"])),
             HttpStatusCode.BadRequest,
             "painel_invalido");
-        Assert.Equal(6, (await (await servidor.NovoCliente().CadastrarAsync()).LerAsync("/api/preferencias")).GetProperty("painel").GetArrayLength());
+        Assert.Equal(7, (await (await servidor.NovoCliente().CadastrarAsync()).LerAsync("/api/preferencias")).GetProperty("painel").GetArrayLength());
     }
 
     [Fact]

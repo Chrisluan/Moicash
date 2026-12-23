@@ -160,6 +160,30 @@ test('sem nada a pagar, o zero aparece sem sinal', () => {
   expect(numerosPendencias(zerado).map(({ valor }) => valor)).toEqual(Array(4).fill(formatarMoeda(0)))
 })
 
+test('ganhos por categoria separam o já recebido do agendado', async () => {
+  cadastrar()
+  responder('GET /api/preferencias', { corpo: { ...preferencias, painel: ['ganhos'] } })
+  const grupo = { despesasCentavos: 0, resultadoCentavos: 0, porMesCentavos: [] }
+  const total = {
+    ...resumo,
+    receitasCentavos: 70000,
+    grupos: [
+      { ...grupo, id: 'g1', nome: 'Vendas', receitasCentavos: 20000 },
+      { ...grupo, id: 'g2', nome: 'Salário', receitasCentavos: 50000 },
+      { ...grupo, id: 'g3', nome: 'Mercado', receitasCentavos: 0, despesasCentavos: -900 },
+    ],
+  }
+  responder('GET /api/relatorios/resumo', { corpo: total }, { corpo: { ...total, receitasCentavos: 50000 } })
+  abrir('/?mes=2020-02')
+  expect(await screen.findByText('Já recebido')).toBeInTheDocument()
+  expect(screen.getByText('Total com agendados').parentElement).toHaveTextContent(moeda(70000))
+  const nomes = screen.getAllByText(/^(Vendas|Salário|Mercado)$/).map((nome) => nome.textContent)
+  expect(nomes).toEqual(['Salário', 'Vendas'])
+  const consultas = enviadas.filter(({ rota }) => rota === 'GET /api/relatorios/resumo').map(({ consulta }) => consulta)
+  expect(consultas).toHaveLength(2)
+  expect(consultas[1]).toContain('SomenteConfirmados=true')
+})
+
 test('no mês atual, a pagar e receber inclui as atrasadas', async () => {
   cadastrar()
   abrir()

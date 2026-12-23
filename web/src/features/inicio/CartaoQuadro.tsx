@@ -28,6 +28,7 @@ const conteudos: Record<Quadro, (periodo: Periodo) => ReactNode> = {
   metas: Metas,
   evolucao: Evolucao,
   categorias: Categorias,
+  ganhos: Ganhos,
 }
 
 export function CartaoQuadro({ quadro, periodo }: { quadro: Quadro; periodo: Periodo }) {
@@ -169,11 +170,38 @@ function Categorias({ de, ate }: Periodo) {
     <Dados consulta={useResumo({ De: de, Ate: ate, Moeda: principal, Agrupar: 'categoria' })}>
       {({ grupos, moeda }) => {
         const gastos = grupos
-          .filter(({ despesasCentavos }) => despesasCentavos < 0)
-          .toSorted((a, b) => a.despesasCentavos - b.despesasCentavos)
+          .map(({ id, nome, despesasCentavos }) => ({ id, nome, valor: 0 - despesasCentavos }))
+          .filter(({ valor }) => valor > 0)
+          .toSorted((a, b) => b.valor - a.valor)
           .slice(0, MAXIMO)
-        return gastos.length === 0 ? <Nada>Nenhum gasto neste período.</Nada> : <BarrasGrupos grupos={gastos} moeda={moeda} />
+        return gastos.length === 0 ? <Nada>Nenhum gasto neste período.</Nada> : <BarrasGrupos grupos={gastos} moeda={moeda} cor="var(--chart-2)" />
       }}
     </Dados>
+  )
+}
+
+function Ganhos({ de, ate }: Periodo) {
+  const { principal } = useMoedas()
+  const consulta = { De: de, Ate: ate, Moeda: principal, Agrupar: 'categoria' }
+  const { data: total, error: erroTotal, refetch: lerTotal } = useResumo(consulta)
+  const { data: recebido, error: erroRecebido, refetch: lerRecebido } = useResumo({ ...consulta, SomenteConfirmados: true })
+  const erro = erroTotal ?? erroRecebido
+  if (erro) return <Falha erro={erro} aoTentar={() => void Promise.all([lerTotal(), lerRecebido()])} />
+  if (!total || !recebido) return <Carregando />
+  const { grupos, moeda, receitasCentavos } = total
+  const ganhos = grupos
+    .map(({ id, nome, receitasCentavos: valor }) => ({ id, nome, valor }))
+    .filter(({ valor }) => valor !== 0)
+    .toSorted((a, b) => b.valor - a.valor)
+  if (ganhos.length === 0) return <Nada>Nenhum ganho neste período.</Nada>
+  const numeros = [{ rotulo: 'Já recebido', valor: formatarMoeda(recebido.receitasCentavos, moeda) }]
+  if (recebido.receitasCentavos !== receitasCentavos) {
+    numeros.push({ rotulo: 'Total com agendados', valor: formatarMoeda(receitasCentavos, moeda) })
+  }
+  return (
+    <>
+      <ListaNumeros numeros={numeros} />
+      <BarrasGrupos grupos={ganhos} moeda={moeda} cor="var(--chart-1)" />
+    </>
   )
 }
