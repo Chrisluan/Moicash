@@ -1,4 +1,5 @@
 using Api.Features.Cadastros;
+using Api.Features.Cartoes;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Api.Infra.Web;
@@ -17,6 +18,7 @@ public sealed class ServicoLancamentos(
     AcervoLancamentos acervo,
     ValidadorLancamento validador,
     GeradorSeries gerador,
+    AtribuidorFaturas atribuidor,
     CalendarioTenant calendario,
     ServicoCategorias categorias,
     TimeProvider relogio)
@@ -58,15 +60,17 @@ public sealed class ServicoLancamentos(
             ValidadorLancamento.ExigirDatas(dados.DataPrevista, dados.DataEfetiva, dados.DataCompetencia);
             var modelo = await validador.ValidarAsync(dados.ComoModelo(), null, cancelamento);
             var hoje = await calendario.HojeAsync(cancelamento);
-            var lancamento = dados.Recorrencia is { } recorrencia
+            var criados = dados.Recorrencia is { } recorrencia
                 ? CriarSerie(dados, recorrencia, modelo, hoje)
-                : acervo.Novo(dados.Id, modelo, Agora);
+                : [acervo.Novo(dados.Id, modelo, Agora)];
+            var lancamento = criados[0];
             if (dados.Recorrencia is null)
             {
                 lancamento.Datar(dados.DataPrevista, dados.DataCompetencia ?? dados.DataPrevista);
             }
 
             lancamento.Efetivar(dados.DataEfetiva, hoje, Agora);
+            await atribuidor.AtribuirAsync(criados, dados.Fatura, cancelamento);
             await contexto.SaveChangesAsync(cancelamento);
             return await acervo.ResumirAsync(lancamento.Id, cancelamento);
         },
@@ -83,20 +87,24 @@ public sealed class ServicoLancamentos(
             ValidadorLancamento.ExigirDatas(dados.DataPrevista, dados.DataEfetiva, dados.DataCompetencia);
             var lancamento = await acervo.BuscarParaAlterarAsync(id, rev, cancelamento);
             lancamento.ExigirEditavel();
+            await atribuidor.ExigirAbertaAsync(lancamento, cancelamento);
             var modelo = await validador.ValidarAsync(dados.ComoModelo(), lancamento, cancelamento);
             var hoje = await calendario.HojeAsync(cancelamento);
             var competencia = dados.DataCompetencia ?? dados.DataPrevista;
+            List<Lancamento> alterados;
             if (dados.Escopo == EscopoSerie.Este || lancamento.Recorrencia is null)
             {
                 acervo.Aplicar(lancamento, modelo, Agora);
                 lancamento.Datar(dados.DataPrevista, competencia);
+                alterados = [lancamento];
             }
             else
             {
-                await AlterarSerieAsync(lancamento, modelo, dados.DataPrevista, competencia, dados.Escopo, cancelamento);
+                alterados = await AlterarSerieAsync(lancamento, modelo, dados.DataPrevista, competencia, dados.Escopo, cancelamento);
             }
 
             lancamento.Efetivar(dados.DataEfetiva, hoje, Agora);
+            await atribuidor.AtribuirAsync(alterados, dados.Fatura, cancelamento);
             await contexto.SaveChangesAsync(cancelamento);
             return await acervo.ResumirAsync(id, cancelamento);
         },
@@ -112,6 +120,7 @@ public sealed class ServicoLancamentos(
             }
             else
             {
+                await atribuidor.ExigirAbertaAsync(lancamento, cancelamento);
                 foreach (var alvo in await AlvosAsync(lancamento, escopo, cancelamento))
                 {
                     alvo.Excluir(Agora);
@@ -126,6 +135,7 @@ public sealed class ServicoLancamentos(
 
     public async Task ExcluirUmAsync(Lancamento lancamento, CancellationToken cancelamento)
     {
+        await atribuidor.ExigirAbertaAsync(lancamento, cancelamento);
         lancamento.Excluir(Agora);
         if (lancamento.EstornoDeId is { } originalId)
         {
@@ -140,7 +150,7 @@ public sealed class ServicoLancamentos(
         return await contexto.ComTravaAsync(sessao.Membro.TenantId, acao, cancelamento);
     }
 
-    private Lancamento CriarSerie(DadosLancamento dados, DadosRecorrencia recorrencia, ModeloLancamento modelo, DateOnly hoje)
+    private List<Lancamento> CriarSerie(DadosLancamento dados, DadosRecorrencia recorrencia, ModeloLancamento modelo, DateOnly hoje)
     {
         Recorrencia.ValidarParcelas(recorrencia.Tipo, recorrencia.Parcelas);
         if (dados.DataPrevista < hoje.AddYears(-1) || dados.DataPrevista > hoje.AddYears(10))
@@ -161,10 +171,10 @@ public sealed class ServicoLancamentos(
             Modelo = recorrencia.Tipo == TipoRecorrencia.Fixa ? modelo : null,
         };
         contexto.Recorrencias.Add(serie);
-        return gerador.Gerar(serie, modelo, hoje, dados.Id)[0];
+        return gerador.Gerar(serie, modelo, hoje, dados.Id);
     }
 
-    private async Task AlterarSerieAsync(
+    private async Task<List<Lancamento>> AlterarSerieAsync(
         Lancamento lancamento,
         ModeloLancamento modelo,
         DateOnly prevista,
@@ -192,8 +202,10 @@ public sealed class ServicoLancamentos(
         if (serie.Tipo == TipoRecorrencia.Fixa)
         {
             serie.Modelo = modelo;
-            gerador.Gerar(serie, modelo, await calendario.HojeAsync(cancelamento));
+            alvos.AddRange(gerador.Gerar(serie, modelo, await calendario.HojeAsync(cancelamento)));
         }
+
+        return [lancamento, .. alvos.Where(a => a.Id != lancamento.Id)];
     }
 
     private async Task<List<Lancamento>> AlvosAsync(Lancamento lancamento, EscopoSerie escopo, CancellationToken cancelamento)
@@ -225,6 +237,7 @@ public sealed class ServicoLancamentos(
             .Where(l => filtro.ContaId == null || l.ContaId == filtro.ContaId || l.Itens.Any(i => i.ContaDestinoId == filtro.ContaId))
             .Where(l => filtro.CentroId == null || l.Itens.Any(i => i.CentroId == filtro.CentroId))
             .Where(l => filtro.ProjetoId == null || l.Itens.Any(i => i.ProjetoId == filtro.ProjetoId))
+            .Where(l => filtro.FaturaId == null || l.FaturaId == filtro.FaturaId)
             .Where(l => filtro.TagId == null || l.Tags.Any(t => t.TagId == filtro.TagId))
             .Where(l => tipo == null || l.Itens.Any(i => i.Tipo == tipo));
         if (filtro.CategoriaId is { } categoriaId)

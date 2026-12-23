@@ -1,7 +1,10 @@
 import { z } from 'zod'
 import type { Lancamento } from '@/features/lancamentos/useLancamentos'
 import type { Esquemas } from '@/lib/api'
-import { hojeIso } from '@/lib/formatos'
+import { deslocarMes, formatarMesCurto, hojeIso } from '@/lib/formatos'
+
+const MESES_ANTES = 2
+const MESES_DEPOIS = 6
 
 const item = z.object({
   tipo: z.enum(['receita', 'despesa']),
@@ -17,6 +20,7 @@ export const esquemaLancamento = z
     descricao: z.string().trim().min(1, 'Informe a descrição').max(200, 'Use até 200 caracteres'),
     contaId: z.string().min(1, 'Escolha a conta'),
     contaDestinoId: z.string(),
+    fatura: z.string(),
     valorDestino: z.number(),
     itens: z.array(item).min(1),
     dataPrevista: z.string().min(1, 'Informe a data'),
@@ -52,6 +56,14 @@ export const itemVazio: FormularioLancamento['itens'][number] = {
   projetoId: '',
 }
 
+export function opcoesFatura(data: string, escolhida: string) {
+  const inicio = (data || hojeIso()).slice(0, 7)
+  const meses = Array.from({ length: MESES_ANTES + MESES_DEPOIS + 1 }, (_, indice) => `${deslocarMes(inicio, indice - MESES_ANTES)}-01`)
+  return [...new Set([...meses, ...(escolhida ? [escolhida] : [])])]
+    .toSorted()
+    .map((mes) => ({ valor: mes, rotulo: formatarMesCurto(mes) }))
+}
+
 export function valoresDe(lancamento: Lancamento | undefined, clonar: boolean, contaPadrao: string): FormularioLancamento {
   const hoje = hojeIso()
   const primeiro = lancamento?.itens[0]
@@ -61,6 +73,7 @@ export function valoresDe(lancamento: Lancamento | undefined, clonar: boolean, c
     descricao: lancamento?.descricao ?? '',
     contaId: lancamento?.contaId ?? contaPadrao,
     contaDestinoId: primeiro?.contaDestinoId ?? '',
+    fatura: (!clonar && lancamento?.fatura?.escolhida && lancamento.fatura.competencia) || '',
     valorDestino: primeiro?.valorDestinoCentavos ?? 0,
     itens: lancamento?.itens.map((i) => ({
       tipo: i.tipo === 'receita' ? 'receita' : 'despesa',
@@ -85,7 +98,7 @@ export function valoresDe(lancamento: Lancamento | undefined, clonar: boolean, c
   }
 }
 
-export function comoDados(dados: FormularioLancamento, moedasDiferentes: boolean): Esquemas['DadosLancamento'] {
+export function comoDados(dados: FormularioLancamento, moedasDiferentes: boolean, noCartao: boolean): Esquemas['DadosLancamento'] {
   return {
     contaId: dados.contaId,
     descricao: dados.descricao,
@@ -97,6 +110,7 @@ export function comoDados(dados: FormularioLancamento, moedasDiferentes: boolean
     observacao: dados.observacao || null,
     tagIds: dados.tagIds,
     escopo: dados.escopo,
+    fatura: (noCartao && dados.fatura) || null,
     itens: dados.itens.map((i) => ({
       tipo: dados.transferencia ? 'transferencia' : i.tipo,
       valorCentavos: !dados.transferencia && i.tipo === 'receita' ? i.valor : -i.valor,

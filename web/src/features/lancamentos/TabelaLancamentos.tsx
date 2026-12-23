@@ -5,7 +5,7 @@ import { type Abrir, AcoesLancamento } from '@/features/lancamentos/AcoesLancame
 import { SeloStatus } from '@/features/lancamentos/SeloStatus'
 import type { Lancamento } from '@/features/lancamentos/useLancamentos'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { formatarComSinal, formatarData, formatarMoeda } from '@/lib/formatos'
+import { formatarComSinal, formatarData, formatarMesCurto, formatarMoeda } from '@/lib/formatos'
 
 export type Selecao = RowSelectionState
 export type Nomes = { contas: Map<string, { nome: string; moeda: string }>; categorias: Map<string, string> }
@@ -37,11 +37,12 @@ function resumirItens({ itens }: Lancamento, { contas, categorias }: Nomes) {
 }
 
 function Descricao({ lancamento, nomes }: { lancamento: Lancamento; nomes: Nomes }) {
-  const { serie, estornado, estornoDeId } = lancamento
+  const { serie, fatura, estornado, estornoDeId } = lancamento
   const detalhes = [
     resumirItens(lancamento, nomes),
     serie?.parcelas && `${serie.seq}/${serie.parcelas}`,
     serie?.tipo === 'fixa' && 'Fixo',
+    fatura && `Fatura ${formatarMesCurto(fatura.competencia)}`,
     estornado && 'Estornado',
     estornoDeId && 'Estorno',
   ]

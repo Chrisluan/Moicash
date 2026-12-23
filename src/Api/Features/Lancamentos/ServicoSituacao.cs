@@ -1,3 +1,4 @@
+using Api.Features.Cartoes;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Api.Infra.Web;
@@ -14,6 +15,7 @@ public sealed class ServicoSituacao(
     SessaoAtual sessao,
     AcervoLancamentos acervo,
     ValidadorLancamento validador,
+    AtribuidorFaturas atribuidor,
     CalendarioTenant calendario,
     TimeProvider relogio)
 {
@@ -35,7 +37,9 @@ public sealed class ServicoSituacao(
         {
             var lancamento = await acervo.BuscarParaAlterarAsync(id, rev, cancelamento);
             lancamento.ExigirEditavel();
+            await atribuidor.ExigirAbertaAsync(lancamento, cancelamento);
             lancamento.Efetivar(null, await calendario.HojeAsync(cancelamento), Agora);
+            await atribuidor.ReatribuirAsync(lancamento, cancelamento);
             await contexto.SaveChangesAsync(cancelamento);
             return await acervo.ResumirAsync(id, cancelamento);
         },
@@ -65,7 +69,9 @@ public sealed class ServicoSituacao(
             var lancamento = await acervo.BuscarParaAlterarAsync(id, rev, cancelamento);
             var hoje = await calendario.HojeAsync(cancelamento);
             var estornoId = dados.Id is { } informado && informado != Guid.Empty ? informado : Guid.CreateVersion7();
-            contexto.Lancamentos.Add(lancamento.Estornar(estornoId, dados.Data ?? hoje, hoje, Agora));
+            var estorno = lancamento.Estornar(estornoId, dados.Data ?? hoje, hoje, Agora);
+            contexto.Lancamentos.Add(estorno);
+            await atribuidor.AtribuirEstornoAsync(lancamento, estorno, cancelamento);
             await contexto.SaveChangesAsync(cancelamento);
             return await acervo.ResumirAsync(estornoId, cancelamento);
         },
@@ -99,6 +105,7 @@ public sealed class ServicoSituacao(
     public async Task ConfirmarAsync(Lancamento lancamento, ConfirmacaoLancamento dados, CancellationToken cancelamento)
     {
         lancamento.ExigirEditavel();
+        await atribuidor.ExigirAbertaAsync(lancamento, cancelamento);
         if (dados.ValorCentavos is { } valor)
         {
             var modelo = await validador.ValidarAsync(lancamento.ComoModelo().ComValor(valor), lancamento, cancelamento);
@@ -108,6 +115,7 @@ public sealed class ServicoSituacao(
         var hoje = await calendario.HojeAsync(cancelamento);
         var padrao = lancamento.DataPrevista < hoje ? lancamento.DataPrevista : hoje;
         lancamento.Efetivar(dados.DataEfetiva ?? lancamento.DataEfetiva ?? padrao, hoje, Agora);
+        await atribuidor.ReatribuirAsync(lancamento, cancelamento);
     }
 
     private static bool Envolve(Lancamento lancamento, Guid contaId) =>

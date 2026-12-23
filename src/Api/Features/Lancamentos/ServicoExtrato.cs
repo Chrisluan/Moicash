@@ -1,3 +1,4 @@
+using Api.Features.Cartoes;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Api.Infra.Web;
@@ -10,7 +11,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace Api.Features.Lancamentos;
 
-public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao, CalendarioTenant calendario)
+public sealed class ServicoExtrato(
+    FinancasContexto contexto,
+    SessaoAtual sessao,
+    CalendarioTenant calendario,
+    ServicoQuadros quadros)
 {
     public async Task<Extrato> ExtratoAsync(Guid contaId, ConsultaExtrato consulta, CancellationToken cancelamento)
     {
@@ -25,12 +30,14 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
 
         var hoje = await calendario.HojeAsync(cancelamento);
         var cursor = CursorData.Ler(consulta.Cursor);
-        var anterior = await SaldoAnteriorAsync(conta, consulta.De, cursor, hoje, cancelamento);
+        var previstos = (await PreverAsync(cancelamento)).Where(m => m.ContaId == contaId).ToList();
+        var anterior = await SaldoAnteriorAsync(conta, previstos, consulta.De, cursor, hoje, cancelamento);
         var origem = Depois(Origens(hoje).Where(m => m.ContaId == contaId), consulta, cursor);
         var destino = Depois(Destinos(hoje).Where(m => m.ContaId == contaId), consulta, cursor);
         var movimentos = await PrimeirosAsync(origem, consulta.Limite, cancelamento);
         movimentos.AddRange(await PrimeirosAsync(destino, consulta.Limite, cancelamento));
-        movimentos.Sort(Comparar);
+        movimentos.AddRange(previstos.Where(m => m.Data >= consulta.De && m.Data <= consulta.Ate && (cursor is null || Comparar(m, cursor) > 0)));
+        movimentos.Sort((a, b) => Comparar(a, new CursorData(b.Data, b.Ordem, b.Id)));
         var visiveis = movimentos.Take(consulta.Limite).ToList();
         var proximo = movimentos.Count > consulta.Limite
             ? new CursorData(visiveis[^1].Data, visiveis[^1].Ordem, visiveis[^1].Id).ToString()
@@ -52,6 +59,7 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
             .ToListAsync(cancelamento);
         var somas = await SomarPorContaAsync(Origens(hoje), limite, cancelamento);
         somas.AddRange(await SomarPorContaAsync(Destinos(hoje), limite, cancelamento));
+        somas.AddRange((await PreverAsync(cancelamento)).Where(m => m.Data <= limite).Select(m => new SomaConta(m.ContaId, 0, m.Valor)));
         var porConta = somas.ToLookup(s => s.ContaId);
         var saldos = contas.ConvertAll(c => new SaldoConta(
             c.Id,
@@ -76,7 +84,7 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
             projetado += m.Valor;
             confirmado += m.Confirmado ? m.Valor : 0;
             return new LinhaExtrato(
-                m.Id, m.LancamentoId, m.Rev, m.Data, m.DataOriginal, m.Descricao, m.Valor, StatusDe(m, hoje), m.Id == m.LancamentoId, confirmado, projetado);
+                m.Id, m.LancamentoId, m.Rev, m.Data, m.DataOriginal, m.Descricao, m.Valor, StatusDe(m, hoje), m.Id == m.LancamentoId, m.CartaoId, confirmado, projetado);
         });
     }
 
@@ -87,7 +95,7 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
         _ => movimento.DataOriginal < hoje ? StatusLancamento.Pendente : StatusLancamento.Agendado,
     };
 
-    private static int Comparar(Movimento a, Movimento b)
+    private static int Comparar(Movimento a, CursorData b)
     {
         var porData = a.Data.CompareTo(b.Data);
         var porOrdem = porData != 0 ? porData : a.Ordem.CompareTo(b.Ordem);
@@ -120,12 +128,14 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
 
     private async Task<Soma> SaldoAnteriorAsync(
         Conta conta,
+        List<Movimento> previstos,
         DateOnly de,
         CursorData? cursor,
         DateOnly hoje,
         CancellationToken cancelamento)
     {
-        var total = new Soma(conta.SaldoInicialCentavos, conta.SaldoInicialCentavos);
+        var previsto = previstos.Where(m => cursor is null ? m.Data < de : Comparar(m, cursor) <= 0).Sum(m => m.Valor);
+        var total = new Soma(conta.SaldoInicialCentavos, conta.SaldoInicialCentavos + previsto);
         foreach (var movimentos in new[] { Origens(hoje), Destinos(hoje) })
         {
             var daConta = movimentos.Where(m => m.ContaId == conta.Id);
@@ -142,6 +152,25 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
 
         return total;
     }
+
+    private async Task<List<Movimento>> PreverAsync(CancellationToken cancelamento) =>
+        (await quadros.PreverAsync(cancelamento)).SelectMany(p => new[]
+        {
+            Prever(p, p.Cartao.ContaPagamentoId!.Value, -p.Pagamento.ValorCentavos),
+            Prever(p, p.Cartao.Id, p.Pagamento.ValorCentavos),
+        }).ToList();
+
+    private static Movimento Prever(PrevisaoCartao previsao, Guid contaId, long valor) => new()
+    {
+        Id = previsao.Pagamento.Fatura.FaturaId ?? previsao.Cartao.Id,
+        CartaoId = previsao.Cartao.Id,
+        ContaId = contaId,
+        Data = previsao.Pagamento.Fatura.Vencimento,
+        DataOriginal = previsao.Pagamento.Fatura.Vencimento,
+        Ordem = int.MaxValue,
+        Descricao = $"Fatura {previsao.Cartao.Conta.Nome}",
+        Valor = valor,
+    };
 
     private IQueryable<Movimento> Origens(DateOnly hoje) => contexto.Lancamentos.Select(l => new Movimento
     {
@@ -185,7 +214,9 @@ public sealed class ServicoExtrato(FinancasContexto contexto, SessaoAtual sessao
     {
         public Guid Id { get; init; }
 
-        public Guid LancamentoId { get; init; }
+        public Guid? LancamentoId { get; init; }
+
+        public Guid? CartaoId { get; init; }
 
         public long Rev { get; init; }
 

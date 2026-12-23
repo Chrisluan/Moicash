@@ -2021,6 +2021,352 @@
         }
       }
     },
+    "/api/cartoes": {
+      "get": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfCartaoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cartoes"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCartao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartaoResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartoes/{id}": {
+      "get": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartaoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCartao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CartaoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/cartoes/{id}/faturas": {
+      "get": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "De",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 60,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 12
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaFaturas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartoes/{id}/faturas/{competencia}": {
+      "get": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "competencia",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaturaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartoes/{id}/faturas/{competencia}/fechar": {
+      "post": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "competencia",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosFechamento"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaturaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cartoes/{id}/faturas/{competencia}/reabrir": {
+      "post": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "competencia",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FaturaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/lancamentos": {
       "get": {
         "tags": [
@@ -2085,6 +2431,14 @@
           },
           {
             "name": "TagId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "FaturaId",
             "in": "query",
             "schema": {
               "type": "string",
@@ -2626,6 +2980,104 @@
           }
         }
       },
+      "CartaoResumo": {
+        "required": [
+          "id",
+          "rev",
+          "nome",
+          "moeda",
+          "incluirNoTotal",
+          "arquivada",
+          "tipoLimite",
+          "limiteCentavos",
+          "diaVencimento",
+          "diasFechamento",
+          "contaPagamentoId",
+          "titular",
+          "adicionais",
+          "primeiraFatura",
+          "saldoAnteriorCentavos",
+          "situacao"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "incluirNoTotal": {
+            "type": "boolean"
+          },
+          "arquivada": {
+            "type": "boolean"
+          },
+          "tipoLimite": {
+            "$ref": "#/components/schemas/TipoLimite"
+          },
+          "limiteCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "diaVencimento": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "diasFechamento": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "contaPagamentoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "titular": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "adicionais": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "primeiraFatura": {
+            "type": "string",
+            "format": "date"
+          },
+          "saldoAnteriorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "situacao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/SituacaoCartao"
+              }
+            ]
+          }
+        }
+      },
       "CategoriaResumo": {
         "required": [
           "id",
@@ -2910,6 +3362,90 @@
           },
           "tipoEspaco": {
             "$ref": "#/components/schemas/TipoTenant"
+          }
+        }
+      },
+      "DadosCartao": {
+        "required": [
+          "nome",
+          "diaVencimento",
+          "diasFechamento"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "diaVencimento": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "diasFechamento": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "tipoLimite": {
+            "$ref": "#/components/schemas/TipoLimite"
+          },
+          "limiteCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "contaPagamentoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "titular": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "adicionais": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "primeiraFatura": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "saldoAnteriorCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "moeda": {
+            "type": "string",
+            "default": "BRL"
+          },
+          "incluirNoTotal": {
+            "type": "boolean",
+            "default": true
+          },
+          "arquivada": {
+            "type": "boolean",
+            "default": false
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -3208,6 +3744,22 @@
           }
         }
       },
+      "DadosFechamento": {
+        "required": [
+          "valorCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "agendarPagamento": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
       "DadosIniciarMfa": {
         "required": [
           "senha"
@@ -3306,6 +3858,13 @@
           },
           "escopo": {
             "$ref": "#/components/schemas/EscopoSerie"
+          },
+          "fatura": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
           },
           "id": {
             "type": [
@@ -3645,6 +4204,12 @@
           }
         }
       },
+      "EstadoFatura": {
+        "enum": [
+          "aberta",
+          "fechada"
+        ]
+      },
       "EstadoSync": {
         "enum": [
           "aplicada",
@@ -3680,6 +4245,113 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "FaturaDoLancamento": {
+        "required": [
+          "id",
+          "cartaoId",
+          "competencia",
+          "escolhida",
+          "fechada"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "cartaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "competencia": {
+            "type": "string",
+            "format": "date"
+          },
+          "escolhida": {
+            "type": "boolean"
+          },
+          "fechada": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FaturaResumo": {
+        "required": [
+          "id",
+          "cartaoId",
+          "competencia",
+          "fechamento",
+          "vencimento",
+          "estado",
+          "saldoAnteriorCentavos",
+          "lancadoCentavos",
+          "totalCentavos",
+          "pagoCentavos",
+          "agendadoCentavos",
+          "restanteCentavos",
+          "podeFechar",
+          "podeReabrir"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "cartaoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "competencia": {
+            "type": "string",
+            "format": "date"
+          },
+          "fechamento": {
+            "type": "string",
+            "format": "date"
+          },
+          "vencimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "estado": {
+            "$ref": "#/components/schemas/EstadoFatura"
+          },
+          "saldoAnteriorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lancadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pagoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "agendadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "restanteCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "podeFechar": {
+            "type": "boolean"
+          },
+          "podeReabrir": {
+            "type": "boolean"
           }
         }
       },
@@ -3787,6 +4459,7 @@
           "estornado",
           "estornoDeId",
           "serie",
+          "fatura",
           "itens",
           "tagIds"
         ],
@@ -3876,6 +4549,16 @@
               }
             ]
           },
+          "fatura": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/FaturaDoLancamento"
+              }
+            ]
+          },
           "itens": {
             "type": "array",
             "items": {
@@ -3902,6 +4585,7 @@
           "valorCentavos",
           "status",
           "origem",
+          "cartaoId",
           "saldoConfirmadoCentavos",
           "saldoProjetadoCentavos"
         ],
@@ -3912,7 +4596,10 @@
             "format": "uuid"
           },
           "lancamentoId": {
-            "type": "string",
+            "type": [
+              "null",
+              "string"
+            ],
             "format": "uuid"
           },
           "rev": {
@@ -3939,6 +4626,13 @@
           },
           "origem": {
             "type": "boolean"
+          },
+          "cartaoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           },
           "saldoConfirmadoCentavos": {
             "type": "integer",
@@ -4172,6 +4866,28 @@
           "dados": {}
         }
       },
+      "PaginaFaturas": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FaturaResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "PaginaLancamentos": {
         "required": [
           "itens",
@@ -4190,6 +4906,28 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "PaginaOfCartaoResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CartaoResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -4741,6 +5479,30 @@
           }
         }
       },
+      "SituacaoCartao": {
+        "required": [
+          "emAbertoCentavos",
+          "disponivelCentavos",
+          "faturaAtual"
+        ],
+        "type": "object",
+        "properties": {
+          "emAbertoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "disponivelCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "faturaAtual": {
+            "$ref": "#/components/schemas/FaturaResumo"
+          }
+        }
+      },
       "StatusLancamento": {
         "enum": [
           "agendado",
@@ -4809,6 +5571,13 @@
           "receita",
           "despesa",
           "transferencia"
+        ]
+      },
+      "TipoLimite": {
+        "enum": [
+          "total",
+          "mensal",
+          "indefinido"
         ]
       },
       "TipoRecorrencia": {
@@ -4893,6 +5662,9 @@
     },
     {
       "name": "Cadastros"
+    },
+    {
+      "name": "Cartoes"
     },
     {
       "name": "Sincronizacao"

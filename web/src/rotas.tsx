@@ -50,6 +50,14 @@ export const rotas: RouteObject[] = [
             lazy: async () => ({ Component: (await import('@/features/contas/PaginaExtrato')).PaginaExtrato }),
           },
           {
+            path: 'cartoes',
+            lazy: async () => ({ Component: (await import('@/features/cartoes/PaginaCartoes')).PaginaCartoes }),
+          },
+          {
+            path: 'cartoes/:id',
+            lazy: async () => ({ Component: (await import('@/features/cartoes/PaginaCartao')).PaginaCartao }),
+          },
+          {
             path: 'cadastros/:recurso',
             lazy: async () => ({ Component: (await import('@/features/cadastros/PaginaCadastros')).PaginaCadastros }),
           },

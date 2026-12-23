@@ -72,6 +72,11 @@ public sealed class ValidadorLancamento(FinancasContexto contexto, SessaoAtual s
         }
 
         contas.ForEach(c => sessao.ExigirEscritaNaConta(c.Id));
+        if (contas.Count(c => c.Tipo == TipoConta.Cartao) > 1)
+        {
+            throw ErroAplicacao.Invalido("cartoes_demais", "Use somente um cartão por lançamento");
+        }
+
         var usadas = atual is null ? [] : ContasDe(atual.ComoModelo());
         if (contas.Any(c => c.Arquivada && !usadas.Contains(c.Id)))
         {

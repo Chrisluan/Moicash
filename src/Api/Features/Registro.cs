@@ -1,6 +1,7 @@
 using Api.Features.Auditoria;
 using Api.Features.Autenticacao;
 using Api.Features.Cadastros;
+using Api.Features.Cartoes;
 using Api.Features.MinhaConta;
 using Api.Features.Espacos;
 using Api.Features.Lancamentos;
@@ -33,6 +34,10 @@ public static class Registro
         servicos.AddScoped<ValidadorLancamento>();
         servicos.AddScoped<AcervoLancamentos>();
         servicos.AddScoped<GeradorSeries>();
+        servicos.AddScoped<AtribuidorFaturas>();
+        servicos.AddScoped<ServicoQuadros>();
+        servicos.AddScoped<ServicoCartoes>();
+        servicos.AddScoped<ServicoFaturas>();
         servicos.AddScoped<ServicoLancamentos>();
         servicos.AddScoped<ServicoSituacao>();
         servicos.AddScoped<ServicoLote>();
@@ -46,6 +51,8 @@ public static class Registro
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoProjetos, Projeto, DadosProjeto, ProjetoResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoContatos, Contato, DadosContato, ContatoResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoTags, Tag, DadosTag, TagResumo>>();
+        servicos.AddScoped<IEntidadeSync, CartaoSync>();
+        servicos.AddScoped<IEntidadeSync, FaturaSync>();
         servicos.AddScoped<IEntidadeSync, LancamentoSync>();
         servicos.AddScoped<IEntidadeSync, MembroSync>();
     }
@@ -59,6 +66,7 @@ public static class Registro
         api.MapearMembros();
         api.MapearAuditoria();
         api.MapearCadastros();
+        api.MapearCartoes();
         api.MapearLancamentos();
         api.MapearSincronizacao();
     }

@@ -16,7 +16,7 @@ public sealed class AcervoLancamentos(
     ValidadorLancamento validador)
 {
     public IQueryable<Lancamento> Completos() =>
-        contexto.Lancamentos.Include(l => l.Itens).Include(l => l.Tags).Include(l => l.Recorrencia).AsSplitQuery();
+        contexto.Lancamentos.Include(l => l.Itens).Include(l => l.Tags).Include(l => l.Recorrencia).Include(l => l.Fatura).AsSplitQuery();
 
     public IQueryable<Lancamento> Visiveis() =>
         sessao.ContasLegiveis() is { } ids ? Completos().Where(l => ids.Contains(l.ContaId)) : Completos();

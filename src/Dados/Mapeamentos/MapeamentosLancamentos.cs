@@ -31,6 +31,11 @@ public sealed class MapeamentoLancamento : IEntityTypeConfiguration<Lancamento>
         builder.Referenciar<Lancamento, Conta>(l => new { l.TenantId, l.ContaId });
         builder.Referenciar<Lancamento, Contato>(l => new { l.TenantId, l.ContatoId });
         builder.Referenciar<Lancamento, Lancamento>(l => new { l.TenantId, l.EstornoDeId });
+        builder.HasOne(l => l.Fatura)
+            .WithMany()
+            .HasForeignKey(l => new { l.TenantId, l.FaturaId })
+            .HasPrincipalKey(f => new { f.TenantId, f.Id })
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(l => l.Recorrencia)
             .WithMany()
             .HasForeignKey(l => new { l.TenantId, l.RecorrenciaId })

@@ -47,7 +47,14 @@ public sealed class ServicoContas(FinancasContexto contexto, SessaoAtual sessao,
     protected override IQueryable<Conta> Visiveis() =>
         Sessao.ContasLegiveis() is { } ids ? Contexto.Contas.Where(c => ids.Contains(c.Id)) : Contexto.Contas;
 
-    protected override void ExigirAcesso(Conta entidade) => Sessao.ExigirEscritaNaConta(entidade.Id);
+    protected override void ExigirAcesso(Conta entidade)
+    {
+        Sessao.ExigirEscritaNaConta(entidade.Id);
+        if (entidade.Tipo == TipoConta.Cartao)
+        {
+            throw ErroAplicacao.Conflito("conta_de_cartao", "Altere esta conta em Cartões");
+        }
+    }
 
     protected override Task ExigirCriacaoAsync(CancellationToken cancelamento) =>
         Sessao.Membro.Contas is null ? Task.CompletedTask : throw ErroAplicacao.SemPermissao();
@@ -56,7 +63,7 @@ public sealed class ServicoContas(FinancasContexto contexto, SessaoAtual sessao,
     {
         if (dados.Tipo == TipoConta.Cartao)
         {
-            throw ErroAplicacao.Invalido("tipo_indisponivel", "O cadastro de cartões ainda não está disponível");
+            throw ErroAplicacao.Invalido("conta_de_cartao", "Cadastre o cartão em Cartões");
         }
 
         if (dados.SaldoInicialCentavos is < -SaldoMaximo or > SaldoMaximo)
@@ -83,5 +90,6 @@ public sealed class ServicoContas(FinancasContexto contexto, SessaoAtual sessao,
 
     protected override async Task<bool> EmUsoAsync(Guid id, CancellationToken cancelamento) =>
         await Contexto.Lancamentos.AnyAsync(l => l.ContaId == id, cancelamento)
-        || await Contexto.LancamentoItens.AnyAsync(i => i.ContaDestinoId == id, cancelamento);
+        || await Contexto.LancamentoItens.AnyAsync(i => i.ContaDestinoId == id, cancelamento)
+        || await Contexto.Cartoes.AnyAsync(c => c.ContaPagamentoId == id, cancelamento);
 }

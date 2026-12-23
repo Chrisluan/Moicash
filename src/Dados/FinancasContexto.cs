@@ -2,6 +2,7 @@ using System.Linq.Expressions;
 using Dados.Mapeamentos;
 using Dominio.Acesso;
 using Dominio.Cadastros;
+using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Lancamentos;
 using Dominio.Sincronizacao;
@@ -43,6 +44,10 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<Projeto> Projetos => Set<Projeto>();
 
     public DbSet<Contato> Contatos => Set<Contato>();
+
+    public DbSet<Cartao> Cartoes => Set<Cartao>();
+
+    public DbSet<Fatura> Faturas => Set<Fatura>();
 
     public DbSet<Recorrencia> Recorrencias => Set<Recorrencia>();
 

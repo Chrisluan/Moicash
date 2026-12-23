@@ -18,6 +18,11 @@ export function formatarData(data: string) {
   return `${dia}/${mes}/${ano}`
 }
 
+export function formatarMesCurto(data: string) {
+  const [ano, mes] = data.split('-')
+  return `${mes}/${ano}`
+}
+
 export function hojeIso() {
   const agora = new Date()
   return iso(agora.getFullYear(), agora.getMonth(), agora.getDate())

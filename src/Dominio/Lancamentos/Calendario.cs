@@ -7,12 +7,17 @@ public static class Calendario
         Frequencia.Diaria => ancora.AddDays(passos),
         Frequencia.Semanal => ancora.AddDays(7 * passos),
         Frequencia.Quinzenal => ancora.AddDays(15 * passos),
-        Frequencia.Mensal => ancora.AddMonths(passos),
-        Frequencia.Bimestral => ancora.AddMonths(2 * passos),
-        Frequencia.Trimestral => ancora.AddMonths(3 * passos),
-        Frequencia.Semestral => ancora.AddMonths(6 * passos),
-        Frequencia.Anual => ancora.AddMonths(12 * passos),
-        _ => throw new ArgumentOutOfRangeException(nameof(frequencia)),
+        _ => ancora.AddMonths(passos * (Meses(frequencia) ?? throw new ArgumentOutOfRangeException(nameof(frequencia)))),
+    };
+
+    public static int? Meses(Frequencia frequencia) => frequencia switch
+    {
+        Frequencia.Mensal => 1,
+        Frequencia.Bimestral => 2,
+        Frequencia.Trimestral => 3,
+        Frequencia.Semestral => 6,
+        Frequencia.Anual => 12,
+        _ => null,
     };
 
     public static DateOnly Ajustar(DateOnly data, AjusteFimDeSemana ajuste) => (data.DayOfWeek, ajuste) switch

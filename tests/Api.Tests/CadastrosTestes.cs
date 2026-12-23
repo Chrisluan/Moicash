@@ -36,7 +36,7 @@ public sealed class CadastrosTestes(ServidorTeste servidor) : IClassFixture<Serv
         var cliente = await servidor.NovoCliente().CadastrarAsync();
 
         await RecusaAsync("contatos", new { nome = "X", tipo = "cliente", documento = "123" }, HttpStatusCode.BadRequest, "documento_invalido");
-        await RecusaAsync("contas", new { nome = "X", tipo = "cartao" }, HttpStatusCode.BadRequest, "tipo_indisponivel");
+        await RecusaAsync("contas", new { nome = "X", tipo = "cartao" }, HttpStatusCode.BadRequest, "conta_de_cartao");
         await RecusaAsync("contas", new { nome = "X", tipo = "corrente", moeda = "real" }, HttpStatusCode.BadRequest, "moeda_invalida");
         await RecusaAsync("contas", new { nome = (string?)null, tipo = "corrente" }, HttpStatusCode.BadRequest, "nome_invalido");
         await RecusaAsync("projetos", new { nome = "X", inicio = "2027-02-01", fim = "2027-01-01" }, HttpStatusCode.BadRequest, "periodo_invalido");

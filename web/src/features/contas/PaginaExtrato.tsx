@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { EllipsisVerticalIcon } from 'lucide-react'
 import { useParams } from 'react-router'
+import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
   DropdownMenu,
@@ -110,7 +111,7 @@ function LinhaDoExtrato({ linha, moeda, contaId, podeEditar, doDia, mostrarData 
         <div className="min-w-0 flex-1">
           <p className="truncate font-medium">{linha.descricao}</p>
           <div className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <SeloStatus status={linha.status} />
+            {linha.lancamentoId ? <SeloStatus status={linha.status} /> : <Badge variant="outline">Previsto</Badge>}
             {linha.data !== linha.dataOriginal && `Venceu em ${formatarData(linha.dataOriginal)}`}
           </div>
         </div>
@@ -118,19 +119,19 @@ function LinhaDoExtrato({ linha, moeda, contaId, podeEditar, doDia, mostrarData 
           <p className="font-medium">{formatarComSinal(linha.valorCentavos, moeda)}</p>
           <p className="text-sm text-muted-foreground">Saldo {formatarMoeda(linha.saldoProjetadoCentavos, moeda)}</p>
         </div>
-        {podeEditar && <Acoes linha={linha} contaId={contaId} doDia={doDia} />}
+        {podeEditar && linha.lancamentoId && <Acoes linha={linha} id={linha.lancamentoId} contaId={contaId} doDia={doDia} />}
       </div>
     </li>
   )
 }
 
-function Acoes({ linha, contaId, doDia }: { linha: Linha; contaId: string; doDia: Linha[] }) {
+function Acoes({ linha, id, contaId, doDia }: { linha: Linha; id: string; contaId: string; doDia: Linha[] }) {
   const { mutate: agir } = useAcaoLancamento()
   const { mutate: reordenar } = useReordenar()
-  const alvo = { id: linha.lancamentoId, rev: linha.rev }
-  const ids = [...new Set(doDia.map(({ lancamentoId }) => lancamentoId))]
-  const posicao = ids.indexOf(linha.lancamentoId)
-  const mover = (passo: number) => reordenar(ids.with(posicao, ids[posicao + passo]).with(posicao + passo, linha.lancamentoId))
+  const alvo = { id, rev: linha.rev }
+  const ids = [...new Set(doDia.flatMap(({ lancamentoId }) => lancamentoId ?? []))]
+  const posicao = ids.indexOf(id)
+  const mover = (passo: number) => reordenar(ids.with(posicao, ids[posicao + passo]).with(posicao + passo, id))
   const conciliado = linha.status === 'conciliado'
   const confirmado = linha.status === 'confirmado'
 

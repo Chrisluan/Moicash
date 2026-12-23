@@ -6,7 +6,7 @@ import { api, type Esquemas, exigir, mensagemDe } from '@/lib/api'
 export type Lancamento = Esquemas['LancamentoResumo']
 export type Escopo = Esquemas['EscopoSerie']
 
-export type Filtros = { De: string; Ate: string; ContaId?: string; CategoriaId?: string; Tipo?: string; Status?: string; Busca?: string }
+export type Filtros = { De?: string; Ate?: string; FaturaId?: string; ContaId?: string; CategoriaId?: string; Tipo?: string; Status?: string; Busca?: string }
 
 type Alvo = { id: string; rev: number }
 type Acao = Alvo &

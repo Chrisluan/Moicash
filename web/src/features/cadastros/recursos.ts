@@ -3,6 +3,7 @@ import { api, type Esquemas, exigir } from '@/lib/api'
 
 type Tipos = {
   contas: { dados: Esquemas['DadosConta']; resumo: Esquemas['ContaResumo'] }
+  cartoes: { dados: Esquemas['DadosCartao']; resumo: Esquemas['CartaoResumo'] }
   categorias: { dados: Esquemas['DadosCategoria']; resumo: Esquemas['CategoriaResumo'] }
   centros: { dados: Esquemas['DadosCentro']; resumo: Esquemas['CentroResumo'] }
   projetos: { dados: Esquemas['DadosProjeto']; resumo: Esquemas['ProjetoResumo'] }
@@ -39,7 +40,7 @@ export function useInvalidarFinancas() {
   const consultas = useQueryClient()
   return () =>
     Promise.all(
-      ['cadastro', 'lancamentos', 'extrato', 'saldos'].map((chave) => consultas.invalidateQueries({ queryKey: [chave] })),
+      ['cadastro', 'lancamentos', 'extrato', 'saldos', 'fatura'].map((chave) => consultas.invalidateQueries({ queryKey: [chave] })),
     )
 }
 
@@ -68,7 +69,7 @@ export function useExcluir(recurso: Recurso, aoExcluir: () => void) {
   })
 }
 
-export function useMesclar(recurso: Exclude<Recurso, 'contas'>, atual: { id: string; rev: number }, aoMesclar: () => void) {
+export function useMesclar(recurso: Exclude<Recurso, 'contas' | 'cartoes'>, atual: { id: string; rev: number }, aoMesclar: () => void) {
   const invalidar = useInvalidarFinancas()
   return useMutation({
     mutationFn: (destinoId: string) =>

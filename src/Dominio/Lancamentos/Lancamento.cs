@@ -1,3 +1,4 @@
+using Dominio.Cartoes;
 using Dominio.Comum;
 
 namespace Dominio.Lancamentos;
@@ -47,6 +48,12 @@ public sealed class Lancamento : EntidadeTenant
 
     public bool Estornado { get; set; }
 
+    public Guid? FaturaId { get; set; }
+
+    public bool FaturaManual { get; set; }
+
+    public Fatura? Fatura { get; set; }
+
     public Guid? RecorrenciaId { get; set; }
 
     public int? Seq { get; set; }
@@ -67,6 +74,13 @@ public sealed class Lancamento : EntidadeTenant
         { ConfirmadoEm: not null } => StatusLancamento.Confirmado,
         _ => DataPrevista < hoje ? StatusLancamento.Pendente : StatusLancamento.Agendado,
     };
+
+    public void DefinirFatura(Fatura? fatura, bool manual)
+    {
+        Fatura = fatura;
+        FaturaId = fatura?.Id;
+        FaturaManual = manual;
+    }
 
     public ModeloLancamento ComoModelo() => new(
         ContaId,

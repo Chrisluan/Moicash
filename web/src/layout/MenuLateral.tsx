@@ -1,4 +1,4 @@
-import { ArrowLeftRightIcon, HistoryIcon, LayoutDashboardIcon, TagsIcon, UsersIcon, WalletIcon } from 'lucide-react'
+import { ArrowLeftRightIcon, CreditCardIcon, HistoryIcon, LayoutDashboardIcon, TagsIcon, UsersIcon, WalletIcon } from 'lucide-react'
 import { NavLink, useLocation } from 'react-router'
 import {
   Sidebar,
@@ -18,6 +18,7 @@ const itens = [
   { titulo: 'Visão geral', caminho: '/', Icone: LayoutDashboardIcon, administrativo: false },
   { titulo: 'Lançamentos', caminho: '/lancamentos', Icone: ArrowLeftRightIcon, administrativo: false },
   { titulo: 'Contas', caminho: '/contas', Icone: WalletIcon, administrativo: false },
+  { titulo: 'Cartões', caminho: '/cartoes', Icone: CreditCardIcon, administrativo: false },
   { titulo: 'Cadastros', caminho: '/cadastros/categorias', Icone: TagsIcon, administrativo: false },
   { titulo: 'Membros', caminho: '/membros', Icone: UsersIcon, administrativo: true },
   { titulo: 'Auditoria', caminho: '/auditoria', Icone: HistoryIcon, administrativo: true },

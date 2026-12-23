@@ -1,5 +1,6 @@
 using System.ComponentModel;
 using System.ComponentModel.DataAnnotations;
+using Dominio.Cartoes;
 using Dominio.Lancamentos;
 
 namespace Api.Features.Lancamentos;
@@ -30,6 +31,7 @@ public sealed record DadosLancamento(
     IReadOnlyList<Guid>? TagIds = null,
     DadosRecorrencia? Recorrencia = null,
     EscopoSerie Escopo = EscopoSerie.Este,
+    DateOnly? Fatura = null,
     Guid? Id = null)
 {
     public ModeloLancamento ComoModelo() =>
@@ -73,6 +75,8 @@ public sealed record ItemResumo(
 
 public sealed record SerieResumo(Guid Id, int Seq, TipoRecorrencia Tipo, Frequencia Frequencia, int? Parcelas);
 
+public sealed record FaturaDoLancamento(Guid Id, Guid CartaoId, DateOnly Competencia, bool Escolhida, bool Fechada);
+
 public sealed record LancamentoResumo(
     Guid Id,
     long Rev,
@@ -90,6 +94,7 @@ public sealed record LancamentoResumo(
     bool Estornado,
     Guid? EstornoDeId,
     SerieResumo? Serie,
+    FaturaDoLancamento? Fatura,
     IReadOnlyList<ItemResumo> Itens,
     IReadOnlyList<Guid> TagIds)
 {
@@ -112,6 +117,9 @@ public sealed record LancamentoResumo(
         lancamento.Recorrencia is { } serie
             ? new(serie.Id, lancamento.Seq!.Value, serie.Tipo, serie.Frequencia, serie.Parcelas)
             : null,
+        lancamento.Fatura is { } fatura
+            ? new(fatura.Id, fatura.ContaId, fatura.Competencia, lancamento.FaturaManual, fatura.Estado == EstadoFatura.Fechada)
+            : null,
         lancamento.ItensAtivos.Select(i => new ItemResumo(
             i.Tipo,
             i.ValorCentavos,
@@ -133,6 +141,7 @@ public sealed record ConsultaLancamentos(
     Guid? ProjetoId,
     Guid? ContatoId,
     Guid? TagId,
+    Guid? FaturaId,
     string? Tipo,
     string? Status,
     [property: StringLength(100)] string? Busca,
@@ -149,7 +158,7 @@ public sealed record ConsultaExtrato(
 
 public sealed record LinhaExtrato(
     Guid Id,
-    Guid LancamentoId,
+    Guid? LancamentoId,
     long Rev,
     DateOnly Data,
     DateOnly DataOriginal,
@@ -157,6 +166,7 @@ public sealed record LinhaExtrato(
     long ValorCentavos,
     StatusLancamento Status,
     bool Origem,
+    Guid? CartaoId,
     long SaldoConfirmadoCentavos,
     long SaldoProjetadoCentavos);
 

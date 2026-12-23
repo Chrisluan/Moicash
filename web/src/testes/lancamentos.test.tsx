@@ -37,6 +37,7 @@ const lancamento: Esquemas['LancamentoResumo'] = {
   estornado: false,
   estornoDeId: null,
   serie: { id: 's1', seq: 2, tipo: 'parcelada', frequencia: 'mensal', parcelas: 3 },
+  fatura: null,
   itens: [
     {
       tipo: 'despesa',
@@ -189,6 +190,7 @@ test('extrato mostra saldos e reordena dentro do dia', async () => {
     valorCentavos: -1000,
     status: 'confirmado',
     origem: true,
+    cartaoId: null,
     saldoConfirmadoCentavos: saldo,
     saldoProjetadoCentavos: saldo,
   })

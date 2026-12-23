@@ -18,6 +18,7 @@ import {
   esquemaLancamento,
   type FormularioLancamento as Formulario,
   itemVazio,
+  opcoesFatura,
   valoresDe,
 } from '@/features/lancamentos/formulario'
 import {
@@ -47,15 +48,18 @@ export function FormularioLancamento({ contas, lancamento, clonar = false, aoSal
     defaultValues: valoresDe(lancamento, clonar, contaPadrao),
   })
   const [maisOpcoes, setMaisOpcoes] = useState(false)
-  const [transferencia, itens, contaId, contaDestinoId, confirmado] = useWatch({
+  const [transferencia, itens, contaId, contaDestinoId, confirmado, dataPrevista, fatura, repetir, escopo] = useWatch({
     control,
-    name: ['transferencia', 'itens', 'contaId', 'contaDestinoId', 'confirmado'],
+    name: ['transferencia', 'itens', 'contaId', 'contaDestinoId', 'confirmado', 'dataPrevista', 'fatura', 'repetir', 'escopo'],
   })
   const atual = clonar ? undefined : lancamento
   const { mutate, error, isPending } = useSalvarLancamento(atual, aoSalvar)
   const moedaDe = (id: string) => contas.find((conta) => conta.id === id)?.moeda ?? 'BRL'
   const moedasDiferentes = transferencia && contaDestinoId !== '' && moedaDe(contaId) !== moedaDe(contaDestinoId)
   const opcoesConta = opcoesDe(contas, [contaId, contaDestinoId])
+  const ehCartao = (id: string) => contas.some((conta) => conta.id === id && conta.tipo === 'cartao')
+  const variosFixos = repetir === 'fixa' || (escopo !== 'este' && atual?.serie?.tipo === 'fixa')
+  const escolheFatura = !variosFixos && (ehCartao(contaId) || (transferencia && ehCartao(contaDestinoId)))
   const emSerie = atual?.serie && !atual.dataEfetiva
 
   const mudarTipo = (tipo: string) => {
@@ -68,7 +72,7 @@ export function FormularioLancamento({ contas, lancamento, clonar = false, aoSal
   }
 
   return (
-    <form noValidate onSubmit={handleSubmit((dados) => mutate(comoDados(dados, moedasDiferentes)))}>
+    <form noValidate onSubmit={handleSubmit((dados) => mutate(comoDados(dados, moedasDiferentes, escolheFatura)))}>
       <FieldGroup>
         <Field>
           <FieldLabel htmlFor="tipo-lancamento">Tipo</FieldLabel>
@@ -94,7 +98,16 @@ export function FormularioLancamento({ contas, lancamento, clonar = false, aoSal
           {moedasDiferentes && (
             <CampoValor controle={control} nome="valorDestino" rotulo="Valor no destino" moeda={moedaDe(contaDestinoId)} />
           )}
-          <CampoTexto controle={control} nome="dataPrevista" rotulo="Vencimento" type="date" />
+          <CampoTexto controle={control} nome="dataPrevista" rotulo={ehCartao(contaId) ? 'Data da compra' : 'Vencimento'} type="date" />
+          {escolheFatura && (
+            <CampoOpcoes
+              controle={control}
+              nome="fatura"
+              rotulo="Fatura"
+              opcoes={opcoesFatura(dataPrevista, fatura)}
+              vazio="Automática"
+            />
+          )}
         </div>
         <CampoLigado controle={control} nome="confirmado" rotulo="Já aconteceu" />
         {confirmado && <CampoTexto controle={control} nome="dataEfetiva" rotulo="Data em que aconteceu" type="date" />}

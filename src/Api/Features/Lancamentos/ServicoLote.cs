@@ -1,3 +1,4 @@
+using Api.Features.Cartoes;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Dados;
@@ -14,6 +15,7 @@ public sealed class ServicoLote(
     ValidadorLancamento validador,
     ServicoLancamentos lancamentos,
     ServicoSituacao situacao,
+    AtribuidorFaturas atribuidor,
     TimeProvider relogio)
 {
     public Task AplicarAsync(DadosLote dados, CancellationToken cancelamento)
@@ -49,6 +51,7 @@ public sealed class ServicoLote(
     private async Task EditarAsync(Lancamento lancamento, EdicaoLote edicao, CancellationToken cancelamento)
     {
         lancamento.ExigirEditavel();
+        await atribuidor.ExigirAbertaAsync(lancamento, cancelamento);
         var atual = lancamento.ComoModelo();
         var novo = atual with
         {
@@ -63,5 +66,13 @@ public sealed class ServicoLote(
             }).ToList(),
         };
         acervo.Aplicar(lancamento, await validador.ValidarAsync(novo, lancamento, cancelamento), relogio.GetUtcNow().UtcDateTime);
+        if (edicao.ContaId is null || edicao.ContaId == atual.ContaId)
+        {
+            await atribuidor.ReatribuirAsync(lancamento, cancelamento);
+        }
+        else
+        {
+            await atribuidor.AtribuirAsync([lancamento], null, cancelamento);
+        }
     }
 }

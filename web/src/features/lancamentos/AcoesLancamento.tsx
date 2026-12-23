@@ -15,7 +15,8 @@ export function AcoesLancamento({ lancamento, aoAbrir }: { lancamento: Lancament
   const { mutate } = useAcaoLancamento()
   const { id, rev, dataEfetiva, estornado, estornoDeId, itens, status } = lancamento
   const conciliado = status === 'conciliado' || itens.some(({ conciliadoDestino }) => conciliadoDestino)
-  const livre = !conciliado && !estornado && !estornoDeId
+  const compraFechada = lancamento.fatura?.fechada === true && lancamento.fatura.cartaoId === lancamento.contaId
+  const livre = !conciliado && !estornado && !estornoDeId && !compraFechada
   const formularioAtende = itens.length === 1 || itens.every(({ tipo }) => tipo !== 'transferencia')
 
   return (
@@ -39,7 +40,7 @@ export function AcoesLancamento({ lancamento, aoAbrir }: { lancamento: Lancament
         {dataEfetiva && !estornado && !estornoDeId && (
           <DropdownMenuItem onSelect={() => mutate({ acao: 'estornar', id, rev })}>Estornar</DropdownMenuItem>
         )}
-        {!conciliado && !estornado && (
+        {!conciliado && !estornado && !compraFechada && (
           <>
             <DropdownMenuSeparator />
             <DropdownMenuItem variant="destructive" onSelect={() => aoAbrir('excluir', lancamento)}>

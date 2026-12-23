@@ -55,7 +55,9 @@ export function PaginaContas() {
 
 function Totais() {
   const { data } = useSaldos()
+  const { data: contas } = useCadastro('contas')
   if (!data?.totais.length) return null
+  const somaCartao = contas?.some(({ tipo, incluirNoTotal }) => tipo === 'cartao' && incluirNoTotal)
   return (
     <div className="grid gap-4 sm:grid-cols-2">
       {data.totais.map(({ moeda, confirmadoCentavos, projetadoCentavos }) => (
@@ -66,6 +68,7 @@ function Totais() {
           </CardContent>
         </Card>
       ))}
+      {somaCartao && <p className="text-sm text-muted-foreground sm:col-span-2">O total já desconta o que se deve nos cartões.</p>}
     </div>
   )
 }
@@ -82,11 +85,12 @@ function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
 type PropriedadesLista = { podeEditar: boolean; aoEditar: (conta: Resumo<'contas'>) => void }
 
 function Lista({ podeEditar, aoEditar }: PropriedadesLista) {
-  const { data: contas, error, isPending, refetch } = useCadastro('contas')
+  const { data, error, isPending, refetch } = useCadastro('contas')
   const { data: saldos } = useSaldos()
   const { mutate: excluir } = useExcluir('contas', () => toast.success('Conta excluída'))
   if (isPending) return <Carregando />
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
+  const contas = data.filter(({ tipo }) => tipo !== 'cartao')
   if (contas.length === 0) return <Vazio titulo="Nenhuma conta" descricao="Cadastre sua primeira conta para começar a lançar." />
 
   const porConta = new Map(saldos?.contas.map((saldo) => [saldo.contaId, saldo]))

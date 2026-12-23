@@ -1,3 +1,4 @@
+using Api.Features.Cartoes;
 using Api.Infra;
 using Dados;
 using Dominio.Lancamentos;
@@ -8,6 +9,7 @@ namespace Api.Features.Lancamentos;
 public sealed class GeradorSeries(
     FinancasContexto contexto,
     AcervoLancamentos acervo,
+    AtribuidorFaturas atribuidor,
     CalendarioTenant calendario,
     TimeProvider relogio)
 {
@@ -22,6 +24,7 @@ public sealed class GeradorSeries(
             var conteudo = serie.Parcelas is { } parcelas ? modelo.Parcela(seq, parcelas) : modelo;
             var lancamento = acervo.Novo(gerados.Count == 0 ? primeiroId : null, conteudo, agora);
             lancamento.RecorrenciaId = serie.Id;
+            lancamento.Recorrencia = serie;
             lancamento.Seq = seq;
             lancamento.Datar(serie.DataDe(seq), serie.CompetenciaDe(seq));
             gerados.Add(lancamento);
@@ -52,7 +55,7 @@ public sealed class GeradorSeries(
             .ToListAsync(cancelamento);
         foreach (var serie in series)
         {
-            Gerar(serie, serie.Modelo!, hoje);
+            await atribuidor.AtribuirAsync(Gerar(serie, serie.Modelo!, hoje), null, cancelamento);
         }
 
         await contexto.SaveChangesAsync(cancelamento);

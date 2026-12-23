@@ -1,11 +1,13 @@
 using System.Text.Json;
 using Api.Features.Cadastros;
+using Api.Features.Cartoes;
 using Api.Features.Lancamentos;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Dados;
 using Dominio.Acesso;
 using Dominio.Cadastros;
+using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Lancamentos;
 using Microsoft.AspNetCore.Http.Json;
@@ -153,7 +155,7 @@ public sealed class LancamentoSync(
     protected override async Task PrepararAsync(CancellationToken cancelamento) => hoje = await calendario.HojeAsync(cancelamento);
 
     protected override IQueryable<Lancamento> Completar(IQueryable<Lancamento> consulta) =>
-        consulta.Include(l => l.Itens).Include(l => l.Tags).Include(l => l.Recorrencia).AsSplitQuery();
+        consulta.Include(l => l.Itens).Include(l => l.Tags).Include(l => l.Recorrencia).Include(l => l.Fatura).AsSplitQuery();
 
     protected override bool Visivel(Lancamento entidade) => sessao.PodeLerConta(entidade.ContaId);
 
@@ -177,12 +179,47 @@ public sealed class LancamentoSync(
             cancelamento);
 }
 
-public sealed class MembroSync(FinancasContexto contexto, SessaoAtual sessao) : EntidadeSync<Membro>(contexto, "membro")
+public abstract class EntidadeSyncLeitura<T>(FinancasContexto contexto, string nome) : EntidadeSync<T>(contexto, nome)
+    where T : EntidadeTenant
 {
-    public override bool PodeLer => Permissoes.Administra(sessao.Membro.Papel);
-
     public override Task<object?> AplicarAsync(OperacaoSync operacao, CancellationToken cancelamento) =>
         throw ErroAplicacao.Invalido("somente_leitura", "Este cadastro só pode ser alterado com conexão");
+}
+
+public sealed class CartaoSync(FinancasContexto contexto, SessaoAtual sessao, ServicoCartoes servico)
+    : EntidadeSyncLeitura<Cartao>(contexto, "cartao")
+{
+    public override bool PodeLer => servico.PodeLer;
+
+    protected override IQueryable<Cartao> Completar(IQueryable<Cartao> consulta) => consulta.Include(c => c.Conta);
+
+    protected override bool Visivel(Cartao entidade) => sessao.PodeLerConta(entidade.Id);
+
+    protected override object Projetar(Cartao entidade) => CartaoResumo.De(entidade, null);
+}
+
+public sealed class FaturaSync(FinancasContexto contexto, SessaoAtual sessao) : EntidadeSyncLeitura<Fatura>(contexto, "fatura")
+{
+    public override bool PodeLer => sessao.Nivel(Modulo.Lancamentos) >= NivelAcesso.Leitura;
+
+    protected override bool Visivel(Fatura entidade) => sessao.PodeLerConta(entidade.ContaId);
+
+    protected override object Projetar(Fatura entidade) => new
+    {
+        entidade.Id,
+        entidade.Rev,
+        CartaoId = entidade.ContaId,
+        entidade.Competencia,
+        entidade.Fechamento,
+        entidade.Vencimento,
+        entidade.Estado,
+        entidade.TotalCentavos,
+    };
+}
+
+public sealed class MembroSync(FinancasContexto contexto, SessaoAtual sessao) : EntidadeSyncLeitura<Membro>(contexto, "membro")
+{
+    public override bool PodeLer => Permissoes.Administra(sessao.Membro.Papel);
 
     protected override object Projetar(Membro entidade) => new { entidade.Id, entidade.Rev, entidade.UsuarioId, entidade.Papel };
 }
