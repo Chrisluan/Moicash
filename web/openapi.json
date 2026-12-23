@@ -884,6 +884,119 @@
         }
       }
     },
+    "/api/transferencias/acompanhamento": {
+      "get": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AcompanhamentoTransferencia"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/lancamentos/{id}/transferencias": {
+      "get": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/SugestaoTransferencia"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosAplicacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoAplicacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/metas/acompanhamento": {
       "get": {
         "tags": [
@@ -3407,6 +3520,174 @@
         }
       }
     },
+    "/api/transferencias": {
+      "get": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfTransferenciaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Transferencias"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosTransferencia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferenciaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transferencias/{id}": {
+      "get": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferenciaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosTransferencia"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/TransferenciaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Transferencias"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/metas": {
       "get": {
         "tags": [
@@ -4162,6 +4443,46 @@
           }
         }
       },
+      "AcompanhamentoTransferencia": {
+        "required": [
+          "regraId",
+          "nome",
+          "contaOrigemId",
+          "contaDestinoId",
+          "moeda",
+          "confirmadoCentavos",
+          "agendadoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "regraId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "contaOrigemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contaDestinoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "confirmadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "agendadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "AjusteFimDeSemana": {
         "enum": [
           "manter",
@@ -4641,6 +4962,23 @@
             "maxLength": 100,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "DadosAplicacao": {
+        "required": [
+          "regraIds"
+        ],
+        "type": "object",
+        "properties": {
+          "regraIds": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
           }
         }
       },
@@ -5520,6 +5858,56 @@
         "properties": {
           "nome": {
             "type": "string"
+          },
+          "arquivada": {
+            "type": "boolean",
+            "default": false
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "DadosTransferencia": {
+        "required": [
+          "nome",
+          "contaOrigemId",
+          "contaDestinoId",
+          "tipo"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "contaOrigemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contaDestinoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoTransferencia"
+          },
+          "percentualCentesimos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "valorCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
           },
           "arquivada": {
             "type": "boolean",
@@ -7204,6 +7592,28 @@
           }
         }
       },
+      "PaginaOfTransferenciaResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/TransferenciaResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "Papel": {
         "enum": [
           "dono",
@@ -7399,7 +7809,8 @@
           "metas",
           "evolucao",
           "categorias",
-          "ganhos"
+          "ganhos",
+          "transferencias"
         ]
       },
       "RegistroResumo": {
@@ -7511,6 +7922,23 @@
           },
           "ressincronizar": {
             "type": "boolean"
+          }
+        }
+      },
+      "ResultadoAplicacao": {
+        "required": [
+          "criadas",
+          "confirmadas"
+        ],
+        "type": "object",
+        "properties": {
+          "criadas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "confirmadas": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -7773,6 +8201,44 @@
           "conciliado"
         ]
       },
+      "SugestaoTransferencia": {
+        "required": [
+          "regraId",
+          "nome",
+          "contaDestinoId",
+          "percentualCentesimos",
+          "valorCentavos",
+          "jaAgendada"
+        ],
+        "type": "object",
+        "properties": {
+          "regraId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "contaDestinoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "percentualCentesimos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "jaAgendada": {
+            "type": "boolean"
+          }
+        }
+      },
       "TagResumo": {
         "required": [
           "id",
@@ -7874,6 +8340,12 @@
           "empresarial"
         ]
       },
+      "TipoTransferencia": {
+        "enum": [
+          "percentual",
+          "valor"
+        ]
+      },
       "TokensMobile": {
         "required": [
           "accessToken",
@@ -7955,6 +8427,61 @@
             "format": "int64"
           }
         }
+      },
+      "TransferenciaResumo": {
+        "required": [
+          "id",
+          "rev",
+          "nome",
+          "contaOrigemId",
+          "contaDestinoId",
+          "tipo",
+          "percentualCentesimos",
+          "valorCentavos",
+          "arquivada"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "contaOrigemId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contaDestinoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoTransferencia"
+          },
+          "percentualCentesimos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "valorCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "arquivada": {
+            "type": "boolean"
+          }
+        }
       }
     }
   },
@@ -7979,6 +8506,9 @@
     },
     {
       "name": "Anexos"
+    },
+    {
+      "name": "Transferencias"
     },
     {
       "name": "Metas"

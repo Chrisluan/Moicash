@@ -26,7 +26,7 @@ export const perfil: Esquemas['Perfil'] = {
 }
 export const preferencias: Esquemas['PreferenciasResumo'] = {
   rev: 0,
-  painel: ['saldos', 'pendencias', 'faturas', 'metas', 'evolucao', 'categorias', 'ganhos'],
+  painel: ['saldos', 'pendencias', 'faturas', 'metas', 'evolucao', 'categorias', 'ganhos', 'transferencias'],
   avisarVencimentos: true,
   avisarPorEmail: false,
   antecedenciaDias: 1,

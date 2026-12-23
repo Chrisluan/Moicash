@@ -9,6 +9,7 @@ using Dominio.Comum;
 using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Transferencias;
 using Dominio.Sincronizacao;
 using Dominio.Trabalhos;
 using Microsoft.EntityFrameworkCore;
@@ -70,6 +71,10 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<Preferencia> Preferencias => Set<Preferencia>();
 
     public DbSet<Importacao> Importacoes => Set<Importacao>();
+
+    public DbSet<TransferenciaProgramada> Transferencias => Set<TransferenciaProgramada>();
+
+    public DbSet<TransferenciaGerada> TransferenciasGeradas => Set<TransferenciaGerada>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 

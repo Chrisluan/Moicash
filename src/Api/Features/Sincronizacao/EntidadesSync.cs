@@ -10,6 +10,7 @@ using Dominio.Cadastros;
 using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Lancamentos;
+using Dominio.Transferencias;
 using Microsoft.AspNetCore.Http.Json;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Options;
@@ -127,7 +128,12 @@ public sealed class CadastroSync<TServico, T, TDados, TResumo>(
 {
     public override bool PodeLer => servico.PodeLer;
 
-    protected override bool Visivel(T entidade) => entidade is not Conta || sessao.PodeLerConta(entidade.Id);
+    protected override bool Visivel(T entidade) => entidade switch
+    {
+        Conta conta => sessao.PodeLerConta(conta.Id),
+        TransferenciaProgramada regra => sessao.PodeLerConta(regra.ContaOrigemId) && sessao.PodeLerConta(regra.ContaDestinoId),
+        _ => true,
+    };
 
     protected override object Projetar(T entidade) => servico.Resumir(entidade);
 

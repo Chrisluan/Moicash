@@ -1756,6 +1756,118 @@ namespace Dados.Migrations
                     b.ToTable("trava_trabalho");
                 });
 
+            modelBuilder.Entity("Dominio.Transferencias.TransferenciaGerada", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid>("EntradaId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("entrada_id");
+
+                    b.Property<Guid>("LancamentoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("lancamento_id");
+
+                    b.Property<Guid>("RegraId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("regra_id");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "LancamentoId");
+
+                    b.HasIndex("TenantId", "RegraId");
+
+                    b.HasIndex("TenantId", "EntradaId", "RegraId")
+                        .IsUnique();
+
+                    b.ToTable("transferencia_gerada");
+                });
+
+            modelBuilder.Entity("Dominio.Transferencias.TransferenciaProgramada", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Arquivada")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("arquivada");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<Guid>("ContaDestinoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("conta_destino_id");
+
+                    b.Property<Guid>("ContaOrigemId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("conta_origem_id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("nome");
+
+                    b.Property<int?>("PercentualCentesimos")
+                        .HasColumnType("int")
+                        .HasColumnName("percentual_centesimos");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("tipo");
+
+                    b.Property<long?>("ValorCentavos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("valor_centavos");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "ContaDestinoId");
+
+                    b.HasIndex("TenantId", "ContaOrigemId");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("transferencia_programada");
+                });
+
             modelBuilder.Entity("Dominio.Acesso.CodigoRecuperacao", b =>
                 {
                     b.HasOne("Dominio.Acesso.Usuario", null)
@@ -2125,6 +2237,54 @@ namespace Dados.Migrations
                     b.HasOne("Dominio.Acesso.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Transferencias.TransferenciaGerada", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Lancamentos.Lancamento", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "EntradaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Lancamentos.Lancamento", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LancamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Transferencias.TransferenciaProgramada", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "RegraId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Transferencias.TransferenciaProgramada", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Cadastros.Conta", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ContaDestinoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Cadastros.Conta", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ContaOrigemId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

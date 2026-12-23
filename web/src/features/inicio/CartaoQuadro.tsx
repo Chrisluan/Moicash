@@ -17,6 +17,8 @@ import { ListaNumeros } from '@/features/relatorios/Numeros'
 import { useAcompanhamento, useMoedas, usePendencias, useResumo } from '@/features/relatorios/useRelatorios'
 import { numerosPendencias } from '@/features/relatorios/numerosPendencias'
 import { ListaPendencias } from '@/features/relatorios/VisaoPendencias'
+import { AndamentoTransferencia } from '@/features/transferencias/AndamentoTransferencia'
+import { useAcompanhamentoTransferencias } from '@/features/transferencias/useAcompanhamentoTransferencias'
 import { formatarData, formatarMesCurto, formatarMoeda, hojeIso } from '@/lib/formatos'
 
 const MAXIMO = 5
@@ -29,6 +31,7 @@ const conteudos: Record<Quadro, (periodo: Periodo) => ReactNode> = {
   evolucao: Evolucao,
   categorias: Categorias,
   ganhos: Ganhos,
+  transferencias: Transferencias,
 }
 
 export function CartaoQuadro({ quadro, periodo }: { quadro: Quadro; periodo: Periodo }) {
@@ -146,6 +149,26 @@ function Metas({ de, ate }: Periodo) {
           <Nada>Nenhuma meta neste período.</Nada>
         ) : (
           metas.slice(0, MAXIMO).map((meta) => <Andamento key={meta.id} meta={meta} />)
+        )
+      }
+    </Dados>
+  )
+}
+
+function Transferencias({ de, ate }: Periodo) {
+  return (
+    <Dados consulta={useAcompanhamentoTransferencias(de, ate)}>
+      {(regras) =>
+        regras.length === 0 ? (
+          <Nada>Nenhuma transferência programada.</Nada>
+        ) : (
+          <ul className="flex flex-col gap-3">
+            {regras.map((regra) => (
+              <li key={regra.regraId}>
+                <AndamentoTransferencia regra={regra} />
+              </li>
+            ))}
+          </ul>
         )
       }
     </Dados>

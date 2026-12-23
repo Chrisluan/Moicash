@@ -91,5 +91,6 @@ public sealed class ServicoContas(FinancasContexto contexto, SessaoAtual sessao,
     protected override async Task<bool> EmUsoAsync(Guid id, CancellationToken cancelamento) =>
         await Contexto.Lancamentos.AnyAsync(l => l.ContaId == id, cancelamento)
         || await Contexto.LancamentoItens.AnyAsync(i => i.ContaDestinoId == id, cancelamento)
-        || await Contexto.Cartoes.AnyAsync(c => c.ContaPagamentoId == id, cancelamento);
+        || await Contexto.Cartoes.AnyAsync(c => c.ContaPagamentoId == id, cancelamento)
+        || await Contexto.Transferencias.AnyAsync(t => t.ContaOrigemId == id || t.ContaDestinoId == id, cancelamento);
 }

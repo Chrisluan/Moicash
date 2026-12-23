@@ -17,5 +17,6 @@ export const quadros: Record<Quadro, { titulo: string; modulos: Modulo[]; caminh
   metas: { titulo: 'Metas', modulos: ['metas', 'relatorios'], caminho: ({ ate }) => `/metas?mes=${mesDe(ate)}` },
   evolucao: { titulo: 'Receitas e despesas', modulos: ['relatorios'], caminho: ({ ate }) => `/relatorios/evolucao${entre(seisMesesAte(ate))}` },
   categorias: { titulo: 'Gastos por categoria', modulos: ['relatorios'], caminho: (periodo) => `/relatorios/totais${entre(periodo)}` },
+  transferencias: { titulo: 'Transferências programadas', modulos: ['lancamentos'], caminho: ({ ate }) => `/transferencias?mes=${mesDe(ate)}` },
   ganhos: { titulo: 'Ganhos por categoria', modulos: ['relatorios'], caminho: (periodo) => `/relatorios/totais${entre(periodo)}` },
 }

@@ -1,5 +1,6 @@
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
+const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 })
 const mesExtenso = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 
 export function formatarDataHora(instante: string) {
@@ -8,6 +9,10 @@ export function formatarDataHora(instante: string) {
 
 export function formatarMoeda(centavos: number, moeda = 'BRL') {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda }).format(centavos / 100)
+}
+
+export function formatarPercentual(centesimos: number) {
+  return percentual.format(centesimos / 10000)
 }
 
 export function formatarCompacto(centavos: number) {

@@ -5,6 +5,7 @@ using Dominio.Cadastros;
 using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Transferencias;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 
@@ -46,6 +47,28 @@ public sealed class MapeamentoImportacao : IEntityTypeConfiguration<Importacao>
         builder.Referenciar<Importacao, Conta>(i => new { i.TenantId, i.ContaId });
         builder.Referenciar<Importacao, Lancamento>(i => new { i.TenantId, i.LancamentoId });
         builder.HasIndex(i => new { i.TenantId, i.ContaId, i.Chave }).IsUnique();
+    }
+}
+
+public sealed class MapeamentoTransferenciaProgramada : IEntityTypeConfiguration<TransferenciaProgramada>
+{
+    public void Configure(EntityTypeBuilder<TransferenciaProgramada> builder)
+    {
+        builder.Property(t => t.Nome).HasMaxLength(Cadastro.TamanhoNomePadrao);
+        builder.Property(t => t.Tipo).ComoTexto();
+        builder.Referenciar<TransferenciaProgramada, Conta>(t => new { t.TenantId, t.ContaOrigemId });
+        builder.Referenciar<TransferenciaProgramada, Conta>(t => new { t.TenantId, t.ContaDestinoId });
+    }
+}
+
+public sealed class MapeamentoTransferenciaGerada : IEntityTypeConfiguration<TransferenciaGerada>
+{
+    public void Configure(EntityTypeBuilder<TransferenciaGerada> builder)
+    {
+        builder.Referenciar<TransferenciaGerada, TransferenciaProgramada>(t => new { t.TenantId, t.RegraId });
+        builder.Referenciar<TransferenciaGerada, Lancamento>(t => new { t.TenantId, t.EntradaId });
+        builder.Referenciar<TransferenciaGerada, Lancamento>(t => new { t.TenantId, t.LancamentoId });
+        builder.HasIndex(t => new { t.TenantId, t.EntradaId, t.RegraId }).IsUnique();
     }
 }
 

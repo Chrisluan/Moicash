@@ -1,6 +1,7 @@
 import { useInfiniteQuery, useMutation } from '@tanstack/react-query'
 import { toast } from 'sonner'
 import { useInvalidarFinancas } from '@/features/cadastros/recursos'
+import { usePerguntarTransferencia } from '@/features/transferencias/pergunta'
 import { api, type Esquemas, exigir, mensagemDe } from '@/lib/api'
 
 export type Lancamento = Esquemas['LancamentoResumo']
@@ -30,20 +31,22 @@ export function useLancamentos(filtros: Filtros) {
 
 export function useSalvarLancamento(atual: Lancamento | undefined, aoSalvar: () => void) {
   const invalidar = useInvalidarFinancas()
+  const perguntar = usePerguntarTransferencia()
   return useMutation({
     mutationFn: (body: Esquemas['DadosLancamento']) =>
       atual
         ? exigir(api.PUT('/api/lancamentos/{id}', { params: parametros(atual), body }))
         : exigir(api.POST('/api/lancamentos', { body })),
-    onSuccess: async () => {
+    onSuccess: async (salvo) => {
       aoSalvar()
       toast.success('Lançamento salvo')
+      if (!atual || (!atual.dataEfetiva && salvo.dataEfetiva)) perguntar(salvo)
       await invalidar()
     },
   })
 }
 
-async function executar(acao: Acao): Promise<unknown> {
+async function executar(acao: Acao): Promise<Lancamento | undefined> {
   const params = parametros(acao)
   switch (acao.acao) {
     case 'confirmar':
@@ -53,17 +56,27 @@ async function executar(acao: Acao): Promise<unknown> {
     case 'estornar':
       return exigir(api.POST('/api/lancamentos/{id}/estornar', { params, body: {} }))
     case 'conciliar':
-      return exigir(
+      await exigir(
         api.POST('/api/lancamentos/{id}/conciliar', { params, body: { contaId: acao.contaId, conciliado: acao.conciliado } }),
       )
+      return undefined
     case 'excluir':
-      return exigir(api.DELETE('/api/lancamentos/{id}', { params: { ...params, query: { escopo: acao.escopo } } }))
+      await exigir(api.DELETE('/api/lancamentos/{id}', { params: { ...params, query: { escopo: acao.escopo } } }))
+      return undefined
   }
 }
 
 export function useAcaoLancamento() {
   const invalidar = useInvalidarFinancas()
-  return useMutation({ mutationFn: executar, onSuccess: invalidar, onError: (erro) => toast.error(mensagemDe(erro)) })
+  const perguntar = usePerguntarTransferencia()
+  return useMutation({
+    mutationFn: executar,
+    onSuccess: async (lancamento, { acao }) => {
+      if (acao === 'confirmar' && lancamento) perguntar(lancamento)
+      await invalidar()
+    },
+    onError: (erro) => toast.error(mensagemDe(erro)),
+  })
 }
 
 export function useReordenar() {

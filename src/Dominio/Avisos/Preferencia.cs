@@ -11,6 +11,7 @@ public enum QuadroPainel
     Evolucao,
     Categorias,
     Ganhos,
+    Transferencias,
 }
 
 [NaoAuditar]

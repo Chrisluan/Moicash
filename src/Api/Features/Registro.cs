@@ -12,10 +12,12 @@ using Api.Features.Membros;
 using Api.Features.Metas;
 using Api.Features.Relatorios;
 using Api.Features.Sincronizacao;
+using Api.Features.Transferencias;
 using Api.Infra;
 using Api.Infra.Trabalhos;
 using Dominio.Cadastros;
 using Dominio.Metas;
+using Dominio.Transferencias;
 
 namespace Api.Features;
 
@@ -52,6 +54,8 @@ public static class Registro
         servicos.AddScoped<ServicoAnexos>();
         servicos.AddScoped<ServicoPrevia>();
         servicos.AddScoped<ServicoImportacao>();
+        servicos.AddScoped<ServicoTransferencias>();
+        servicos.AddScoped<ServicoAplicacao>();
         servicos.AddScoped<ServicoMetas>();
         servicos.AddScoped<ServicoAcompanhamento>();
         servicos.AddScoped<RegistrosFinanceiros>();
@@ -75,6 +79,7 @@ public static class Registro
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoContatos, Contato, DadosContato, ContatoResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoTags, Tag, DadosTag, TagResumo>>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoMetas, Meta, DadosMeta, MetaResumo>>();
+        servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoTransferencias, TransferenciaProgramada, DadosTransferencia, TransferenciaResumo>>();
         servicos.AddScoped<IEntidadeSync, CartaoSync>();
         servicos.AddScoped<IEntidadeSync, FaturaSync>();
         servicos.AddScoped<IEntidadeSync, LancamentoSync>();
@@ -94,6 +99,7 @@ public static class Registro
         api.MapearLancamentos();
         api.MapearAnexos();
         api.MapearImportacoes();
+        api.MapearTransferencias();
         api.MapearMetas();
         api.MapearRelatorios();
         api.MapearAvisos();

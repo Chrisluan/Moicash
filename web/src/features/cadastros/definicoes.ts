@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { textoObrigatorio } from '@/features/autenticacao/esquemas'
 import type { Dados, Recurso, Resumo } from '@/features/cadastros/recursos'
 
-export type RecursoSimples = Exclude<Recurso, 'contas' | 'cartoes' | 'metas'>
+export type RecursoSimples = Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'transferencias'>
 
 export const esquemaCadastro = z.object({
   nome: textoObrigatorio('Informe o nome'),
