@@ -1,0 +1,64 @@
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { render } from '@testing-library/react'
+import { createMemoryRouter, RouterProvider } from 'react-router'
+import { beforeEach, vi } from 'vitest'
+import { Toaster } from '@/components/ui/sonner'
+import { TooltipProvider } from '@/components/ui/tooltip'
+import type { Esquemas } from '@/lib/api'
+import { rotas } from '@/rotas'
+
+type Resposta = { status?: number; corpo?: unknown }
+
+const respostas = new Map<string, Resposta[]>()
+export const enviadas: { rota: string; corpo: unknown; app: string | null }[] = []
+
+export const espaco = { id: '1', nome: 'Casa', tipo: 'pessoal', papel: 'dono' } as const
+export const perfil: Esquemas['Perfil'] = {
+  usuarioId: 'u1',
+  nome: 'Ana',
+  email: 'ana@teste.com',
+  emailConfirmado: true,
+  mfaAtivo: false,
+  espacoAtual: espaco,
+  acessos: { lancamentos: 'escrita', cadastros: 'escrita' },
+  espacos: [espaco],
+}
+export const semSessao = { status: 401, corpo: { codigo: 'nao_autenticado' } }
+
+export function responder(rota: string, ...lista: Resposta[]) {
+  respostas.set(rota, lista)
+}
+
+async function buscar(entrada: RequestInfo | URL) {
+  const requisicao = entrada as Request
+  const rota = `${requisicao.method} ${new URL(requisicao.url).pathname}`
+  const texto = await requisicao.text()
+  enviadas.push({ rota, corpo: texto ? JSON.parse(texto) : null, app: requisicao.headers.get('X-App') })
+  const lista = respostas.get(rota) ?? [{ status: 404, corpo: { codigo: 'nao_encontrado' } }]
+  const { status = 200, corpo } = lista.length > 1 ? lista.shift()! : lista[0]
+  const vazio = corpo === undefined
+  return new Response(vazio ? null : JSON.stringify(corpo), {
+    status: vazio ? 204 : status,
+    headers: { 'Content-Type': 'application/json' },
+  })
+}
+
+export function abrir(caminho = '/') {
+  render(
+    <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
+      <TooltipProvider>
+        <RouterProvider router={createMemoryRouter(rotas, { initialEntries: [caminho] })} />
+        <Toaster />
+      </TooltipProvider>
+    </QueryClientProvider>,
+  )
+}
+
+export function prepararServidor() {
+  beforeEach(() => {
+    respostas.clear()
+    enviadas.length = 0
+    responder('GET /api/eu', { corpo: perfil })
+    vi.stubGlobal('fetch', buscar)
+  })
+}

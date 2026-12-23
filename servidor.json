@@ -1,0 +1,15 @@
+{
+  "tipo": "dotnet",
+  "build": [
+    "npm --prefix web ci",
+    "npm --prefix web run build",
+    "dotnet publish src/Api/Api.csproj -c Release -o .publicado"
+  ],
+  "iniciar": "dotnet .publicado/Api.dll",
+  "migrar": "dotnet .publicado/Api.dll migrar",
+  "saude": "/health",
+  "banco": "mysql",
+  "dominio": "financas",
+  "manterReleases": 5,
+  "tempoSaude": 90
+}

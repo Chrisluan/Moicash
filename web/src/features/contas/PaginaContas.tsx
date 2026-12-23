@@ -1,0 +1,139 @@
+import { EllipsisVerticalIcon, PlusIcon } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import { toast } from 'sonner'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card'
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu'
+import { Carregando, Falha, Vazio } from '@/componentes/Estados'
+import { JanelaEdicao } from '@/componentes/JanelaEdicao'
+import { type Resumo, useCadastro, useExcluir } from '@/features/cadastros/recursos'
+import { usePodeEditar } from '@/features/conta/useAcesso'
+import { FormularioConta } from '@/features/contas/FormularioConta'
+import { opcoesTipoConta } from '@/features/contas/tipos'
+import { useSaldos } from '@/features/contas/useSaldos'
+import { mensagemDe } from '@/lib/api'
+import { formatarData, formatarMoeda } from '@/lib/formatos'
+
+type Janela = { conta?: Resumo<'contas'> }
+
+export function PaginaContas() {
+  const [janela, setJanela] = useState<Janela>()
+  const podeEditar = usePodeEditar('cadastros')
+  const fechar = () => setJanela(undefined)
+
+  return (
+    <>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <h1 className="text-2xl font-semibold tracking-tight">Contas</h1>
+        {podeEditar && (
+          <Button variant="outline" onClick={() => setJanela({})}>
+            <PlusIcon />
+            Adicionar conta
+          </Button>
+        )}
+      </div>
+      <Totais />
+      <Lista podeEditar={podeEditar} aoEditar={(conta) => setJanela({ conta })} />
+      <JanelaEdicao
+        aberta={janela !== undefined}
+        aoMudar={fechar}
+        titulo={janela?.conta ? 'Editar conta' : 'Adicionar conta'}
+        descricao="O saldo inicial é o valor que já existia antes do primeiro lançamento."
+      >
+        <FormularioConta atual={janela?.conta} aoSalvar={fechar} />
+      </JanelaEdicao>
+    </>
+  )
+}
+
+function Totais() {
+  const { data } = useSaldos()
+  if (!data?.totais.length) return null
+  return (
+    <div className="grid gap-4 sm:grid-cols-2">
+      {data.totais.map(({ moeda, confirmadoCentavos, projetadoCentavos }) => (
+        <Card key={moeda}>
+          <CardContent className="grid grid-cols-2 gap-4">
+            <Numero rotulo="Saldo confirmado" valor={formatarMoeda(confirmadoCentavos, moeda)} />
+            <Numero rotulo={`Projetado até ${formatarData(data.ate)}`} valor={formatarMoeda(projetadoCentavos, moeda)} />
+          </CardContent>
+        </Card>
+      ))}
+    </div>
+  )
+}
+
+function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
+  return (
+    <div className="min-w-0">
+      <p className="text-sm text-muted-foreground">{rotulo}</p>
+      <p className="text-lg font-semibold tabular-nums">{valor}</p>
+    </div>
+  )
+}
+
+type PropriedadesLista = { podeEditar: boolean; aoEditar: (conta: Resumo<'contas'>) => void }
+
+function Lista({ podeEditar, aoEditar }: PropriedadesLista) {
+  const { data: contas, error, isPending, refetch } = useCadastro('contas')
+  const { data: saldos } = useSaldos()
+  const { mutate: excluir } = useExcluir('contas', () => toast.success('Conta excluída'))
+  if (isPending) return <Carregando />
+  if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
+  if (contas.length === 0) return <Vazio titulo="Nenhuma conta" descricao="Cadastre sua primeira conta para começar a lançar." />
+
+  const porConta = new Map(saldos?.contas.map((saldo) => [saldo.contaId, saldo]))
+  return (
+    <ul className="divide-y rounded-xl border">
+      {contas.map((conta) => {
+        const saldo = porConta.get(conta.id)
+        return (
+          <li key={conta.id} className="flex items-center gap-2 p-3 pl-4">
+            <Link to={`/contas/${conta.id}`} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+              <div className="min-w-0">
+                <p className="truncate font-medium">{conta.nome}</p>
+                <p className="text-sm text-muted-foreground">
+                  {opcoesTipoConta.find(({ valor }) => valor === conta.tipo)?.rotulo}
+                </p>
+              </div>
+              {saldo && (
+                <div className="tabular-nums sm:text-right">
+                  <p className="font-medium">{formatarMoeda(saldo.confirmadoCentavos, conta.moeda)}</p>
+                  <p className="text-sm text-muted-foreground">
+                    {formatarMoeda(saldo.projetadoCentavos, conta.moeda)} projetado
+                  </p>
+                </div>
+              )}
+            </Link>
+            {conta.arquivada && <Badge variant="outline">Arquivada</Badge>}
+            {podeEditar && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="icon" aria-label={`Ações de ${conta.nome}`}>
+                    <EllipsisVerticalIcon />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end">
+                  <DropdownMenuItem onSelect={() => aoEditar(conta)}>Editar</DropdownMenuItem>
+                  <DropdownMenuItem
+                    variant="destructive"
+                    onSelect={() => excluir(conta, { onError: (erro) => toast.error(mensagemDe(erro)) })}
+                  >
+                    Excluir
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

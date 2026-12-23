@@ -1,0 +1,16 @@
+bin/
+obj/
+.publicado/
+node_modules/
+src/Api/wwwroot/
+web/dist/
+TestResults/
+.env
+.env.*
+!.env.exemplo
+.vs/
+.idea/
+*.user
+*.tsbuildinfo
+.dados/
+web/src/lib/api.gen.ts

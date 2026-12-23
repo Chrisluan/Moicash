@@ -1,0 +1,60 @@
+import { ArrowLeftRightIcon, HistoryIcon, LayoutDashboardIcon, TagsIcon, UsersIcon, WalletIcon } from 'lucide-react'
+import { NavLink, useLocation } from 'react-router'
+import {
+  Sidebar,
+  SidebarContent,
+  SidebarGroup,
+  SidebarHeader,
+  SidebarMenu,
+  SidebarMenuButton,
+  SidebarMenuItem,
+  useSidebar,
+} from '@/components/ui/sidebar'
+import { SeletorEspaco } from '@/features/espacos/SeletorEspaco'
+import { administra } from '@/features/membros/papeis'
+import type { Esquemas } from '@/lib/api'
+
+const itens = [
+  { titulo: 'Visão geral', caminho: '/', Icone: LayoutDashboardIcon, administrativo: false },
+  { titulo: 'Lançamentos', caminho: '/lancamentos', Icone: ArrowLeftRightIcon, administrativo: false },
+  { titulo: 'Contas', caminho: '/contas', Icone: WalletIcon, administrativo: false },
+  { titulo: 'Cadastros', caminho: '/cadastros/categorias', Icone: TagsIcon, administrativo: false },
+  { titulo: 'Membros', caminho: '/membros', Icone: UsersIcon, administrativo: true },
+  { titulo: 'Auditoria', caminho: '/auditoria', Icone: HistoryIcon, administrativo: true },
+]
+
+function estaAtivo(pathname: string, caminho: string) {
+  return caminho === '/' ? pathname === '/' : pathname.startsWith(`/${caminho.split('/')[1]}`)
+}
+
+export function MenuLateral({ perfil }: { perfil: Esquemas['Perfil'] }) {
+  const { pathname } = useLocation()
+  const { setOpenMobile } = useSidebar()
+  const administrador = administra(perfil.espacoAtual?.papel)
+
+  return (
+    <Sidebar collapsible="icon">
+      <SidebarHeader className="h-14 justify-center border-b">
+        <SeletorEspaco perfil={perfil} />
+      </SidebarHeader>
+      <SidebarContent>
+        <SidebarGroup>
+          <SidebarMenu>
+            {itens
+              .filter(({ administrativo }) => administrador || !administrativo)
+              .map(({ titulo, caminho, Icone }) => (
+                <SidebarMenuItem key={caminho}>
+                  <SidebarMenuButton asChild isActive={estaAtivo(pathname, caminho)} tooltip={titulo}>
+                    <NavLink to={caminho} onClick={() => setOpenMobile(false)}>
+                      <Icone />
+                      <span>{titulo}</span>
+                    </NavLink>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              ))}
+          </SidebarMenu>
+        </SidebarGroup>
+      </SidebarContent>
+    </Sidebar>
+  )
+}
