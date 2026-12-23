@@ -11,7 +11,7 @@ import { rotas } from '@/rotas'
 type Resposta = { status?: number; corpo?: unknown }
 
 const respostas = new Map<string, Resposta[]>()
-export const enviadas: { rota: string; corpo: unknown; app: string | null }[] = []
+export const enviadas: { rota: string; consulta: string; corpo: unknown; app: string | null }[] = []
 
 export const espaco = { id: '1', nome: 'Casa', tipo: 'pessoal', papel: 'dono' } as const
 export const perfil: Esquemas['Perfil'] = {
@@ -40,9 +40,10 @@ export function responder(rota: string, ...lista: Resposta[]) {
 
 async function buscar(entrada: RequestInfo | URL) {
   const requisicao = entrada as Request
-  const rota = `${requisicao.method} ${new URL(requisicao.url).pathname}`
+  const { pathname, search } = new URL(requisicao.url)
+  const rota = `${requisicao.method} ${pathname}`
   const texto = requisicao.headers.get('Content-Type') === 'application/json' ? await requisicao.text() : ''
-  enviadas.push({ rota, corpo: texto ? JSON.parse(texto) : null, app: requisicao.headers.get('X-App') })
+  enviadas.push({ rota, consulta: search, corpo: texto ? JSON.parse(texto) : null, app: requisicao.headers.get('X-App') })
   const lista = respostas.get(rota) ?? [{ status: 404, corpo: { codigo: 'nao_encontrado' } }]
   const { status = 200, corpo } = lista.length > 1 ? lista.shift()! : lista[0]
   const vazio = corpo === undefined

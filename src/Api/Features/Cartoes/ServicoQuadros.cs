@@ -19,6 +19,28 @@ public sealed class ServicoQuadros(FinancasContexto contexto, SessaoAtual sessao
     public async Task<List<PosicaoFatura>> MontarAsync(Cartao cartao, DateOnly? ate, CancellationToken cancelamento) =>
         (await MontarAsync([cartao], ate, cancelamento))[cartao.Id];
 
+    public async Task<Dictionary<Guid, List<PosicaoFatura>>> MontarAsync(
+        List<Cartao> cartoes,
+        DateOnly? ate,
+        CancellationToken cancelamento)
+    {
+        if (cartoes.Count == 0)
+        {
+            return [];
+        }
+
+        var hoje = await calendario.HojeAsync(cancelamento);
+        var ids = cartoes.ConvertAll(c => c.Id);
+        var faturas = await contexto.Faturas.AsNoTracking().Where(f => ids.Contains(f.ContaId)).ToListAsync(cancelamento);
+        var somas = await SomarAsync(ids, cancelamento);
+        var porCartao = faturas.ToLookup(f => f.ContaId);
+        return cartoes.ToDictionary(c => c.Id, c =>
+        {
+            var atual = c.Ciclo(hoje);
+            return QuadroFaturas.Montar(c, porCartao[c.Id], somas, ate > atual ? ate.Value : atual);
+        });
+    }
+
     public async Task<Dictionary<Guid, SituacaoCartao>> SituarAsync(List<Cartao> cartoes, CancellationToken cancelamento)
     {
         var hoje = await calendario.HojeAsync(cancelamento);
@@ -41,28 +63,6 @@ public sealed class ServicoQuadros(FinancasContexto contexto, SessaoAtual sessao
         var cartoes = await Visiveis().AsNoTracking().Where(c => c.ContaPagamentoId != null).ToListAsync(cancelamento);
         var quadros = await MontarAsync(cartoes, null, cancelamento);
         return cartoes.SelectMany(c => QuadroFaturas.Prever(quadros[c.Id], hoje).Select(p => new PrevisaoCartao(c, p))).ToList();
-    }
-
-    private async Task<Dictionary<Guid, List<PosicaoFatura>>> MontarAsync(
-        List<Cartao> cartoes,
-        DateOnly? ate,
-        CancellationToken cancelamento)
-    {
-        if (cartoes.Count == 0)
-        {
-            return [];
-        }
-
-        var hoje = await calendario.HojeAsync(cancelamento);
-        var ids = cartoes.ConvertAll(c => c.Id);
-        var faturas = await contexto.Faturas.AsNoTracking().Where(f => ids.Contains(f.ContaId)).ToListAsync(cancelamento);
-        var somas = await SomarAsync(ids, cancelamento);
-        var porCartao = faturas.ToLookup(f => f.ContaId);
-        return cartoes.ToDictionary(c => c.Id, c =>
-        {
-            var atual = c.Ciclo(hoje);
-            return QuadroFaturas.Montar(c, porCartao[c.Id], somas, ate > atual ? ate.Value : atual);
-        });
     }
 
     private async Task<Dictionary<Guid, SomaFatura>> SomarAsync(List<Guid> ids, CancellationToken cancelamento)

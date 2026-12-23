@@ -58,7 +58,7 @@ export function useBalanco({ Ate: data, Moeda: moeda }: Consulta) {
   })
 }
 
-export function usePendencias(consulta: { Ate?: string; Moeda?: string; Limite?: number }) {
+export function usePendencias(consulta: { De?: string; Ate?: string; Moeda?: string; Limite?: number }) {
   return useInfiniteQuery({
     queryKey: ['relatorio', 'pendencias', consulta],
     queryFn: ({ pageParam, signal }) =>

@@ -13,6 +13,11 @@ public static class Endpoints
             TypedResults.Ok(await servico.ListarAsync(paginacao, cancelamento)));
         grupo.MapGet("/{id:guid}", async (Guid id, ServicoCartoes servico, CancellationToken cancelamento) =>
             TypedResults.Ok(await servico.ObterAsync(id, cancelamento)));
+        grupo.MapGet("/faturas", async (
+            [AsParameters] ConsultaPeriodo consulta,
+            ServicoFaturas servico,
+            CancellationToken cancelamento) =>
+            TypedResults.Ok(await servico.ListarPeriodoAsync(consulta, cancelamento)));
         grupo.MapPost("/", CriarAsync);
         grupo.MapPut("/{id:guid}", AlterarAsync);
         grupo.MapDelete("/{id:guid}", ExcluirAsync);

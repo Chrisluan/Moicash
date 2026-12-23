@@ -3,13 +3,15 @@ import { useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { JanelaEdicao } from '@/componentes/JanelaEdicao'
-import { usePreferencias } from '@/features/avisos/usePreferencias'
+import { type Quadro, usePreferencias } from '@/features/avisos/usePreferencias'
 import { useCadastro } from '@/features/cadastros/recursos'
 import { usePerfil } from '@/features/conta/usePerfil'
 import { ConfigurarPainel } from '@/features/inicio/ConfigurarPainel'
 import { CartaoQuadro } from '@/features/inicio/CartaoQuadro'
 import { FluxoDoMes } from '@/features/inicio/FluxoDoMes'
 import { quadros } from '@/features/inicio/quadros'
+import { SeletorPeriodo } from '@/features/inicio/SeletorPeriodo'
+import { type Periodo, usePeriodo } from '@/features/inicio/usePeriodo'
 
 export function PaginaInicio() {
   const { data: perfil } = usePerfil()
@@ -53,6 +55,7 @@ function Painel() {
 }
 
 function Conteudo() {
+  const { periodo } = usePeriodo()
   const { data: perfil } = usePerfil()
   const { data: preferencias, error: erroPreferencias, refetch: lerPreferencias } = usePreferencias()
   const { data: contas, error: erroContas, refetch: lerContas } = useCadastro('contas')
@@ -68,13 +71,28 @@ function Conteudo() {
   )
   return (
     <>
-      {(perfil?.acessos.relatorios ?? 'nenhum') !== 'nenhum' && <FluxoDoMes />}
+      <SeletorPeriodo />
+      {periodo.de > periodo.ate ? (
+        <Vazio titulo="Período inválido" descricao="A data inicial precisa ser anterior à final." />
+      ) : (
+        <Quadros visiveis={visiveis} comFluxo={(perfil?.acessos.relatorios ?? 'nenhum') !== 'nenhum'} periodo={periodo} />
+      )}
+    </>
+  )
+}
+
+type PropriedadesQuadros = { visiveis: Quadro[]; comFluxo: boolean; periodo: Periodo }
+
+function Quadros({ visiveis, comFluxo, periodo }: PropriedadesQuadros) {
+  return (
+    <>
+      {comFluxo && <FluxoDoMes {...periodo} />}
       {visiveis.length === 0 ? (
         <Vazio titulo="Nenhum quadro visível" descricao="Use Personalizar para escolher o que aparece aqui." />
       ) : (
         <div className="gap-4 lg:columns-2">
           {visiveis.map((quadro) => (
-            <CartaoQuadro key={quadro} quadro={quadro} />
+            <CartaoQuadro key={quadro} quadro={quadro} periodo={periodo} />
           ))}
         </div>
       )}

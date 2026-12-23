@@ -161,7 +161,8 @@ public sealed record ConsultaPendencias(
     DateOnly? Ate,
     [property: StringLength(3)] string? Moeda,
     string? Cursor,
-    [property: Range(1, 200)][property: DefaultValue(50)] int Limite = 50);
+    [property: Range(1, 200)][property: DefaultValue(50)] int Limite = 50,
+    DateOnly? De = null);
 
 public sealed record LinhaPendencia(
     Guid Id,

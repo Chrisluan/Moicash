@@ -155,6 +155,11 @@ public sealed class RelatoriosTestes(ServidorTeste servidor) : IClassFixture<Ser
         Assert.Equal([-100, 300, -400], linhas.Select(l => l.Valor()));
         Assert.Equal([true, false, false], linhas.Select(l => l.GetProperty("vencida").GetBoolean()));
         Assert.Equal(cartao, linhas[2].GetProperty("cartaoId").GetGuid());
+        var doPeriodo = await cliente.LerAsync($"/api/relatorios/pendencias?{Entre(Hoje, vencimento)}");
+        Assert.Equal([300, -400], doPeriodo.GetProperty("itens").EnumerateArray().Select(l => l.Valor()));
+        Assert.Equal(0, doPeriodo.GetProperty("totais")[0].GetProperty("pagarVencidoCentavos").GetInt64());
+        var depois = await cliente.LerAsync($"/api/relatorios/pendencias?{Entre(vencimento.AddDays(1), vencimento.AddDays(9))}");
+        Assert.Empty(depois.GetProperty("itens").EnumerateArray());
     }
 
     [Fact]

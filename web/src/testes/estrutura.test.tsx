@@ -67,7 +67,7 @@ test('convite sem sessão preserva o destino', async () => {
   await userEvent.click(screen.getByRole('button', { name: 'Entrar' }))
   await userEvent.click(await screen.findByRole('button', { name: 'Aceitar convite' }))
   expect(await screen.findByText('Nenhum dado por aqui')).toBeInTheDocument()
-  expect(enviadas).toContainEqual({ rota: 'POST /api/convites/aceitar', corpo: { token: 'segredo' }, app: 'web' })
+  expect(enviadas).toContainEqual({ rota: 'POST /api/convites/aceitar', consulta: '', corpo: { token: 'segredo' }, app: 'web' })
 })
 
 test('tecla N abre novo lançamento e Ctrl+N não', async () => {

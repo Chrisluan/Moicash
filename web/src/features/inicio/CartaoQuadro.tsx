@@ -6,8 +6,10 @@ import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/componen
 import { Carregando, Falha } from '@/componentes/Estados'
 import type { Quadro } from '@/features/avisos/usePreferencias'
 import { useCadastro } from '@/features/cadastros/recursos'
+import { useFaturasDoPeriodo } from '@/features/cartoes/useFaturas'
 import { useSaldos } from '@/features/contas/useSaldos'
-import { quadros } from '@/features/inicio/quadros'
+import { mesDe, quadros, seisMesesAte } from '@/features/inicio/quadros'
+import type { Periodo } from '@/features/inicio/usePeriodo'
 import { Andamento } from '@/features/metas/Andamento'
 import { BarrasGrupos } from '@/features/relatorios/BarrasGrupos'
 import { GraficoReceitasDespesas } from '@/features/relatorios/GraficosMensais'
@@ -15,12 +17,11 @@ import { ListaNumeros } from '@/features/relatorios/Numeros'
 import { useAcompanhamento, useMoedas, usePendencias, useResumo } from '@/features/relatorios/useRelatorios'
 import { numerosPendencias } from '@/features/relatorios/numerosPendencias'
 import { ListaPendencias } from '@/features/relatorios/VisaoPendencias'
-import { deslocarMes, formatarData, formatarMoeda, hojeIso, limitesDoMes } from '@/lib/formatos'
+import { formatarData, formatarMesCurto, formatarMoeda, hojeIso } from '@/lib/formatos'
 
 const MAXIMO = 5
-const mesAtual = () => hojeIso().slice(0, 7)
 
-const conteudos: Record<Quadro, () => ReactNode> = {
+const conteudos: Record<Quadro, (periodo: Periodo) => ReactNode> = {
   saldos: Saldos,
   pendencias: Pendencias,
   faturas: Faturas,
@@ -29,7 +30,7 @@ const conteudos: Record<Quadro, () => ReactNode> = {
   categorias: Categorias,
 }
 
-export function CartaoQuadro({ quadro }: { quadro: Quadro }) {
+export function CartaoQuadro({ quadro, periodo }: { quadro: Quadro; periodo: Periodo }) {
   const { titulo, caminho } = quadros[quadro]
   const Conteudo = conteudos[quadro]
   return (
@@ -40,14 +41,14 @@ export function CartaoQuadro({ quadro }: { quadro: Quadro }) {
         </CardTitle>
         <CardAction>
           <Button asChild variant="ghost" size="sm">
-            <Link to={caminho} aria-label={`Ver ${titulo}`}>
+            <Link to={caminho(periodo)} aria-label={`Ver ${titulo}`}>
               Ver tudo
             </Link>
           </Button>
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <Conteudo />
+        <Conteudo {...periodo} />
       </CardContent>
     </Card>
   )
@@ -61,21 +62,26 @@ function Dados<T>({ consulta: { data, error, refetch }, children }: { consulta: 
   return children(data)
 }
 
-function Nada({ children }: { children: string }) {
+function Nada({ children }: { children: ReactNode }) {
   return <p className="text-sm text-muted-foreground">{children}</p>
 }
 
-function Saldos() {
+function Saldos({ ate }: Periodo) {
+  const hoje = hojeIso()
   return (
-    <Dados consulta={useSaldos()}>
-      {({ ate, totais }) =>
+    <Dados consulta={useSaldos(ate)}>
+      {({ totais }) =>
         totais.map(({ moeda, confirmadoCentavos, projetadoCentavos }) => (
           <ListaNumeros
             key={moeda}
-            numeros={[
-              { rotulo: 'Hoje', valor: formatarMoeda(confirmadoCentavos, moeda) },
-              { rotulo: `Projetado até ${formatarData(ate)}`, valor: formatarMoeda(projetadoCentavos, moeda) },
-            ]}
+            numeros={
+              ate < hoje
+                ? [{ rotulo: `Em ${formatarData(ate)}`, valor: formatarMoeda(projetadoCentavos, moeda) }]
+                : [
+                    { rotulo: 'Hoje', valor: formatarMoeda(confirmadoCentavos, moeda) },
+                    { rotulo: `Projetado até ${formatarData(ate)}`, valor: formatarMoeda(projetadoCentavos, moeda) },
+                  ]
+            }
           />
         ))
       }
@@ -83,12 +89,14 @@ function Saldos() {
   )
 }
 
-function Pendencias() {
-  const { data, error, refetch } = usePendencias({ Limite: MAXIMO })
+function Pendencias({ de, ate }: Periodo) {
+  const hoje = hojeIso()
+  const comAtrasadas = de <= hoje && hoje <= ate
+  const { data, error, refetch } = usePendencias({ De: comAtrasadas ? undefined : de, Ate: ate, Limite: MAXIMO })
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
   if (!data) return <Carregando />
   const [{ itens, totais }] = data.pages
-  if (itens.length === 0) return <Nada>Nada pendente até o fim do mês.</Nada>
+  if (itens.length === 0) return <Nada>Nada pendente neste período.</Nada>
   return (
     <>
       {totais.map((total) => (
@@ -99,41 +107,42 @@ function Pendencias() {
   )
 }
 
-function Faturas() {
+function Faturas({ de, ate }: Periodo) {
+  const { data: cartoes } = useCadastro('cartoes')
   return (
-    <Dados consulta={useCadastro('cartoes')}>
-      {(cartoes) => {
-        const abertos = cartoes.flatMap(({ situacao, arquivada, ...cartao }) =>
-          situacao && !arquivada ? [{ ...cartao, fatura: situacao.faturaAtual }] : [],
-        )
-        if (abertos.length === 0) return <Nada>Nenhum cartão cadastrado.</Nada>
-        return (
+    <Dados consulta={useFaturasDoPeriodo(de, ate)}>
+      {(faturas) =>
+        faturas.length === 0 ? (
+          <Nada>Nenhuma fatura vence neste período.</Nada>
+        ) : (
           <ul className="divide-y rounded-xl border">
-            {abertos.map(({ id, nome, moeda, fatura }) => (
-              <li key={id}>
-                <Link to={`/cartoes/${id}`} className="flex items-center justify-between gap-2 p-3">
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{nome}</p>
-                    <p className="text-sm text-muted-foreground">Vence em {formatarData(fatura.vencimento)}</p>
-                  </div>
-                  <span className="font-medium whitespace-nowrap tabular-nums">{formatarMoeda(fatura.totalCentavos, moeda)}</span>
-                </Link>
-              </li>
-            ))}
+            {faturas.map(({ cartaoId, competencia, vencimento, totalCentavos }) => {
+              const cartao = cartoes?.find(({ id }) => id === cartaoId)
+              return (
+                <li key={`${cartaoId}-${competencia}`}>
+                  <Link to={`/cartoes/${cartaoId}?mes=${mesDe(competencia)}`} className="flex items-center justify-between gap-2 p-3">
+                    <div className="min-w-0">
+                      <p className="truncate font-medium">{cartao?.nome}</p>
+                      <p className="text-sm text-muted-foreground">Vence em {formatarData(vencimento)}</p>
+                    </div>
+                    <span className="font-medium whitespace-nowrap tabular-nums">{formatarMoeda(totalCentavos, cartao?.moeda)}</span>
+                  </Link>
+                </li>
+              )
+            })}
           </ul>
         )
-      }}
+      }
     </Dados>
   )
 }
 
-function Metas() {
-  const { de, ate } = limitesDoMes(mesAtual())
+function Metas({ de, ate }: Periodo) {
   return (
     <Dados consulta={useAcompanhamento(de, ate)}>
       {(metas) =>
         metas.length === 0 ? (
-          <Nada>Nenhuma meta neste mês.</Nada>
+          <Nada>Nenhuma meta neste período.</Nada>
         ) : (
           metas.slice(0, MAXIMO).map((meta) => <Andamento key={meta.id} meta={meta} />)
         )
@@ -142,22 +151,20 @@ function Metas() {
   )
 }
 
-function Evolucao() {
+function Evolucao(periodo: Periodo) {
   const { principal } = useMoedas()
-  const { de } = limitesDoMes(deslocarMes(mesAtual(), -5))
-  const { ate } = limitesDoMes(mesAtual())
+  const { de, ate } = seisMesesAte(periodo.ate)
   return (
     <Dados consulta={useResumo({ De: de, Ate: ate, Moeda: principal })}>
       {({ grupos, meses, moeda }) =>
-        grupos.length === 0 ? <Nada>Sem movimento nos últimos seis meses.</Nada> : <GraficoReceitasDespesas meses={meses} moeda={moeda} />
+        grupos.length === 0 ? <Nada>Sem movimento nos seis meses até {formatarMesCurto(ate)}.</Nada> : <GraficoReceitasDespesas meses={meses} moeda={moeda} />
       }
     </Dados>
   )
 }
 
-function Categorias() {
+function Categorias({ de, ate }: Periodo) {
   const { principal } = useMoedas()
-  const { de, ate } = limitesDoMes(mesAtual())
   return (
     <Dados consulta={useResumo({ De: de, Ate: ate, Moeda: principal, Agrupar: 'categoria' })}>
       {({ grupos, moeda }) => {
@@ -165,7 +172,7 @@ function Categorias() {
           .filter(({ despesasCentavos }) => despesasCentavos < 0)
           .toSorted((a, b) => a.despesasCentavos - b.despesasCentavos)
           .slice(0, MAXIMO)
-        return gastos.length === 0 ? <Nada>Nenhum gasto neste mês.</Nada> : <BarrasGrupos grupos={gastos} moeda={moeda} />
+        return gastos.length === 0 ? <Nada>Nenhum gasto neste período.</Nada> : <BarrasGrupos grupos={gastos} moeda={moeda} />
       }}
     </Dados>
   )

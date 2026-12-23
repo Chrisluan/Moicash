@@ -2603,6 +2603,48 @@
         }
       }
     },
+    "/api/cartoes/faturas": {
+      "get": {
+        "tags": [
+          "Cartoes"
+        ],
+        "parameters": [
+          {
+            "name": "De",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/FaturaResumo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/cartoes/{id}/faturas": {
       "get": {
         "tags": [
@@ -3873,6 +3915,14 @@
               "type": "integer",
               "format": "int32",
               "default": 50
+            }
+          },
+          {
+            "name": "De",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
             }
           }
         ],

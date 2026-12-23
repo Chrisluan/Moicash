@@ -21,10 +21,11 @@ public sealed class ServicoPendencias(
         sessao.Exigir(Modulo.Lancamentos, NivelAcesso.Leitura);
         var hoje = await calendario.HojeAsync(cancelamento);
         var ate = consulta.Ate ?? Periodo.PrimeiroDia(hoje).AddMonths(1).AddDays(-1);
+        var de = consulta.De ?? DateOnly.MinValue;
         var moeda = consulta.Moeda is null ? null : Conta.ValidarMoeda(consulta.Moeda);
-        var lancamentos = Consultar(hoje).Where(p => p.Data <= ate && (moeda == null || p.Moeda == moeda));
+        var lancamentos = Consultar(hoje).Where(p => p.Data >= de && p.Data <= ate && (moeda == null || p.Moeda == moeda));
         var faturas = (await PreverFaturasAsync(cancelamento))
-            .Where(p => p.Data <= ate && (moeda is null || p.Moeda == moeda))
+            .Where(p => p.Data >= de && p.Data <= ate && (moeda is null || p.Moeda == moeda))
             .ToList();
         var totais = await TotalizarAsync(lancamentos, faturas, cancelamento);
         var cursor = CursorData.Ler(consulta.Cursor);

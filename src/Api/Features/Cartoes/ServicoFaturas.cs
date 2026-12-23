@@ -1,5 +1,6 @@
 using System.Globalization;
 using Api.Features.Lancamentos;
+using Api.Features.Relatorios;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Dados;
@@ -32,6 +33,25 @@ public sealed class ServicoFaturas(
         return new PaginaFaturas(
             restantes.Take(consulta.Limite).ToList(),
             restantes.Count > consulta.Limite ? restantes[consulta.Limite].Competencia : null);
+    }
+
+    public async Task<List<FaturaResumo>> ListarPeriodoAsync(ConsultaPeriodo consulta, CancellationToken cancelamento)
+    {
+        sessao.Exigir(Modulo.Lancamentos, NivelAcesso.Leitura);
+        var periodo = Periodo.Validar(consulta.De, consulta.Ate);
+        var hoje = await calendario.HojeAsync(cancelamento);
+        var limite = Cartao.Mes(hoje).AddMonths(MesesConsultaveis);
+        var ate = Cartao.Mes(periodo.Ate);
+        var cartoes = await quadros.Visiveis().AsNoTracking()
+            .Where(c => !c.Conta.Arquivada)
+            .OrderBy(c => c.Conta.Nome)
+            .ThenBy(c => c.Id)
+            .ToListAsync(cancelamento);
+        var montados = await quadros.MontarAsync(cartoes, ate < limite ? ate : limite, cancelamento);
+        return cartoes
+            .SelectMany(c => FaturaResumo.Listar(c.Id, montados[c.Id], c.Ciclo(hoje)))
+            .Where(f => f.Vencimento >= periodo.De && f.Vencimento <= periodo.Ate)
+            .ToList();
     }
 
     public async Task<FaturaResumo> ObterAsync(Guid cartaoId, DateOnly competencia, CancellationToken cancelamento)

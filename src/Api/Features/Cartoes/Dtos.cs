@@ -99,6 +99,8 @@ public sealed record CartaoResumo(
 
 public sealed record ConsultaFaturas(DateOnly? De, [property: Range(1, 60)][property: DefaultValue(12)] int Limite = 12);
 
+public sealed record ConsultaPeriodo(DateOnly De, DateOnly Ate);
+
 public sealed record PaginaFaturas(IReadOnlyList<FaturaResumo> Itens, DateOnly? Proximo);
 
 public sealed record DadosFechamento(long ValorCentavos, bool AgendarPagamento = false);

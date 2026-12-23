@@ -1,20 +1,16 @@
-import { CalendarDaysIcon, CalendarRangeIcon } from 'lucide-react'
-import { lazy, Suspense, useId } from 'react'
+import { lazy, Suspense } from 'react'
 import { Link } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Input } from '@/components/ui/input'
-import { Label } from '@/components/ui/label'
 import { Skeleton } from '@/components/ui/skeleton'
-import { Carregando, Falha, Vazio } from '@/componentes/Estados'
-import { NavegadorMes } from '@/componentes/NavegadorMes'
-import { useFiltros } from '@/componentes/useFiltros'
+import { Carregando, Falha } from '@/componentes/Estados'
+import type { Periodo } from '@/features/inicio/usePeriodo'
 import { coresFaixa, type Faixa, faixaDoSaldo } from '@/features/relatorios/faixasSaldo'
 import { ListaNumeros } from '@/features/relatorios/Numeros'
 import { useFluxoDiario, useMoedas } from '@/features/relatorios/useRelatorios'
 import type { Esquemas } from '@/lib/api'
-import { formatarData, formatarMoeda, limitesDoMes } from '@/lib/formatos'
+import { formatarData, formatarMoeda } from '@/lib/formatos'
 
 const GraficoSaldoDiario = lazy(() => import('@/features/relatorios/GraficoSaldoDiario'))
 
@@ -24,14 +20,7 @@ const situacoes: Record<Faixa, string> = {
   ruim: 'Abaixo de zero',
 }
 
-export function FluxoDoMes() {
-  const id = useId()
-  const { mes, ler, aplicar } = useFiltros()
-  const doMes = limitesDoMes(mes)
-  const porDatas = ler('de') !== '' && ler('ate') !== ''
-  const { de, ate } = porDatas ? { de: ler('de'), ate: ler('ate') } : doMes
-  const mudarData = (nome: 'de' | 'ate', valor: string) => valor && aplicar({ de, ate, [nome]: valor })
-
+export function FluxoDoMes({ de, ate }: Periodo) {
   return (
     <Card className="min-w-0">
       <CardHeader>
@@ -47,43 +36,13 @@ export function FluxoDoMes() {
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <div className="flex flex-wrap items-end gap-2">
-          {porDatas ? (
-            <>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${id}-de`}>De</Label>
-                <Input id={`${id}-de`} type="date" value={de} onChange={({ target }) => mudarData('de', target.value)} />
-              </div>
-              <div className="flex flex-col gap-1.5">
-                <Label htmlFor={`${id}-ate`}>Até</Label>
-                <Input id={`${id}-ate`} type="date" value={ate} onChange={({ target }) => mudarData('ate', target.value)} />
-              </div>
-              <Button variant="outline" onClick={() => aplicar({ de: '', ate: '' })}>
-                <CalendarDaysIcon />
-                Ver por mês
-              </Button>
-            </>
-          ) : (
-            <>
-              <NavegadorMes mes={mes} aoMudar={(novo) => aplicar({ mes: novo })} />
-              <Button variant="outline" onClick={() => aplicar(doMes)}>
-                <CalendarRangeIcon />
-                Escolher datas
-              </Button>
-            </>
-          )}
-        </div>
-        {de > ate ? (
-          <Vazio titulo="Período inválido" descricao="A data inicial precisa ser anterior à final." />
-        ) : (
-          <Conteudo de={de} ate={ate} />
-        )}
+        <Conteudo de={de} ate={ate} />
       </CardContent>
     </Card>
   )
 }
 
-function Conteudo({ de, ate }: { de: string; ate: string }) {
+function Conteudo({ de, ate }: Periodo) {
   const { principal } = useMoedas()
   const { data, error, isPlaceholderData, refetch } = useFluxoDiario({ De: de, Ate: ate, Moeda: principal })
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />

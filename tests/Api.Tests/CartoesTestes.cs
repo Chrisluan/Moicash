@@ -246,6 +246,34 @@ public sealed class CartoesTestes(ServidorTeste servidor) : IClassFixture<Servid
     }
 
     [Fact]
+    public async Task FaturasDoPeriodoSeguemOVencimentoEOAcesso()
+    {
+        var (dono, _, cartao) = await PrepararAsync();
+        var (intruso, _, _) = await PrepararAsync();
+        var id = Cliente.Id(cartao);
+        await dono.CriarAsync("lancamentos", Lancar.Dados(id, Lancar.Item(-7_700)));
+        var visivel = await dono.CriarContaAsync("Visível");
+        var restrito = await dono.RestringirAsync(servidor, new { lancamentos = "leitura" }, new() { [visivel] = "leitura" });
+        var semModulo = await dono.RestringirAsync(servidor, new { cadastros = "leitura" }, new() { [id] = "leitura" });
+        var mes = Atual(cartao);
+
+        var fatura = Assert.Single(await DoMesAsync(dono, mes));
+        Assert.Equal((id, mes), (fatura.GetProperty("cartaoId").GetGuid(), fatura.Data("competencia")));
+        Assert.Equal(7_700, fatura.GetProperty("totalCentavos").GetInt64());
+        Assert.Equal(mes.AddMonths(2), Assert.Single(await DoMesAsync(dono, mes.AddMonths(2))).Data("competencia"));
+        Assert.Empty(await DoMesAsync(dono, mes.AddYears(-3)));
+        Assert.All(await DoMesAsync(intruso, mes), f => Assert.NotEqual(id, f.GetProperty("cartaoId").GetGuid()));
+        Assert.Empty(await DoMesAsync(restrito, mes));
+        await Cliente.ExigirAsync(await semModulo.Http.GetAsync(RotaDoMes(mes)), HttpStatusCode.Forbidden);
+        await Cliente.ExigirAsync(
+            await dono.Http.GetAsync("/api/cartoes/faturas?de=2026-02-01&ate=2026-01-01"), HttpStatusCode.BadRequest, "periodo_invalido");
+
+        static string RotaDoMes(DateOnly mes) => $"/api/cartoes/faturas?de={mes:yyyy-MM-dd}&ate={mes.AddMonths(1).AddDays(-1):yyyy-MM-dd}";
+        static async Task<List<JsonElement>> DoMesAsync(Cliente cliente, DateOnly mes) =>
+            (await cliente.LerAsync(RotaDoMes(mes))).EnumerateArray().ToList();
+    }
+
+    [Fact]
     public async Task OutroTenantNaoAlcancaCartoesNemFaturas()
     {
         var (a, _, cartao) = await PrepararAsync();

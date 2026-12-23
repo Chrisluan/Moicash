@@ -43,3 +43,10 @@ export function useReabrir(fatura: Fatura) {
     onError: (erro) => toast.error(mensagemDe(erro)),
   })
 }
+
+export function useFaturasDoPeriodo(de: string, ate: string) {
+  return useQuery({
+    queryKey: ['fatura', 'periodo', de, ate],
+    queryFn: ({ signal }) => exigir(api.GET('/api/cartoes/faturas', { signal, params: { query: { De: de, Ate: ate } } })),
+  })
+}

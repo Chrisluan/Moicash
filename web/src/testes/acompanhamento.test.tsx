@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import type { Esquemas } from '@/lib/api'
 import { faixaDoSaldo, trechosDoSaldo } from '@/features/relatorios/faixasSaldo'
+import { numerosPendencias } from '@/features/relatorios/numerosPendencias'
 import { baixar } from '@/lib/baixar'
 import { formatarMoeda, hojeIso } from '@/lib/formatos'
 import { abrir, enviadas, perfil, preferencias, prepararServidor, responder } from '@/testes/apoio'
@@ -76,6 +77,7 @@ function cadastrar() {
   responder('GET /api/contas/saldos', {
     corpo: { ate: '2026-12-31', contas: [], totais: [{ moeda: 'BRL', confirmadoCentavos: 700, projetadoCentavos: 900 }] },
   })
+  responder('GET /api/cartoes/faturas', { corpo: [] })
   responder('GET /api/relatorios/pendencias', { corpo: { ate: '2026-12-31', totais: [], itens: [], proximo: null } })
 }
 
@@ -121,6 +123,48 @@ test('evolução do saldo troca de mês pela seta e filtra por datas', async () 
   expect(await screen.findByText('Período inválido')).toBeInTheDocument()
   await userEvent.click(screen.getByRole('button', { name: 'Ver por mês' }))
   expect(filtros()).toBe('?mes=2027-01')
+})
+
+test('o mês escolhido vale para todos os quadros da visão geral', async () => {
+  cadastrar()
+  responder('GET /api/cartoes', pagina({ id: 'v1', rev: 1, nome: 'Visa', moeda: 'BRL', arquivada: false, situacao: null }))
+  responder('GET /api/cartoes/faturas', {
+    corpo: [{ cartaoId: 'v1', competencia: '2020-02-01', vencimento: '2020-02-10', totalCentavos: 4321 }],
+  })
+  const router = abrir('/?mes=2020-03')
+  await userEvent.click(await screen.findByRole('button', { name: 'Mês anterior' }))
+  expect(router.state.location.search).toBe('?mes=2020-02')
+  expect(await screen.findByText('Em 29/02/2020')).toBeInTheDocument()
+  expect(screen.queryByText('Hoje')).not.toBeInTheDocument()
+  expect(await screen.findByRole('link', { name: /Visa/ })).toHaveAttribute('href', '/cartoes/v1?mes=2020-02')
+  expect(screen.getByRole('link', { name: 'Ver Gastos por categoria' })).toHaveAttribute(
+    'href',
+    '/relatorios/totais?de=2020-02-01&ate=2020-02-29',
+  )
+  const consultas = (rota: string) =>
+    enviadas
+      .filter((requisicao) => requisicao.rota === `GET /api/${rota}`)
+      .map(({ consulta }) => Object.fromEntries(consulta.slice(1).split('&').map((par) => par.toLowerCase().split('='))) as unknown)
+  const doMes = expect.objectContaining({ de: '2020-02-01', ate: '2020-02-29' }) as unknown
+  await waitFor(() => {
+    for (const rota of ['relatorios/fluxo-diario', 'relatorios/resumo', 'relatorios/pendencias', 'metas/acompanhamento', 'cartoes/faturas']) {
+      expect(consultas(rota)).toContainEqual(doMes)
+    }
+    expect(consultas('contas/saldos')).toContainEqual({ ate: '2020-02-29' })
+    expect(consultas('relatorios/resumo')).toContainEqual(expect.objectContaining({ de: '2019-09-01', ate: '2020-02-29' }))
+  })
+})
+
+test('sem nada a pagar, o zero aparece sem sinal', () => {
+  const zerado = { moeda: 'BRL', quantidadeVencidas: 0, quantidadeAVencer: 0, pagarVencidoCentavos: 0, pagarAVencerCentavos: 0, receberVencidoCentavos: 0, receberAVencerCentavos: 0 }
+  expect(numerosPendencias(zerado).map(({ valor }) => valor)).toEqual(Array(4).fill(formatarMoeda(0)))
+})
+
+test('no mês atual, a pagar e receber inclui as atrasadas', async () => {
+  cadastrar()
+  abrir()
+  await waitFor(() => expect(enviadas.some(({ rota }) => rota === 'GET /api/relatorios/pendencias')).toBe(true))
+  expect(enviadas.find(({ rota }) => rota === 'GET /api/relatorios/pendencias')?.consulta.toLowerCase()).not.toContain('de=')
 })
 
 test('faixas do saldo mudam no mínimo e no zero', () => {
