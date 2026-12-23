@@ -1,4 +1,4 @@
-import { useInfiniteQuery, useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useInfiniteQuery, useQuery } from '@tanstack/react-query'
 import { useCadastro } from '@/features/cadastros/recursos'
 import { api, exigir } from '@/lib/api'
 
@@ -40,6 +40,14 @@ export function useFluxo({ De: de, Ate: ate, Moeda: moeda }: Consulta) {
   return useQuery({
     queryKey: ['relatorio', 'fluxo', de, ate, moeda],
     queryFn: ({ signal }) => exigir(api.GET('/api/relatorios/fluxo', { signal, params: { query: { de, ate, moeda } } })),
+  })
+}
+
+export function useFluxoDiario({ De: de, Ate: ate, Moeda: moeda }: Consulta) {
+  return useQuery({
+    queryKey: ['relatorio', 'fluxo-diario', de, ate, moeda],
+    queryFn: ({ signal }) => exigir(api.GET('/api/relatorios/fluxo-diario', { signal, params: { query: { de, ate, moeda } } })),
+    placeholderData: keepPreviousData,
   })
 }
 

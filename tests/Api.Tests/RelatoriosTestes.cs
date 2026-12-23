@@ -48,6 +48,42 @@ public sealed class RelatoriosTestes(ServidorTeste servidor) : IClassFixture<Ser
     }
 
     [Fact]
+    public async Task FluxoDiarioCorreOSaldoECalculaOMinimo()
+    {
+        var (cliente, banco, cartao) = await PrepararAsync();
+        var carteira = await cliente.CriarContaAsync("Carteira", 0);
+        Assert.Equal(0, (await cliente.LerAsync($"/api/relatorios/fluxo-diario?{Entre(Hoje, Hoje)}")).GetProperty("minimoCentavos").GetInt64());
+
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(-60_000), Hoje.AddDays(-60), Hoje.AddDays(-60)));
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Para(carteira, -1_000), Hoje.AddDays(-5), Hoje.AddDays(-5)));
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(-10_000), Hoje.AddDays(-3)));
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(-50_000), Hoje.AddDays(2)));
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(70_000), Hoje.AddDays(3)));
+        var compra = await cliente.CriarAsync("lancamentos", Lancar.Dados(cartao, Lancar.Item(-20_000), Hoje, Hoje));
+        var vencimento = await VencimentoAsync(cliente, cartao, compra);
+
+        var fluxo = await cliente.LerAsync($"/api/relatorios/fluxo-diario?{Entre(Hoje.AddDays(-1), vencimento)}");
+        var dias = fluxo.GetProperty("dias").EnumerateArray().ToDictionary(d => d.Data("data"));
+        long Saldo(DateOnly dia) => dias[dia].GetProperty("saldoCentavos").GetInt64();
+        Assert.Equal(vencimento.DayNumber - Hoje.DayNumber + 2, dias.Count);
+        Assert.Equal(40_000, fluxo.GetProperty("saldoInicialCentavos").GetInt64());
+        Assert.Equal([40_000, 30_000, -20_000, 50_000], new[] { -1, 0, 2, 3 }.Select(d => Saldo(Hoje.AddDays(d))));
+        Assert.Equal(-20_000, dias[vencimento].GetProperty("movimentoCentavos").GetInt64());
+        Assert.Equal(30_000, fluxo.GetProperty("saldoFinalCentavos").GetInt64());
+        Assert.Equal(7_000, fluxo.GetProperty("minimoCentavos").GetInt64());
+        Assert.Equal(
+            fluxo.GetProperty("saldoFinalCentavos").GetInt64(),
+            (await cliente.LerAsync($"/api/relatorios/fluxo?{Entre(Hoje.AddDays(-1), vencimento)}")).GetProperty("saldoFinalCentavos").GetInt64());
+
+        Assert.Equal(365, (await cliente.LerAsync("/api/relatorios/fluxo-diario?de=2026-01-01&ate=2026-12-31")).GetProperty("dias").GetArrayLength());
+        foreach (var periodo in new[] { "de=2026-01-01&ate=2027-01-01", "de=2026-02-02&ate=2026-02-01" })
+        {
+            await Cliente.ExigirAsync(
+                await cliente.Http.GetAsync($"/api/relatorios/fluxo-diario?{periodo}"), HttpStatusCode.BadRequest, "periodo_invalido");
+        }
+    }
+
+    [Fact]
     public async Task ResumoAgrupaSomaTotaisEDetalhaOsItens()
     {
         var (cliente, banco, _) = await PrepararAsync();
@@ -163,7 +199,7 @@ public sealed class RelatoriosTestes(ServidorTeste servidor) : IClassFixture<Ser
         var rotas = new[]
         {
             $"resumo?{Entre(Hoje, Hoje)}", $"itens?{Entre(Hoje, Hoje)}", $"itens?{Entre(Hoje, Hoje)}&grupoId={grupo}",
-            $"fluxo?{Entre(Hoje, Hoje)}", $"balanco?data={Hoje:yyyy-MM-dd}", $"pendencias?ate={Hoje:yyyy-MM-dd}",
+            $"fluxo?{Entre(Hoje, Hoje)}", $"fluxo-diario?{Entre(Hoje, Hoje)}", $"balanco?data={Hoje:yyyy-MM-dd}", $"pendencias?ate={Hoje:yyyy-MM-dd}",
             $"exportar/itens?{Entre(Hoje, Hoje)}&formato=csv", $"exportar/pendencias?{Entre(Hoje, Hoje)}&formato=csv",
             $"exportar/balanco?{Entre(Hoje, Hoje)}&formato=csv",
         };

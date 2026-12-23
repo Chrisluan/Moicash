@@ -43,6 +43,14 @@ public sealed record Periodo(DateOnly De, DateOnly Ate)
             ? new Periodo(de, ate)
             : throw ErroAplicacao.Invalido("periodo_invalido", "Escolha um período de até cinco anos");
 
+    public static Periodo Dias(DateOnly de, DateOnly ate)
+    {
+        var valido = Validar(de, ate);
+        return ate < de.AddYears(1)
+            ? valido
+            : throw ErroAplicacao.Invalido("periodo_invalido", "Escolha um período de até um ano");
+    }
+
     public static Periodo Meses(DateOnly de, DateOnly ate)
     {
         var valido = Validar(de, ate);
@@ -127,6 +135,16 @@ public sealed record MesFluxo(
     long SaldoCentavos);
 
 public sealed record FluxoCaixa(string Moeda, long SaldoInicialCentavos, long SaldoFinalCentavos, IReadOnlyList<MesFluxo> Meses);
+
+public sealed record DiaFluxo(DateOnly Data, long MovimentoCentavos, long SaldoCentavos);
+
+public sealed record FluxoDiario(
+    string Moeda,
+    DateOnly Hoje,
+    long MinimoCentavos,
+    long SaldoInicialCentavos,
+    long SaldoFinalCentavos,
+    IReadOnlyList<DiaFluxo> Dias);
 
 public sealed record ContaBalanco(Guid Id, string Nome, TipoConta Tipo, long SaldoCentavos);
 

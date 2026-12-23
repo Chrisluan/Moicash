@@ -8,6 +8,7 @@ import { useCadastro } from '@/features/cadastros/recursos'
 import { usePerfil } from '@/features/conta/usePerfil'
 import { ConfigurarPainel } from '@/features/inicio/ConfigurarPainel'
 import { CartaoQuadro } from '@/features/inicio/CartaoQuadro'
+import { FluxoDoMes } from '@/features/inicio/FluxoDoMes'
 import { quadros } from '@/features/inicio/quadros'
 
 export function PaginaInicio() {
@@ -65,12 +66,18 @@ function Conteudo() {
   const visiveis = preferencias.painel.filter((quadro) =>
     quadros[quadro].modulos.some((modulo) => (perfil?.acessos[modulo] ?? 'nenhum') !== 'nenhum'),
   )
-  if (visiveis.length === 0) return <Vazio titulo="Nenhum quadro visível" descricao="Use Personalizar para escolher o que aparece aqui." />
   return (
-    <div className="gap-4 lg:columns-2">
-      {visiveis.map((quadro) => (
-        <CartaoQuadro key={quadro} quadro={quadro} />
-      ))}
-    </div>
+    <>
+      {(perfil?.acessos.relatorios ?? 'nenhum') !== 'nenhum' && <FluxoDoMes />}
+      {visiveis.length === 0 ? (
+        <Vazio titulo="Nenhum quadro visível" descricao="Use Personalizar para escolher o que aparece aqui." />
+      ) : (
+        <div className="gap-4 lg:columns-2">
+          {visiveis.map((quadro) => (
+            <CartaoQuadro key={quadro} quadro={quadro} />
+          ))}
+        </div>
+      )}
+    </>
   )
 }

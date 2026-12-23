@@ -17,6 +17,10 @@ public sealed class ServicoFluxo(
     ServicoExtrato extrato,
     ServicoQuadros quadros)
 {
+    private const int DiasObservados = 90;
+    private const int MinimoDiasObservados = 30;
+    private const int DiasDeReserva = 7;
+
     public async Task<FluxoCaixa> CalcularAsync(DateOnly de, DateOnly ate, string moeda, CancellationToken cancelamento)
     {
         sessao.Exigir(Modulo.Relatorios, NivelAcesso.Leitura);
@@ -24,14 +28,13 @@ public sealed class ServicoFluxo(
         var valida = Conta.ValidarMoeda(moeda);
         await using var retrato = await contexto.Database.BeginTransactionAsync(
             System.Data.IsolationLevel.RepeatableRead, cancelamento);
-        var saldos = await extrato.CalcularSaldosAsync(de.AddDays(-1), cancelamento);
         var contas = await ContasDeCaixaAsync(valida, cancelamento);
-        var inicial = saldos.Contas.Where(s => contas.Contains(s.ContaId)).Sum(s => s.ProjetadoCentavos);
+        var inicial = await SaldoAntesAsync(de, contas, cancelamento);
         var somas = await SomarAsync(periodo, contas, cancelamento);
         var saldo = inicial;
         var meses = periodo.PorMes().ConvertAll(mes =>
         {
-            var doMes = somas.Where(s => s.Ano == mes.Year && s.Mes == mes.Month).ToList();
+            var doMes = somas.Where(s => s.Data.Year == mes.Year && s.Data.Month == mes.Month).ToList();
             saldo += doMes.Sum(s => s.Total);
             return new MesFluxo(
                 mes,
@@ -43,6 +46,48 @@ public sealed class ServicoFluxo(
         });
         return new FluxoCaixa(valida, inicial, saldo, meses);
     }
+
+    public async Task<FluxoDiario> CalcularPorDiaAsync(DateOnly de, DateOnly ate, string moeda, CancellationToken cancelamento)
+    {
+        sessao.Exigir(Modulo.Relatorios, NivelAcesso.Leitura);
+        var periodo = Periodo.Dias(de, ate);
+        var valida = Conta.ValidarMoeda(moeda);
+        await using var retrato = await contexto.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.RepeatableRead, cancelamento);
+        var hoje = await calendario.HojeAsync(cancelamento);
+        var contas = await ContasDeCaixaAsync(valida, cancelamento);
+        var inicial = await SaldoAntesAsync(de, contas, cancelamento);
+        var porDia = (await SomarAsync(periodo, contas, cancelamento)).ToLookup(s => s.Data, s => s.Total);
+        var minimo = await MinimoAsync(hoje, contas, cancelamento);
+        var saldo = inicial;
+        var dias = new List<DiaFluxo>();
+        for (var dia = de; dia <= ate; dia = dia.AddDays(1))
+        {
+            var movimento = porDia[dia].Sum();
+            saldo += movimento;
+            dias.Add(new DiaFluxo(dia, movimento, saldo));
+        }
+
+        return new FluxoDiario(valida, hoje, minimo, inicial, saldo, dias);
+    }
+
+    private async Task<long> MinimoAsync(DateOnly hoje, List<Guid> contas, CancellationToken cancelamento)
+    {
+        var observado = new Periodo(hoje.AddDays(-DiasObservados), hoje.AddDays(-1));
+        var saidas = (await SomarAsync(observado, contas, cancelamento)).Where(s => s.Saidas < 0).ToList();
+        if (saidas.Count == 0)
+        {
+            return 0;
+        }
+
+        var dias = Math.Max(MinimoDiasObservados, hoje.DayNumber - saidas.Min(s => s.Data).DayNumber);
+        return -saidas.Sum(s => s.Saidas) * DiasDeReserva / dias;
+    }
+
+    private async Task<long> SaldoAntesAsync(DateOnly data, List<Guid> contas, CancellationToken cancelamento) =>
+        (await extrato.CalcularSaldosAsync(data.AddDays(-1), cancelamento)).Contas
+            .Where(s => contas.Contains(s.ContaId))
+            .Sum(s => s.ProjetadoCentavos);
 
     private async Task<List<Guid>> ContasDeCaixaAsync(string moeda, CancellationToken cancelamento)
     {
@@ -72,11 +117,10 @@ public sealed class ServicoFluxo(
                 Valor = m.Item.ValorCentavos,
                 ComCartao = m.Item.ContaDestinoId != null && cartoes.Contains(m.Item.ContaDestinoId.Value),
             })
-            .GroupBy(m => new { m.Data.Year, m.Data.Month })
+            .GroupBy(m => m.Data)
             .Select(g => new SomaFluxo
             {
-                Ano = g.Key.Year,
-                Mes = g.Key.Month,
+                Data = g.Key,
                 Receitas = g.Sum(m => m.Tipo == TipoItem.Receita ? m.Valor : 0L),
                 Despesas = g.Sum(m => m.Tipo == TipoItem.Despesa ? m.Valor : 0L),
                 Faturas = g.Sum(m => m.Tipo == TipoItem.Transferencia && m.ComCartao ? m.Valor : 0L),
@@ -85,16 +129,15 @@ public sealed class ServicoFluxo(
             .ToListAsync(cancelamento);
         var entradas = await doPeriodo
             .Where(m => m.Item.ContaDestinoId != null && contas.Contains(m.Item.ContaDestinoId.Value))
-            .GroupBy(m => new { m.Data.Year, m.Data.Month })
-            .Select(g => new SomaFluxo { Ano = g.Key.Year, Mes = g.Key.Month, Outras = g.Sum(m => m.Item.ValorDestinoCentavos!.Value) })
+            .GroupBy(m => m.Data)
+            .Select(g => new SomaFluxo { Data = g.Key, Outras = g.Sum(m => m.Item.ValorDestinoCentavos!.Value) })
             .ToListAsync(cancelamento);
         var previstas = (await quadros.PreverAsync(cancelamento))
             .Where(p => contas.Contains(p.Cartao.ContaPagamentoId!.Value))
             .Where(p => p.Pagamento.Fatura.Vencimento >= periodo.De && p.Pagamento.Fatura.Vencimento <= periodo.Ate)
             .Select(p => new SomaFluxo
             {
-                Ano = p.Pagamento.Fatura.Vencimento.Year,
-                Mes = p.Pagamento.Fatura.Vencimento.Month,
+                Data = p.Pagamento.Fatura.Vencimento,
                 Faturas = -p.Pagamento.ValorCentavos,
             });
         return [.. saidas, .. entradas, .. previstas];
@@ -113,9 +156,7 @@ public sealed class ServicoFluxo(
 
     private sealed class SomaFluxo
     {
-        public int Ano { get; init; }
-
-        public int Mes { get; init; }
+        public DateOnly Data { get; init; }
 
         public long Receitas { get; init; }
 
@@ -124,6 +165,8 @@ public sealed class ServicoFluxo(
         public long Faturas { get; init; }
 
         public long Outras { get; init; }
+
+        public long Saidas => Despesas + Faturas;
 
         public long Total => Receitas + Despesas + Faturas + Outras;
     }

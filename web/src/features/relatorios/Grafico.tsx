@@ -1,6 +1,6 @@
 import { Bar, BarChart, CartesianGrid, Line, LineChart, ReferenceLine, XAxis, YAxis } from 'recharts'
 import { type ChartConfig, ChartContainer, ChartLegend, ChartLegendContent, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
-import { formatarMesCurto, formatarMoeda } from '@/lib/formatos'
+import { formatarCompacto, formatarMesCurto, formatarMoeda } from '@/lib/formatos'
 
 type Serie = { chave: string; rotulo: string; cor: string }
 
@@ -12,8 +12,6 @@ export type PropriedadesGrafico = {
   dados: ({ mes: string } & Record<string, number | string>)[]
 }
 
-const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
-
 export default function Grafico({ tipo, descricao, moeda, series, dados }: PropriedadesGrafico) {
   const config: ChartConfig = Object.fromEntries(series.map(({ chave, rotulo, cor }) => [chave, { label: rotulo, color: cor }]))
   const Quadro = tipo === 'barras' ? BarChart : LineChart
@@ -22,7 +20,7 @@ export default function Grafico({ tipo, descricao, moeda, series, dados }: Propr
       <Quadro data={dados} margin={{ left: 0, right: 28, top: 8 }} barGap={2} barCategoryGap="28%">
         <CartesianGrid vertical={false} />
         <XAxis dataKey="mes" tickFormatter={formatarMesCurto} tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
-        <YAxis width={52} tickFormatter={(valor: number) => compacto.format(valor / 100)} tickLine={false} axisLine={false} />
+        <YAxis width={52} tickFormatter={formatarCompacto} tickLine={false} axisLine={false} />
         <ReferenceLine y={0} stroke="var(--border)" />
         <ChartTooltip
           content={

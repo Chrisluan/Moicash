@@ -66,6 +66,9 @@
     --ring: oklch(0.708 0 0);
     --chart-1: #257de0;
     --chart-2: #f47230;
+    --saldo-bom: #0a9a20;
+    --saldo-atencao: #c28800;
+    --saldo-ruim: #dc3c3d;
     --radius: 0.625rem;
     --sidebar: oklch(0.985 0 0);
     --sidebar-foreground: oklch(0.145 0 0);
@@ -99,6 +102,9 @@
       --ring: oklch(0.556 0 0);
       --chart-1: #338ced;
       --chart-2: #e76624;
+      --saldo-bom: #0aac23;
+      --saldo-atencao: #fbb315;
+      --saldo-ruim: #dc3c3d;
       --sidebar: oklch(0.205 0 0);
       --sidebar-foreground: oklch(0.985 0 0);
       --sidebar-primary: oklch(0.488 0.243 264.376);

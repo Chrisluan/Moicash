@@ -1,7 +1,8 @@
-import { screen, waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import type { Esquemas } from '@/lib/api'
+import { faixaDoSaldo, trechosDoSaldo } from '@/features/relatorios/faixasSaldo'
 import { baixar } from '@/lib/baixar'
 import { formatarMoeda, hojeIso } from '@/lib/formatos'
 import { abrir, enviadas, perfil, preferencias, prepararServidor, responder } from '@/testes/apoio'
@@ -47,6 +48,19 @@ const resumo: Esquemas['ResumoPeriodo'] = {
   ],
 }
 
+const fluxoDiario: Esquemas['FluxoDiario'] = {
+  moeda: 'BRL',
+  hoje: '2026-12-02',
+  minimoCentavos: 5000,
+  saldoInicialCentavos: 8000,
+  saldoFinalCentavos: 9000,
+  dias: [
+    { data: '2026-12-01', movimentoCentavos: -5000, saldoCentavos: 3000 },
+    { data: '2026-12-02', movimentoCentavos: -4000, saldoCentavos: -1000 },
+    { data: '2026-12-03', movimentoCentavos: 10000, saldoCentavos: 9000 },
+  ],
+}
+
 const moeda = (centavos: number) => formatarMoeda(centavos).replace(/\s/g, ' ')
 const pagina = (...itens: unknown[]) => ({ corpo: { itens, proximo: null } })
 const enviada = (rota: string) => enviadas.find((requisicao) => requisicao.rota === rota)?.corpo
@@ -58,6 +72,7 @@ function cadastrar() {
   for (const recurso of ['cartoes', 'centros', 'projetos']) responder(`GET /api/${recurso}`, pagina())
   responder('GET /api/metas/acompanhamento', { corpo: [andamento] })
   responder('GET /api/relatorios/resumo', { corpo: resumo })
+  responder('GET /api/relatorios/fluxo-diario', { corpo: fluxoDiario })
   responder('GET /api/contas/saldos', {
     corpo: { ate: '2026-12-31', contas: [], totais: [{ moeda: 'BRL', confirmadoCentavos: 700, projetadoCentavos: 900 }] },
   })
@@ -73,14 +88,14 @@ test('visão geral mostra os quadros na ordem salva e guarda a mudança', async 
   expect(await screen.findByText('Acima do limite')).toBeInTheDocument()
   expect(await screen.findByText(moeda(12000))).toBeInTheDocument()
   const titulos = () => screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)
-  expect(titulos()).toEqual(['Metas', 'Saldos', 'Gastos por categoria'])
+  expect(titulos()).toEqual(['Evolução do saldo', 'Metas', 'Saldos', 'Gastos por categoria'])
 
   await userEvent.click(screen.getByRole('button', { name: 'Personalizar' }))
   const janela = within(await screen.findByRole('dialog'))
   await userEvent.click(janela.getByRole('button', { name: 'Subir Saldos' }))
   await userEvent.click(janela.getByRole('switch', { name: 'Gastos por categoria' }))
   await userEvent.click(janela.getByRole('button', { name: 'Salvar' }))
-  await waitFor(() => expect(titulos()).toEqual(['Saldos', 'Metas']))
+  await waitFor(() => expect(titulos()).toEqual(['Evolução do saldo', 'Saldos', 'Metas']))
   expect(enviada('PUT /api/preferencias')).toEqual({
     painel: ['saldos', 'metas'],
     avisarVencimentos: true,
@@ -90,12 +105,42 @@ test('visão geral mostra os quadros na ordem salva e guarda a mudança', async 
   })
 })
 
+test('evolução do saldo troca de mês pela seta e filtra por datas', async () => {
+  cadastrar()
+  const router = abrir('/?mes=2026-12')
+  const filtros = () => decodeURIComponent(router.state.location.search)
+  expect(await screen.findByText('Menor saldo, em 02/12/2026')).toBeInTheDocument()
+  expect(screen.getByText('Abaixo de zero', { selector: '[data-slot=badge]' })).toBeInTheDocument()
+  expect(screen.getByText(`De zero até ${moeda(5000)}`)).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Próximo mês' }))
+  expect(filtros()).toBe('?mes=2027-01')
+  await userEvent.click(screen.getByRole('button', { name: 'Escolher datas' }))
+  fireEvent.change(screen.getByLabelText('Até'), { target: { value: '2027-01-10' } })
+  expect(filtros()).toBe('?mes=2027-01&de=2027-01-01&ate=2027-01-10')
+  fireEvent.change(screen.getByLabelText('De'), { target: { value: '2027-01-11' } })
+  expect(await screen.findByText('Período inválido')).toBeInTheDocument()
+  await userEvent.click(screen.getByRole('button', { name: 'Ver por mês' }))
+  expect(filtros()).toBe('?mes=2027-01')
+})
+
+test('faixas do saldo mudam no mínimo e no zero', () => {
+  expect([-1, 0, 4999, 5000].map((saldo) => faixaDoSaldo(saldo, 5000))).toEqual(['ruim', 'atencao', 'atencao', 'bom'])
+  expect(faixaDoSaldo(0, 0)).toBe('bom')
+  expect(trechosDoSaldo([75, -25, -25], 25)).toEqual([
+    { inicio: 0, fim: 0.25, faixa: 'bom' },
+    { inicio: 0.25, fim: 0.375, faixa: 'atencao' },
+    { inicio: 0.375, fim: 1, faixa: 'ruim' },
+  ])
+  expect(trechosDoSaldo([30, 30, 90], 25)).toEqual([{ inicio: 0, fim: 1, faixa: 'bom' }])
+})
+
 test('sem acesso a relatórios, os quadros e o menu somem', async () => {
   cadastrar()
   responder('GET /api/eu', { corpo: { ...perfil, acessos: { lancamentos: 'leitura', cadastros: 'leitura' } } })
   abrir()
   expect(await screen.findByRole('heading', { name: 'Saldos' })).toBeInTheDocument()
   expect(screen.queryByRole('heading', { name: 'Metas' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('heading', { name: 'Evolução do saldo' })).not.toBeInTheDocument()
   expect(screen.queryByRole('link', { name: 'Relatórios' })).not.toBeInTheDocument()
 })
 

@@ -3651,6 +3651,52 @@
         }
       }
     },
+    "/api/relatorios/fluxo-diario": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "moeda",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FluxoDiario"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/relatorios/balanco": {
       "get": {
         "tags": [
@@ -5316,6 +5362,28 @@
           }
         }
       },
+      "DiaFluxo": {
+        "required": [
+          "data",
+          "movimentoCentavos",
+          "saldoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "movimentoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "EdicaoLote": {
         "type": "object",
         "properties": {
@@ -5585,6 +5653,44 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/MesFluxo"
+            }
+          }
+        }
+      },
+      "FluxoDiario": {
+        "required": [
+          "moeda",
+          "hoje",
+          "minimoCentavos",
+          "saldoInicialCentavos",
+          "saldoFinalCentavos",
+          "dias"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "hoje": {
+            "type": "string",
+            "format": "date"
+          },
+          "minimoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoInicialCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoFinalCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiaFluxo"
             }
           }
         }

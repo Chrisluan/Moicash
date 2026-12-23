@@ -29,6 +29,13 @@ public static class Endpoints
             ServicoFluxo servico,
             CancellationToken cancelamento) =>
             TypedResults.Ok(await servico.CalcularAsync(de, ate, moeda ?? Conta.MoedaPadrao, cancelamento)));
+        grupo.MapGet("/fluxo-diario", async (
+            DateOnly de,
+            DateOnly ate,
+            string? moeda,
+            ServicoFluxo servico,
+            CancellationToken cancelamento) =>
+            TypedResults.Ok(await servico.CalcularPorDiaAsync(de, ate, moeda ?? Conta.MoedaPadrao, cancelamento)));
         grupo.MapGet("/balanco", async (
             DateOnly data,
             string? moeda,

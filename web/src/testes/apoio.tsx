@@ -52,14 +52,16 @@ async function buscar(entrada: RequestInfo | URL) {
 }
 
 export function abrir(caminho = '/') {
+  const router = createMemoryRouter(rotas, { initialEntries: [caminho] })
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <TooltipProvider>
-        <RouterProvider router={createMemoryRouter(rotas, { initialEntries: [caminho] })} />
+        <RouterProvider router={router} />
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>,
   )
+  return router
 }
 
 export function prepararServidor() {

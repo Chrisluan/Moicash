@@ -8,15 +8,18 @@ export function useFiltros() {
   const informado = parametros.get('mes') ?? ''
   const mes = MES_VALIDO.test(informado) ? informado : hojeIso().slice(0, 7)
 
-  const mudar = (nome: string, valor: string) =>
+  const aplicar = (valores: Record<string, string>) =>
     setParametros(
       (atuais) => {
-        if (valor) atuais.set(nome, valor)
-        else atuais.delete(nome)
+        for (const [nome, valor] of Object.entries(valores)) {
+          if (valor) atuais.set(nome, valor)
+          else atuais.delete(nome)
+        }
         return atuais
       },
       { replace: true },
     )
+  const mudar = (nome: string, valor: string) => aplicar({ [nome]: valor })
 
-  return { mes, ler: (nome: string) => parametros.get(nome) ?? '', mudar }
+  return { mes, ler: (nome: string) => parametros.get(nome) ?? '', mudar, aplicar }
 }

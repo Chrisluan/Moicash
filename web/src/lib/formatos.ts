@@ -1,4 +1,5 @@
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
+const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 const mesExtenso = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 
 export function formatarDataHora(instante: string) {
@@ -9,6 +10,10 @@ export function formatarMoeda(centavos: number, moeda = 'BRL') {
   return new Intl.NumberFormat('pt-BR', { style: 'currency', currency: moeda }).format(centavos / 100)
 }
 
+export function formatarCompacto(centavos: number) {
+  return compacto.format(centavos / 100)
+}
+
 export function formatarComSinal(centavos: number, moeda = 'BRL') {
   return `${centavos > 0 ? '+' : ''}${formatarMoeda(centavos, moeda)}`
 }
@@ -16,6 +21,10 @@ export function formatarComSinal(centavos: number, moeda = 'BRL') {
 export function formatarData(data: string) {
   const [ano, mes, dia] = data.split('-')
   return `${dia}/${mes}/${ano}`
+}
+
+export function formatarDiaMes(data: string) {
+  return formatarData(data).slice(0, 5)
 }
 
 export function formatarMesCurto(data: string) {
