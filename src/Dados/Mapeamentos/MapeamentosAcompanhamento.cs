@@ -2,6 +2,7 @@ using Dominio.Acesso;
 using Dominio.Anexos;
 using Dominio.Avisos;
 using Dominio.Cadastros;
+using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
 using Microsoft.EntityFrameworkCore;
@@ -34,6 +35,17 @@ public sealed class MapeamentoAnexo : IEntityTypeConfiguration<Anexo>
             .HasForeignKey(a => new { a.TenantId, a.LancamentoId })
             .HasPrincipalKey(l => new { l.TenantId, l.Id })
             .OnDelete(DeleteBehavior.Restrict);
+    }
+}
+
+public sealed class MapeamentoImportacao : IEntityTypeConfiguration<Importacao>
+{
+    public void Configure(EntityTypeBuilder<Importacao> builder)
+    {
+        builder.Property(i => i.Chave).HasMaxLength(Importacao.TamanhoChave);
+        builder.Referenciar<Importacao, Conta>(i => new { i.TenantId, i.ContaId });
+        builder.Referenciar<Importacao, Lancamento>(i => new { i.TenantId, i.LancamentoId });
+        builder.HasIndex(i => new { i.TenantId, i.ContaId, i.Chave }).IsUnique();
     }
 }
 

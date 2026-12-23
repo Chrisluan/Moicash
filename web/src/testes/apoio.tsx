@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { render } from '@testing-library/react'
 import { createMemoryRouter, RouterProvider } from 'react-router'
@@ -51,16 +52,20 @@ async function buscar(entrada: RequestInfo | URL) {
   })
 }
 
-export function abrir(caminho = '/') {
-  const router = createMemoryRouter(rotas, { initialEntries: [caminho] })
+export function renderizar(conteudo: ReactNode) {
   render(
     <QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}>
       <TooltipProvider>
-        <RouterProvider router={router} />
+        {conteudo}
         <Toaster />
       </TooltipProvider>
     </QueryClientProvider>,
   )
+}
+
+export function abrir(caminho = '/') {
+  const router = createMemoryRouter(rotas, { initialEntries: [caminho] })
+  renderizar(<RouterProvider router={router} />)
   return router
 }
 

@@ -1,4 +1,7 @@
+import { UploadIcon } from 'lucide-react'
 import { useDeferredValue } from 'react'
+import { Link } from 'react-router'
+import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import { Exportar } from '@/componentes/Exportar'
 import { NavegadorMes } from '@/componentes/NavegadorMes'
@@ -6,6 +9,7 @@ import { Seletor } from '@/componentes/Seletor'
 import { useFiltros } from '@/componentes/useFiltros'
 import { opcoesCategoria, opcoesDe } from '@/features/cadastros/opcoes'
 import { useCadastro } from '@/features/cadastros/recursos'
+import { usePodeEditar } from '@/features/conta/useAcesso'
 import { ListaLancamentos } from '@/features/lancamentos/ListaLancamentos'
 import { opcoesStatus, opcoesTipo } from '@/features/lancamentos/rotulos'
 import type { Filtros } from '@/features/lancamentos/useLancamentos'
@@ -14,6 +18,7 @@ import { limitesDoMes } from '@/lib/formatos'
 
 export function PaginaLancamentos() {
   const { mes, ler, mudar } = useFiltros()
+  const podeEditar = usePodeEditar('lancamentos')
   const { data: contas } = useCadastro('contas')
   const { data: categorias } = useCadastro('categorias')
   const busca = useDeferredValue(ler('busca'))
@@ -35,6 +40,14 @@ export function PaginaLancamentos() {
         <h1 className="text-2xl font-semibold tracking-tight">Lançamentos</h1>
         <div className="flex flex-wrap items-center gap-2">
           <NavegadorMes mes={mes} aoMudar={(novo) => mudar('mes', novo)} />
+          {podeEditar && (
+            <Button asChild variant="outline" className="print:hidden">
+              <Link to="/importar">
+                <UploadIcon />
+                Importar
+              </Link>
+            </Button>
+          )}
           <Exportar
             nome={`lancamentos-${mes}`}
             buscar={(formato) =>

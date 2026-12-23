@@ -1249,6 +1249,44 @@ namespace Dados.Migrations
                     b.ToTable("auditoria");
                 });
 
+            modelBuilder.Entity("Dominio.Importacoes.Importacao", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<string>("Chave")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("varchar(100)")
+                        .HasColumnName("chave");
+
+                    b.Property<Guid>("ContaId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("conta_id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid>("LancamentoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("lancamento_id");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "LancamentoId");
+
+                    b.HasIndex("TenantId", "ContaId", "Chave")
+                        .IsUnique();
+
+                    b.ToTable("importacao");
+                });
+
             modelBuilder.Entity("Dominio.Lancamentos.Lancamento", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -1929,6 +1967,27 @@ namespace Dados.Migrations
                     b.HasOne("Dominio.Acesso.Tenant", null)
                         .WithMany()
                         .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Importacoes.Importacao", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Cadastros.Conta", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ContaId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Lancamentos.Lancamento", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LancamentoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

@@ -3265,6 +3265,106 @@
         }
       }
     },
+    "/api/importacoes/modelo": {
+      "get": {
+        "tags": [
+          "Importacoes"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/importacoes/previa": {
+      "post": {
+        "tags": [
+          "Importacoes"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "arquivo"
+                ],
+                "type": "object",
+                "allOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "arquivo": {
+                        "$ref": "#/components/schemas/IFormFile"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "contaId": {
+                        "type": "string",
+                        "format": "uuid"
+                      }
+                    }
+                  },
+                  {
+                    "type": "object",
+                    "properties": {
+                      "inverter": {
+                        "type": "boolean"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviaImportacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/importacoes": {
+      "post": {
+        "tags": [
+          "Importacoes"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosImportacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoImportacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/metas": {
       "get": {
         "tags": [
@@ -4205,6 +4305,31 @@
           }
         }
       },
+      "CasamentoPrevia": {
+        "required": [
+          "lancamentoId",
+          "data",
+          "descricao",
+          "confirmado"
+        ],
+        "type": "object",
+        "properties": {
+          "lancamentoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "confirmado": {
+            "type": "boolean"
+          }
+        }
+      },
       "CategoriaResumo": {
         "required": [
           "id",
@@ -4909,6 +5034,22 @@
           "agendarPagamento": {
             "type": "boolean",
             "default": false
+          }
+        }
+      },
+      "DadosImportacao": {
+        "required": [
+          "linhas"
+        ],
+        "type": "object",
+        "properties": {
+          "linhas": {
+            "maxItems": 200,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaImportar"
+            }
           }
         }
       },
@@ -6037,6 +6178,89 @@
           }
         }
       },
+      "LinhaImportar": {
+        "required": [
+          "numero",
+          "chave",
+          "contaId",
+          "dataPrevista",
+          "descricao",
+          "itens"
+        ],
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "chave": {
+            "maxLength": 100,
+            "minLength": 1,
+            "type": "string"
+          },
+          "contaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dataPrevista": {
+            "type": "string",
+            "format": "date"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ModeloItem"
+            }
+          },
+          "dataEfetiva": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "dataCompetencia": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "contatoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "tagIds": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "observacao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "lancamentoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "LinhaItem": {
         "required": [
           "id",
@@ -6157,6 +6381,71 @@
           "valorCentavos": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "LinhaPrevia": {
+        "required": [
+          "numero",
+          "situacao",
+          "data",
+          "descricao",
+          "valorCentavos",
+          "avisos",
+          "dados",
+          "casamento"
+        ],
+        "type": "object",
+        "properties": {
+          "numero": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoImportacao"
+          },
+          "data": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "descricao": {
+            "type": "string"
+          },
+          "valorCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "avisos": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "dados": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/LinhaImportar"
+              }
+            ]
+          },
+          "casamento": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/CasamentoPrevia"
+              }
+            ]
           }
         }
       },
@@ -6997,6 +7286,20 @@
           }
         }
       },
+      "PreviaImportacao": {
+        "required": [
+          "linhas"
+        ],
+        "type": "object",
+        "properties": {
+          "linhas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaPrevia"
+            }
+          }
+        }
+      },
       "ProjetoResumo": {
         "required": [
           "id",
@@ -7157,6 +7460,28 @@
           },
           "ressincronizar": {
             "type": "boolean"
+          }
+        }
+      },
+      "ResultadoImportacao": {
+        "required": [
+          "criados",
+          "casados",
+          "repetidos"
+        ],
+        "type": "object",
+        "properties": {
+          "criados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "casados": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "repetidos": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -7380,6 +7705,14 @@
             "$ref": "#/components/schemas/FaturaResumo"
           }
         }
+      },
+      "SituacaoImportacao": {
+        "enum": [
+          "nova",
+          "casada",
+          "repetida",
+          "invalida"
+        ]
       },
       "StatusLancamento": {
         "enum": [
@@ -7610,6 +7943,9 @@
     },
     {
       "name": "Cartoes"
+    },
+    {
+      "name": "Importacoes"
     },
     {
       "name": "Sincronizacao"

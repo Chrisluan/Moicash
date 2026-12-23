@@ -15,6 +15,8 @@ public sealed class ServicoExportacao(
     ServicoLancamentos lancamentos,
     NomesCadastros nomes)
 {
+    public const string ColunaNumero = "Número do lançamento";
+
     private const int MaximoLinhas = 20_000;
     private const int LimitePagina = 200;
 
@@ -44,8 +46,9 @@ public sealed class ServicoExportacao(
             [
                 "Vencimento", "Efetivação", "Competência", "Descrição", "Conta", "Tipo", "Categoria", "Centro", "Projeto",
                 "Contato", "Conta de destino", "Tags", "Situação", "Valor", "Observação",
+                "Valor de destino", ColunaNumero,
             ],
-            linhas.SelectMany(l => l.Itens.Select(i => new object?[]
+            linhas.SelectMany((l, posicao) => l.Itens.Select(i => new object?[]
             {
                 l.DataPrevista,
                 l.DataEfetiva,
@@ -62,6 +65,8 @@ public sealed class ServicoExportacao(
                 l.Status,
                 new Dinheiro(i.ValorCentavos),
                 l.Observacao,
+                i.ValorDestinoCentavos is { } destino ? new Dinheiro(destino) : null,
+                posicao + 1,
             })).ToList());
     }
 

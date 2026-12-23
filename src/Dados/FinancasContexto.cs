@@ -6,6 +6,7 @@ using Dominio.Avisos;
 using Dominio.Cadastros;
 using Dominio.Cartoes;
 using Dominio.Comum;
+using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
 using Dominio.Sincronizacao;
@@ -67,6 +68,8 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<Notificacao> Notificacoes => Set<Notificacao>();
 
     public DbSet<Preferencia> Preferencias => Set<Preferencia>();
+
+    public DbSet<Importacao> Importacoes => Set<Importacao>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 
