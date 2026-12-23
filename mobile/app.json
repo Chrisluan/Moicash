@@ -1,0 +1,33 @@
+{
+  "expo": {
+    "name": "Financas",
+    "slug": "financas",
+    "scheme": "financas",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "icon": "./assets/icone.png",
+    "userInterfaceStyle": "automatic",
+    "ios": {
+      "bundleIdentifier": "app.financas.mobile",
+      "supportsTablet": true
+    },
+    "android": {
+      "package": "app.financas.mobile",
+      "allowBackup": false,
+      "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.SYSTEM_ALERT_WINDOW"],
+      "adaptiveIcon": {
+        "backgroundColor": "#171717",
+        "foregroundImage": "./assets/icone-frente.png",
+        "monochromeImage": "./assets/icone-frente.png"
+      }
+    },
+    "web": { "output": "single" },
+    "experiments": { "typedRoutes": false },
+    "plugins": [
+      "expo-router",
+      ["expo-sqlite", { "useSQLCipher": true }],
+      "expo-secure-store",
+      "expo-system-ui"
+    ]
+  }
+}
