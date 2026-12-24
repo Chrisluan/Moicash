@@ -11,6 +11,7 @@ using Dominio.Fechamentos;
 using Dominio.FiltrosSalvos;
 using Dominio.Fiscal;
 using Dominio.Importacoes;
+using Dominio.Investimentos;
 using Dominio.Lancamentos;
 using Dominio.Metas;
 using Dominio.Negocios;
@@ -103,6 +104,16 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<Cenario> Cenarios => Set<Cenario>();
 
     public DbSet<Proposta> Propostas => Set<Proposta>();
+
+    public DbSet<Ativo> Ativos => Set<Ativo>();
+
+    public DbSet<Operacao> Operacoes => Set<Operacao>();
+
+    public DbSet<Cotacao> Cotacoes => Set<Cotacao>();
+
+    public DbSet<AlvoAlocacao> AlvosAlocacao => Set<AlvoAlocacao>();
+
+    public DbSet<IndiceMensal> IndicesMensais => Set<IndiceMensal>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 

@@ -22,6 +22,7 @@ public abstract partial class Rotina(IServiceScopeFactory escopos, TimeProvider 
                 return false;
             }
 
+            await PrepararAsync(escopo.ServiceProvider, cancelamento);
             tenants = await TenantsAsync(escopo.ServiceProvider, cancelamento);
         }
 
@@ -32,6 +33,8 @@ public abstract partial class Rotina(IServiceScopeFactory escopos, TimeProvider 
 
         return true;
     }
+
+    protected virtual Task PrepararAsync(IServiceProvider servicos, CancellationToken cancelamento) => Task.CompletedTask;
 
     protected abstract Task<List<Guid>> TenantsAsync(IServiceProvider servicos, CancellationToken cancelamento);
 

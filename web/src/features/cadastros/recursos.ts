@@ -13,6 +13,7 @@ type Tipos = {
   regras: { dados: Esquemas['DadosRegra']; resumo: Esquemas['RegraResumo'] }
   filtros: { dados: Esquemas['DadosFiltro']; resumo: Esquemas['FiltroResumo'] }
   cenarios: { dados: Esquemas['DadosCenario']; resumo: Esquemas['CenarioResumo'] }
+  ativos: { dados: Esquemas['DadosAtivo']; resumo: Esquemas['AtivoResumo'] }
   transferencias: { dados: Esquemas['DadosTransferencia']; resumo: Esquemas['TransferenciaResumo'] }
 }
 
@@ -74,7 +75,7 @@ export function useExcluir(recurso: Recurso, aoExcluir: () => void) {
   })
 }
 
-export function useMesclar(recurso: Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias' | 'cenarios'>, atual: { id: string; rev: number }, aoMesclar: () => void) {
+export function useMesclar(recurso: Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias' | 'cenarios' | 'ativos'>, atual: { id: string; rev: number }, aoMesclar: () => void) {
   const invalidar = useInvalidarFinancas()
   return useMutation({
     mutationFn: (destinoId: string) =>

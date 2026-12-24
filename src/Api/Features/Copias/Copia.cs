@@ -1,9 +1,11 @@
 using Dominio.Anexos;
 using Dominio.Avisos;
 using Dominio.Cadastros;
+using Dominio.Cambios;
 using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Importacoes;
+using Dominio.Investimentos;
 using Dominio.Lancamentos;
 using Dominio.Metas;
 using Dominio.Regras;
@@ -63,10 +65,21 @@ public sealed class Copia
 
     public List<RegraClassificacao> Regras { get; init; } = [];
 
+    public List<Cambio> Cambios { get; init; } = [];
+
+    public List<Ativo> Ativos { get; init; } = [];
+
+    public List<Operacao> Operacoes { get; init; } = [];
+
+    public List<Cotacao> Cotacoes { get; init; } = [];
+
+    public List<AlvoAlocacao> Alvos { get; init; } = [];
+
     public IEnumerable<IReadOnlyList<IDoTenant>> Listas() =>
     [
         Contas, Categorias, Centros, Projetos, Contatos, Tags, Cartoes, Faturas, Recorrencias, Lancamentos, Itens, TagsLancamento,
         Metas, Anexos, Importacoes, Transferencias, TransferenciasGeradas, Regras,
+        Cambios, Ativos, Operacoes, Cotacoes, Alvos,
     ];
 
     public static string NomeAnexo(Guid id) => $"anexos/{id}";

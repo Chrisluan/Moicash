@@ -75,7 +75,7 @@ function Titulo({ linha: { titulo, detalhe, aoAbrir } }: { linha: Linha }) {
       ) : (
         <p className="truncate font-medium">{titulo}</p>
       )}
-      {detalhe && <p className="truncate text-sm text-muted-foreground">{detalhe}</p>}
+      {detalhe && <p className="text-sm whitespace-normal text-muted-foreground">{detalhe}</p>}
     </div>
   )
 }

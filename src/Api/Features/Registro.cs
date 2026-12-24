@@ -14,6 +14,7 @@ using Api.Features.Fechamentos;
 using Api.Features.FiltrosSalvos;
 using Api.Features.Fiscal;
 using Api.Features.Importacoes;
+using Api.Features.Investimentos;
 using Api.Features.Lancamentos;
 using Api.Features.Membros;
 using Api.Features.Metas;
@@ -53,6 +54,7 @@ public static class Registro
         servicos.AddScoped<ServicoRecibos>();
         servicos.AddScoped<ServicoCarneLeao>();
         servicos.AdicionarConsultas();
+        servicos.AdicionarInvestimentos();
         servicos.AddScoped<ServicoResultados>();
         servicos.AddScoped<ServicoContabil>();
         servicos.AddScoped<ServicoCenarios>();
@@ -106,6 +108,7 @@ public static class Registro
         servicos.AdicionarRotina<CompletadorSeries>();
         servicos.AdicionarRotina<RotinaLembretes>();
         servicos.AdicionarRotina<LimpezaAnexos>();
+        servicos.AdicionarRotina<RotinaIndices>();
         servicos.AddHostedService<TrabalhoRotinas>();
         servicos.AddScoped<ServicoSync>();
         servicos.AddScoped<IEntidadeSync, CadastroSync<ServicoContas, Conta, DadosConta, ContaResumo>>();
@@ -134,6 +137,7 @@ public static class Registro
         api.MapearFiscal();
         api.MapearNegocio();
         api.MapearConsultas();
+        api.MapearInvestimentos();
         api.MapearEspacos();
         api.MapearMembros();
         api.MapearAuditoria();

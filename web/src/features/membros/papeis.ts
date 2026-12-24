@@ -20,6 +20,7 @@ export const rotulosModulo = {
   metas: 'Metas',
   relatorios: 'Relatórios',
   ferramentas: 'Ferramentas',
+  investimentos: 'Investimentos',
 }
 
 export const papeis = Object.keys(rotulosPapel) as Papel[]

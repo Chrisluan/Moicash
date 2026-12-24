@@ -4,6 +4,7 @@ using Api.Features.Lancamentos;
 using Dominio.Anexos;
 using Dominio.Cadastros;
 using Dominio.Comum;
+using Dominio.Investimentos;
 using Dominio.Lancamentos;
 
 namespace Api.Features.Copias;
@@ -100,6 +101,12 @@ public sealed class LeitorCopia(EsquemaCopia esquema)
         });
         copia.Transferencias.ForEach(t => t.Definir(t.ContaOrigemId, t.ContaDestinoId, t.Tipo, t.PercentualCentesimos, t.ValorCentavos));
         copia.Regras.ForEach(r => r.Definir(r.CategoriaId, r.CentroId, r.ProjetoId, r.ContatoId));
+        copia.Cambios.ForEach(c =>
+        {
+            c.Definir(c.Moeda, c.Data, c.ValorEmTexto());
+            ValidadorLancamento.ExigirDatas(c.Data);
+        });
+        ValidarInvestimentos(copia);
         copia.Cartoes.ForEach(c =>
         {
             c.DefinirCiclo(c.DiaVencimento, c.DiasFechamento);
@@ -110,6 +117,27 @@ public sealed class LeitorCopia(EsquemaCopia esquema)
         copia.Faturas.ForEach(f => ValidadorLancamento.ExigirDatas(f.Competencia, f.Fechamento, f.Vencimento));
         copia.Recorrencias.ForEach(ValidarSerie);
         ValidarLancamentos(copia);
+    }
+
+    private static void ValidarInvestimentos(Copia copia)
+    {
+        copia.Ativos.ForEach(a => a.Definir(a.Codigo, a.Classe, a.Moeda));
+        var ativos = copia.Ativos.ToDictionary(a => a.Id);
+        copia.Operacoes.ForEach(o =>
+        {
+            o.Definir(
+                ativos.GetValueOrDefault(o.AtivoId) ?? throw Invalida(),
+                o.Tipo,
+                o.Data,
+                Numero.Texto(o.Quantidade),
+                o.ValorCentavos,
+                o.CustosCentavos,
+                o.ImpostoRetidoCentavos,
+                Numero.Ler(Numero.Texto(o.Cambio)),
+                o.Instituicao);
+            ValidadorLancamento.ExigirDatas(o.Data);
+        });
+        copia.Cotacoes.ForEach(c => c.Valor = Numero.Ler(Numero.Texto(c.Valor)));
     }
 
     private static void ValidarSerie(Recorrencia serie)

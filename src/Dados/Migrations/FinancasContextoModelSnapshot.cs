@@ -1517,6 +1517,280 @@ namespace Dados.Migrations
                     b.ToTable("importacao");
                 });
 
+            modelBuilder.Entity("Dominio.Investimentos.AlvoAlocacao", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<string>("Classe")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("classe");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<int>("Percentual")
+                        .HasColumnType("int")
+                        .HasColumnName("percentual");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Classe")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("alvo_alocacao");
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.Ativo", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Arquivada")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("arquivada");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<string>("Classe")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("classe");
+
+                    b.Property<string>("Codigo")
+                        .HasMaxLength(20)
+                        .HasColumnType("varchar(20)")
+                        .HasColumnName("codigo");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<string>("Moeda")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)")
+                        .HasColumnName("moeda");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("nome");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("ativo");
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.Cotacao", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AtivoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ativo_id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.HasIndex("TenantId", "AtivoId", "Data")
+                        .IsUnique();
+
+                    b.ToTable("cotacao");
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.IndiceMensal", b =>
+                {
+                    b.Property<string>("Codigo")
+                        .HasMaxLength(10)
+                        .HasColumnType("varchar(10)")
+                        .HasColumnName("codigo");
+
+                    b.Property<DateOnly>("Mes")
+                        .HasColumnType("date")
+                        .HasColumnName("mes");
+
+                    b.Property<decimal>("Percentual")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)")
+                        .HasColumnName("percentual");
+
+                    b.HasKey("Codigo", "Mes");
+
+                    b.ToTable("indice_mensal");
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.Operacao", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<Guid>("AtivoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("ativo_id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<decimal>("Cambio")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)")
+                        .HasColumnName("cambio");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<long>("CustosCentavos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("custos_centavos");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<long>("ImpostoRetidoCentavos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("imposto_retido_centavos");
+
+                    b.Property<string>("Instituicao")
+                        .HasMaxLength(60)
+                        .HasColumnType("varchar(60)")
+                        .HasColumnName("instituicao");
+
+                    b.Property<decimal>("Quantidade")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)")
+                        .HasColumnName("quantidade");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.Property<string>("Tipo")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("tipo");
+
+                    b.Property<long>("ValorCentavos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("valor_centavos");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "AtivoId");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.HasIndex("TenantId", "Data", "Id");
+
+                    b.ToTable("operacao");
+                });
+
             modelBuilder.Entity("Dominio.Lancamentos.Lancamento", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -2824,6 +3098,54 @@ namespace Dados.Migrations
                     b.HasOne("Dominio.Lancamentos.Lancamento", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "LancamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.AlvoAlocacao", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.Ativo", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.Cotacao", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Investimentos.Ativo", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AtivoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Investimentos.Operacao", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Investimentos.Ativo", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "AtivoId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });

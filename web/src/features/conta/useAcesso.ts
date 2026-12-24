@@ -1,6 +1,6 @@
 import { usePerfil } from '@/features/conta/usePerfil'
 
-export type Modulo = 'lancamentos' | 'cadastros' | 'metas' | 'relatorios'
+export type Modulo = 'lancamentos' | 'cadastros' | 'metas' | 'relatorios' | 'investimentos'
 
 export function usePodeEditar(modulo: Modulo) {
   const { data: perfil } = usePerfil()

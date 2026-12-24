@@ -2354,6 +2354,572 @@
         }
       }
     },
+    "/api/ativos": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfAtivoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosAtivo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtivoResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ativos/{id}": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtivoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosAtivo"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AtivoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/operacoes": {
+      "get": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "AtivoId",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOperacoes"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Investimentos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosOperacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperacaoResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/operacoes/exportar": {
+      "get": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/operacoes/lote": {
+      "post": {
+        "tags": [
+          "Investimentos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosLoteOperacoes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoteOperacoes"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/operacoes/{id}": {
+      "put": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosOperacao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OperacaoResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/investimentos/carteira": {
+      "get": {
+        "tags": [
+          "Investimentos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Carteira"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/investimentos/desempenho": {
+      "get": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DesempenhoCarteira"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/investimentos/cotacoes": {
+      "put": {
+        "tags": [
+          "Investimentos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCotacoes"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/investimentos/alvos": {
+      "put": {
+        "tags": [
+          "Investimentos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosAlvos"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/investimentos/imposto/{ano}": {
+      "get": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnoInvestimentos"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/investimentos/imposto/{ano}/exportar": {
+      "get": {
+        "tags": [
+          "Investimentos"
+        ],
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/investimentos/notas/previa": {
+      "post": {
+        "tags": [
+          "Investimentos"
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "required": [
+                  "arquivo"
+                ],
+                "type": "object",
+                "properties": {
+                  "arquivo": {
+                    "$ref": "#/components/schemas/IFormFile"
+                  }
+                }
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PreviaNota"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/espacos": {
       "post": {
         "tags": [
@@ -6292,6 +6858,51 @@
           }
         }
       },
+      "AnoInvestimentos": {
+        "required": [
+          "ano",
+          "darfBolsa",
+          "darfCripto",
+          "meses",
+          "exterior",
+          "bens",
+          "proventos"
+        ],
+        "type": "object",
+        "properties": {
+          "ano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "darfBolsa": {
+            "type": "string"
+          },
+          "darfCripto": {
+            "type": "string"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesInvestimentos"
+            }
+          },
+          "exterior": {
+            "$ref": "#/components/schemas/ApuracaoExterior"
+          },
+          "bens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/BemDeclarado"
+            }
+          },
+          "proventos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ProventoDeclarado"
+            }
+          }
+        }
+      },
       "ApuracaoCarneLeao": {
         "required": [
           "ano",
@@ -6324,6 +6935,75 @@
           }
         }
       },
+      "ApuracaoExterior": {
+        "required": [
+          "rendimentosCentavos",
+          "resultadoVendasCentavos",
+          "compensadoCentavos",
+          "baseCentavos",
+          "impostoCentavos",
+          "prejuizoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "rendimentosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoVendasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "compensadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "baseCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impostoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "prejuizoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ApuracaoGrupo": {
+        "required": [
+          "resultadoCentavos",
+          "compensadoCentavos",
+          "baseCentavos",
+          "impostoCentavos",
+          "prejuizoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "resultadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "compensadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "baseCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impostoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "prejuizoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "AtividadeCaixa": {
         "enum": [
           "operacional",
@@ -6331,6 +7011,46 @@
           "financiamento",
           null
         ]
+      },
+      "AtivoResumo": {
+        "required": [
+          "id",
+          "rev",
+          "nome",
+          "classe",
+          "codigo",
+          "moeda",
+          "arquivada"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "classe": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "codigo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "arquivada": {
+            "type": "boolean"
+          }
+        }
       },
       "Balanco": {
         "required": [
@@ -6372,6 +7092,46 @@
             "format": "int64"
           },
           "patrimonioCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "BemDeclarado": {
+        "required": [
+          "nome",
+          "codigo",
+          "classe",
+          "quantidadeAnterior",
+          "custoAnteriorCentavos",
+          "quantidade",
+          "custoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "classe": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "quantidadeAnterior": {
+            "type": "string"
+          },
+          "custoAnteriorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "quantidade": {
+            "type": "string"
+          },
+          "custoCentavos": {
             "type": "integer",
             "format": "int64"
           }
@@ -6497,6 +7257,52 @@
                 "$ref": "#/components/schemas/SituacaoCartao"
               }
             ]
+          }
+        }
+      },
+      "Carteira": {
+        "required": [
+          "custoCentavos",
+          "valorCentavos",
+          "resultadoCentavos",
+          "realizadoCentavos",
+          "proventosCentavos",
+          "itens",
+          "alocacao"
+        ],
+        "type": "object",
+        "properties": {
+          "custoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "realizadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "proventosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemCarteira"
+            }
+          },
+          "alocacao": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FatiaCarteira"
+            }
           }
         }
       },
@@ -6708,6 +7514,22 @@
             "type": "boolean"
           }
         }
+      },
+      "ClasseAtivo": {
+        "enum": [
+          "acao",
+          "opcao",
+          "fii",
+          "etf",
+          "bdr",
+          "rendaFixa",
+          "tesouro",
+          "fundo",
+          "previdencia",
+          "cripto",
+          "exterior",
+          "imovel"
+        ]
       },
       "ClasseCarneLeao": {
         "enum": [
@@ -6994,6 +7816,37 @@
           }
         }
       },
+      "DadosAlvo": {
+        "required": [
+          "classe",
+          "percentual"
+        ],
+        "type": "object",
+        "properties": {
+          "classe": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "percentual": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
+      },
+      "DadosAlvos": {
+        "required": [
+          "alvos"
+        ],
+        "type": "object",
+        "properties": {
+          "alvos": {
+            "maxItems": 12,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DadosAlvo"
+            }
+          }
+        }
+      },
       "DadosAplicacao": {
         "required": [
           "regraIds"
@@ -7043,6 +7896,42 @@
             "maxLength": 10,
             "minLength": 0,
             "type": "string"
+          }
+        }
+      },
+      "DadosAtivo": {
+        "required": [
+          "nome",
+          "classe"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "classe": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "codigo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "moeda": {
+            "type": "string",
+            "default": "BRL"
+          },
+          "arquivada": {
+            "type": "boolean",
+            "default": false
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
           }
         }
       },
@@ -7531,6 +8420,43 @@
           }
         }
       },
+      "DadosCotacao": {
+        "required": [
+          "ativoId",
+          "data",
+          "valor"
+        ],
+        "type": "object",
+        "properties": {
+          "ativoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "valor": {
+            "type": "string"
+          }
+        }
+      },
+      "DadosCotacoes": {
+        "required": [
+          "cotacoes"
+        ],
+        "type": "object",
+        "properties": {
+          "cotacoes": {
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DadosCotacao"
+            }
+          }
+        }
+      },
       "DadosDesativarMfa": {
         "required": [
           "senha",
@@ -7856,6 +8782,22 @@
           }
         }
       },
+      "DadosLoteOperacoes": {
+        "required": [
+          "operacoes"
+        ],
+        "type": "object",
+        "properties": {
+          "operacoes": {
+            "maxItems": 500,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DadosOperacao"
+            }
+          }
+        }
+      },
       "DadosMembro": {
         "required": [
           "papel"
@@ -7962,6 +8904,60 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "DadosOperacao": {
+        "required": [
+          "ativoId",
+          "tipo",
+          "data"
+        ],
+        "type": "object",
+        "properties": {
+          "ativoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoOperacao"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantidade": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "custosCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "impostoRetidoCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "cambio": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instituicao": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -8441,6 +9437,65 @@
           }
         }
       },
+      "DesempenhoCarteira": {
+        "required": [
+          "retorno",
+          "taxaInterna",
+          "volatilidade",
+          "sharpe",
+          "cdi",
+          "ipca",
+          "meses"
+        ],
+        "type": "object",
+        "properties": {
+          "retorno": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "taxaInterna": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "volatilidade": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "sharpe": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "cdi": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "ipca": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesDesempenho"
+            }
+          }
+        }
+      },
       "DfcDoPeriodo": {
         "required": [
           "saldoInicialCentavos",
@@ -8748,6 +9803,37 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "FatiaCarteira": {
+        "required": [
+          "classe",
+          "valorCentavos",
+          "percentual",
+          "alvo",
+          "ajusteCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "classe": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "percentual": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "alvo": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "ajusteCentavos": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -9173,6 +10259,85 @@
               "integer"
             ],
             "format": "int32"
+          }
+        }
+      },
+      "ItemCarteira": {
+        "required": [
+          "ativoId",
+          "nome",
+          "codigo",
+          "classe",
+          "moeda",
+          "quantidade",
+          "precoMedio",
+          "cotacao",
+          "cotacaoData",
+          "custoCentavos",
+          "valorCentavos",
+          "resultadoCentavos",
+          "realizadoCentavos",
+          "proventosCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "ativoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "classe": {
+            "$ref": "#/components/schemas/ClasseAtivo"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "string"
+          },
+          "precoMedio": {
+            "type": "string"
+          },
+          "cotacao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "cotacaoData": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "custoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "realizadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "proventosCentavos": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -9685,6 +10850,76 @@
           }
         }
       },
+      "LinhaNota": {
+        "required": [
+          "linha",
+          "titulo",
+          "ativoId",
+          "tipo",
+          "data",
+          "quantidade",
+          "valorCentavos",
+          "custosCentavos",
+          "impostoRetidoCentavos",
+          "cambio",
+          "instituicao",
+          "jaExiste"
+        ],
+        "type": "object",
+        "properties": {
+          "linha": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "ativoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoOperacao"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantidade": {
+            "type": "string"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "custosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impostoRetidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cambio": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "instituicao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "jaExiste": {
+            "type": "boolean"
+          }
+        }
+      },
       "LinhaPendencia": {
         "required": [
           "id",
@@ -9810,6 +11045,18 @@
                 "$ref": "#/components/schemas/CasamentoPrevia"
               }
             ]
+          }
+        }
+      },
+      "LoteOperacoes": {
+        "required": [
+          "criadas"
+        ],
+        "type": "object",
+        "properties": {
+          "criadas": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -9948,6 +11195,54 @@
           }
         }
       },
+      "MesDesempenho": {
+        "required": [
+          "mes",
+          "valorCentavos",
+          "aplicadoCentavos",
+          "retorno",
+          "acumulado",
+          "cdi",
+          "ipca"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "aplicadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "retorno": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "acumulado": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "cdi": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "ipca": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "MesFluxo": {
         "required": [
           "mes",
@@ -9980,6 +11275,74 @@
             "format": "int64"
           },
           "saldoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "MesInvestimentos": {
+        "required": [
+          "mes",
+          "semRegra",
+          "vendasAcoesCentavos",
+          "isentoAcoesCentavos",
+          "comum",
+          "dayTrade",
+          "imobiliario",
+          "retidoUsadoCentavos",
+          "darfBolsaCentavos",
+          "darfBolsaAcumuladoCentavos",
+          "vendasCriptoCentavos",
+          "ganhoCriptoCentavos",
+          "darfCriptoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "semRegra": {
+            "type": "boolean"
+          },
+          "vendasAcoesCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "isentoAcoesCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "comum": {
+            "$ref": "#/components/schemas/ApuracaoGrupo"
+          },
+          "dayTrade": {
+            "$ref": "#/components/schemas/ApuracaoGrupo"
+          },
+          "imobiliario": {
+            "$ref": "#/components/schemas/ApuracaoGrupo"
+          },
+          "retidoUsadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "darfBolsaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "darfBolsaAcumuladoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "vendasCriptoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ganhoCriptoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "darfCriptoCentavos": {
             "type": "integer",
             "format": "int64"
           }
@@ -10273,6 +11636,67 @@
           }
         }
       },
+      "OperacaoResumo": {
+        "required": [
+          "id",
+          "rev",
+          "ativoId",
+          "tipo",
+          "data",
+          "quantidade",
+          "valorCentavos",
+          "custosCentavos",
+          "impostoRetidoCentavos",
+          "cambio",
+          "instituicao"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ativoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoOperacao"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "quantidade": {
+            "type": "string"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "custosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impostoRetidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "cambio": {
+            "type": "string"
+          },
+          "instituicao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "OperacaoSync": {
         "required": [
           "opId",
@@ -10389,6 +11813,28 @@
           "naoLidas": {
             "type": "integer",
             "format": "int32"
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "PaginaOfAtivoResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AtivoResumo"
+            }
           },
           "proximo": {
             "type": [
@@ -10773,6 +12219,27 @@
           }
         }
       },
+      "PaginaOperacoes": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/OperacaoResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "Papel": {
         "enum": [
           "dono",
@@ -11035,6 +12502,20 @@
           }
         }
       },
+      "PreviaNota": {
+        "required": [
+          "linhas"
+        ],
+        "type": "object",
+        "properties": {
+          "linhas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaNota"
+            }
+          }
+        }
+      },
       "ProjecaoCenario": {
         "required": [
           "saldoInicialCentavos",
@@ -11209,6 +12690,38 @@
                 "$ref": "#/components/schemas/RecebimentoVenda"
               }
             ]
+          }
+        }
+      },
+      "ProventoDeclarado": {
+        "required": [
+          "nome",
+          "codigo",
+          "tipo",
+          "valorCentavos",
+          "impostoRetidoCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "codigo": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoOperacao"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impostoRetidoCentavos": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -11944,6 +13457,19 @@
           "vencimentos"
         ]
       },
+      "TipoOperacao": {
+        "enum": [
+          "compra",
+          "venda",
+          "dividendo",
+          "jcp",
+          "rendimento",
+          "desdobramento",
+          "bonificacao",
+          "vencimento",
+          "exercicio"
+        ]
+      },
       "TipoRecorrencia": {
         "enum": [
           "parcelada",
@@ -12209,6 +13735,9 @@
     },
     {
       "name": "Consultas"
+    },
+    {
+      "name": "Investimentos"
     },
     {
       "name": "Espacos"

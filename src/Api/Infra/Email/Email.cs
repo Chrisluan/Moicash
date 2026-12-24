@@ -75,7 +75,7 @@ public sealed partial class EnviadorSmtp(ConfiguracaoSmtp smtp, ILogger<Enviador
                 await EnviarAsync(mensagem, cancelamento);
                 return;
             }
-            catch (Exception erro) when (erro is not OperationCanceledException)
+            catch (Exception erro) when (!cancelamento.IsCancellationRequested)
             {
                 RegistrarFalha(log, tentativa, erro);
                 await Task.Delay(TimeSpan.FromSeconds(tentativa * 5), cancelamento);

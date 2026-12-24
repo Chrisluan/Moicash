@@ -17,6 +17,7 @@ public enum Modulo
     Metas,
     Relatorios,
     Ferramentas,
+    Investimentos,
 }
 
 public enum NivelAcesso

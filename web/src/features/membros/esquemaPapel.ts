@@ -13,6 +13,7 @@ export const esquemaPapel = z.object({
     metas: nivel,
     relatorios: nivel,
     ferramentas: nivel,
+    investimentos: nivel,
   }),
 })
 
@@ -25,4 +26,5 @@ export const semPermissoes: DadosPapel['permissoes'] = {
   metas: 'nenhum',
   relatorios: 'nenhum',
   ferramentas: 'nenhum',
+  investimentos: 'nenhum',
 }

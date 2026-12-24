@@ -8,6 +8,7 @@ using Dominio.Avisos;
 using Dominio.Cadastros;
 using Dominio.Cartoes;
 using Dominio.Comum;
+using Dominio.Investimentos;
 using Dominio.Lancamentos;
 using Dominio.Regras;
 using Dominio.Transferencias;
@@ -80,6 +81,7 @@ public sealed class ServicoRestauracao(
         cadastros += await MetasAsync(copia, cancelamento);
         cadastros += await TransferenciasAsync(copia, cancelamento);
         cadastros += await RegrasAsync(copia.Regras, cancelamento);
+        cadastros += await InvestimentosAsync(copia, cancelamento);
         await ImportacoesAsync(copia, lancamentos, cancelamento);
         await PreferenciaAsync(copia.Preferencia, cancelamento);
         var anexos = await AnexosAsync(copia, lancamentos, pacote, gravados, cancelamento);
@@ -272,6 +274,45 @@ public sealed class ServicoRestauracao(
     {
         var existentes = await contexto.Regras.AsNoTracking().ToListAsync(cancelamento);
         return await IncluirAsync(regras, r => existentes.Find(e => Nomes.Equals(e.Nome, r.Nome) && e.CategoriaId == r.CategoriaId)?.Id, cancelamento);
+    }
+
+    private async Task<int> InvestimentosAsync(Copia copia, CancellationToken cancelamento)
+    {
+        var cambios = await contexto.Cambios.AsNoTracking().ToListAsync(cancelamento);
+        await IncluirAsync(copia.Cambios, c => cambios.Find(e => e.Moeda == c.Moeda && e.Data == c.Data)?.Id, cancelamento);
+        var ativos = await contexto.Ativos.AsNoTracking().ToListAsync(cancelamento);
+        var incluidos = await IncluirAsync(
+            copia.Ativos,
+            ativo =>
+            {
+                var atual = ativos.Find(e => e.Codigo != null && e.Codigo == ativo.Codigo) ?? ativos.Find(e => Nomes.Equals(e.Nome, ativo.Nome));
+                return atual is null || (atual.Classe == ativo.Classe && atual.Moeda == ativo.Moeda)
+                    ? atual?.Id
+                    : throw ErroAplicacao.Conflito(
+                        "investimento_incompativel", $"Já existe aqui o investimento {atual.Nome} com outra classe ou moeda. Mude o nome ou o código dele e tente de novo");
+            },
+            cancelamento);
+        await IncluirAsync(copia.Operacoes, _ => null, cancelamento);
+        var cotacoes = await contexto.Cotacoes.AsNoTracking().ToListAsync(cancelamento);
+        await IncluirAsync(copia.Cotacoes, c => cotacoes.Find(e => e.AtivoId == c.AtivoId && e.Data == c.Data)?.Id, cancelamento);
+        var alvos = await contexto.AlvosAlocacao.AsNoTracking().ToListAsync(cancelamento);
+        if (alvos.Sum(a => a.Percentual) == 0)
+        {
+            await IncluirAsync(copia.Alvos, a => alvos.Find(e => e.Classe == a.Classe)?.Id, cancelamento);
+        }
+
+        await ConferirPosicoesAsync(ativos, cancelamento);
+        return incluidos;
+    }
+
+    private async Task ConferirPosicoesAsync(List<Ativo> existentes, CancellationToken cancelamento)
+    {
+        var novas = contexto.Operacoes.Local.ToList();
+        var operacoes = (await contexto.Operacoes.AsNoTracking().ToListAsync(cancelamento)).Concat(novas).ToLookup(o => o.AtivoId);
+        foreach (var ativo in existentes.Concat(contexto.Ativos.Local.ToList()))
+        {
+            Posicao.Calcular(ativo, operacoes[ativo.Id]);
+        }
     }
 
     private async Task ImportacoesAsync(Copia copia, Dictionary<Guid, Lancamento> lancamentos, CancellationToken cancelamento)

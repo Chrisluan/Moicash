@@ -22,7 +22,7 @@ export const perfil: Esquemas['Perfil'] = {
   mfaAtivo: false,
   administrador: false,
   espacoAtual: espaco,
-  acessos: { lancamentos: 'escrita', cadastros: 'escrita', metas: 'escrita', relatorios: 'escrita' },
+  acessos: { lancamentos: 'escrita', cadastros: 'escrita', metas: 'escrita', relatorios: 'escrita', investimentos: 'escrita' },
   espacos: [espaco],
 }
 export const preferencias: Esquemas['PreferenciasResumo'] = {

@@ -180,6 +180,11 @@ public sealed class ServicoCopia(FinancasContexto contexto, SessaoAtual sessao, 
             Transferencias = await TodosAsync(contexto.Transferencias, cancelamento),
             TransferenciasGeradas = await TodosAsync(contexto.TransferenciasGeradas, cancelamento),
             Regras = await TodosAsync(contexto.Regras, cancelamento),
+            Cambios = await TodosAsync(contexto.Cambios, cancelamento),
+            Ativos = await TodosAsync(contexto.Ativos, cancelamento),
+            Operacoes = await TodosAsync(contexto.Operacoes, cancelamento),
+            Cotacoes = await TodosAsync(contexto.Cotacoes, cancelamento),
+            Alvos = await TodosAsync(contexto.AlvosAlocacao, cancelamento),
         };
     }
 

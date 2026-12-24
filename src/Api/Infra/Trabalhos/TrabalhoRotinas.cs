@@ -32,7 +32,7 @@ public sealed partial class TrabalhoRotinas(IEnumerable<Rotina> rotinas, ILogger
         {
             await rotina.ExecutarAsync(cancelamento);
         }
-        catch (Exception erro) when (erro is not OperationCanceledException)
+        catch (Exception erro) when (!cancelamento.IsCancellationRequested)
         {
             Falhou(erro, rotina.GetType().Name);
         }

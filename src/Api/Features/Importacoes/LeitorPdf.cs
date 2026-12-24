@@ -16,9 +16,10 @@ public static partial class LeitorPdf
 
     public static bool EhPdf(byte[] conteudo) => conteudo.AsSpan().StartsWith("%PDF"u8);
 
-    public static List<LinhaLida> Ler(byte[] conteudo)
+    public static List<LinhaLida> Ler(byte[] conteudo) => Interpretar(Linhas(conteudo));
+
+    public static List<string> Linhas(byte[] conteudo)
     {
-        List<string> linhas;
         try
         {
             using var documento = PdfDocument.Open(conteudo);
@@ -27,7 +28,7 @@ public static partial class LeitorPdf
                 throw ErroAplicacao.Invalido("arquivo_grande", $"Envie um PDF de até {MaximoPaginas} páginas");
             }
 
-            linhas = documento.GetPages().SelectMany(LinhasDaPagina).ToList();
+            return documento.GetPages().SelectMany(LinhasDaPagina).ToList();
         }
         catch (PdfDocumentEncryptedException)
         {
@@ -35,10 +36,8 @@ public static partial class LeitorPdf
         }
         catch (Exception erro) when (erro is not (ErroAplicacao or OutOfMemoryException))
         {
-            throw ErroAplicacao.Invalido("arquivo_invalido", "Não consegui ler este PDF. Tente o extrato em OFX ou CSV");
+            throw ErroAplicacao.Invalido("arquivo_invalido", "Não consegui ler este PDF. Tente o arquivo em planilha");
         }
-
-        return Interpretar(linhas);
     }
 
     public static List<LinhaLida> Interpretar(IReadOnlyList<string> linhas)
