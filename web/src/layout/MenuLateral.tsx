@@ -3,8 +3,11 @@ import {
   ChartColumnIcon,
   CreditCardIcon,
   HistoryIcon,
+  LandmarkIcon,
   LayoutDashboardIcon,
+  ReceiptTextIcon,
   RepeatIcon,
+  ShieldCheckIcon,
   type LucideIcon,
   TagsIcon,
   TargetIcon,
@@ -29,6 +32,8 @@ import type { Esquemas } from '@/lib/api'
 
 type Item = { titulo: string; caminho: string; Icone: LucideIcon; administrativo: boolean; modulo?: Modulo }
 
+const administracao: Item = { titulo: 'Administração', caminho: '/administracao', Icone: ShieldCheckIcon, administrativo: false }
+
 const itens: Item[] = [
   { titulo: 'Visão geral', caminho: '/', Icone: LayoutDashboardIcon, administrativo: false },
   { titulo: 'Lançamentos', caminho: '/lancamentos', Icone: ArrowLeftRightIcon, administrativo: false },
@@ -37,6 +42,8 @@ const itens: Item[] = [
   { titulo: 'Transferências', caminho: '/transferencias', Icone: RepeatIcon, administrativo: false, modulo: 'lancamentos' },
   { titulo: 'Metas', caminho: '/metas', Icone: TargetIcon, administrativo: false, modulo: 'metas' },
   { titulo: 'Relatórios', caminho: '/relatorios', Icone: ChartColumnIcon, administrativo: false, modulo: 'relatorios' },
+  { titulo: 'Recibos', caminho: '/recibos', Icone: ReceiptTextIcon, administrativo: false, modulo: 'lancamentos' },
+  { titulo: 'Carnê-leão', caminho: '/carne-leao', Icone: LandmarkIcon, administrativo: false, modulo: 'relatorios' },
   { titulo: 'Cadastros', caminho: '/cadastros/categorias', Icone: TagsIcon, administrativo: false },
   { titulo: 'Membros', caminho: '/membros', Icone: UsersIcon, administrativo: true },
   { titulo: 'Auditoria', caminho: '/auditoria', Icone: HistoryIcon, administrativo: true },
@@ -59,7 +66,7 @@ export function MenuLateral({ perfil }: { perfil: Esquemas['Perfil'] }) {
       <SidebarContent>
         <SidebarGroup>
           <SidebarMenu>
-            {itens
+            {(perfil.administrador ? [...itens, administracao] : itens)
               .filter(({ administrativo }) => administrador || !administrativo)
               .filter(({ modulo }) => !modulo || (perfil.acessos[modulo] ?? 'nenhum') !== 'nenhum')
               .map(({ titulo, caminho, Icone }) => (

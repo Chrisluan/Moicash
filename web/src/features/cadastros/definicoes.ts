@@ -17,6 +17,7 @@ export const esquemaCadastro = z.object({
   centroId: z.string(),
   projetoId: z.string(),
   contatoId: z.string(),
+  carneLeao: z.string(),
   arquivada: z.boolean(),
 })
 
@@ -39,7 +40,7 @@ export const definicoes: Record<RecursoSimples, Definicao> = {
       { valor: 'despesa', rotulo: 'Despesa' },
       { valor: 'receita', rotulo: 'Receita' },
     ],
-    campos: ['tipo', 'paiId'],
+    campos: ['tipo', 'paiId', 'carneLeao'],
   },
   centros: {
     titulo: 'Centros',
@@ -85,6 +86,16 @@ export const definicoes: Record<RecursoSimples, Definicao> = {
   },
 }
 
+export function opcoesCarneLeao(tipo: string) {
+  return tipo === 'receita'
+    ? [{ valor: 'rendimento', rotulo: 'Rendimento de pessoa física ou do exterior' }]
+    : [
+        { valor: 'livroCaixa', rotulo: 'Livro-caixa' },
+        { valor: 'previdencia', rotulo: 'Previdência oficial (INSS)' },
+        { valor: 'pensao', rotulo: 'Pensão alimentícia judicial ou por escritura' },
+      ]
+}
+
 export function valoresIniciais(recurso: RecursoSimples, atual?: Resumo<RecursoSimples>): Formulario {
   const dados: Record<string, unknown> = { ...atual }
   const texto = (campo: string) => (dados[campo] as string | null | undefined) ?? ''
@@ -101,6 +112,7 @@ export function valoresIniciais(recurso: RecursoSimples, atual?: Resumo<RecursoS
     centroId: texto('centroId'),
     projetoId: texto('projetoId'),
     contatoId: texto('contatoId'),
+    carneLeao: texto('carneLeao'),
     arquivada: atual?.arquivada ?? false,
   }
 }

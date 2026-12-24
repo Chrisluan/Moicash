@@ -14,6 +14,7 @@ import {
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { JanelaEdicao } from '@/componentes/JanelaEdicao'
 import { type Resumo, useCadastro, useExcluir } from '@/features/cadastros/recursos'
+import { Cotacoes } from '@/features/cambios/Cotacoes'
 import { usePodeEditar } from '@/features/conta/useAcesso'
 import { FormularioConta } from '@/features/contas/FormularioConta'
 import { opcoesTipoConta } from '@/features/contas/tipos'
@@ -59,6 +60,8 @@ function Totais() {
   const { data } = useSaldos()
   const { data: contas } = useCadastro('contas')
   if (!data?.totais.length) return null
+  const { consolidado } = data
+  const estrangeiras = data.totais.map(({ moeda }) => moeda).filter((moeda) => moeda !== 'BRL')
   const somaCartao = contas?.some(({ tipo, incluirNoTotal }) => tipo === 'cartao' && incluirNoTotal)
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -70,6 +73,22 @@ function Totais() {
           </CardContent>
         </Card>
       ))}
+      {consolidado && (
+        <Card className="sm:col-span-2">
+          <CardContent className="flex flex-wrap items-center justify-between gap-4">
+            <div className="grid min-w-full flex-1 grid-cols-2 gap-4 sm:min-w-0">
+              <Numero rotulo="Tudo em reais" valor={formatarMoeda(consolidado.confirmadoCentavos)} />
+              <Numero rotulo="Projetado em reais" valor={formatarMoeda(consolidado.projetadoCentavos)} />
+            </div>
+            <Cotacoes moedas={estrangeiras} />
+            {consolidado.semCotacao.length > 0 && (
+              <p className="w-full text-sm text-muted-foreground">
+                Sem cotação, fora desta soma: {consolidado.semCotacao.join(', ')}
+              </p>
+            )}
+          </CardContent>
+        </Card>
+      )}
       {somaCartao && <p className="text-sm text-muted-foreground sm:col-span-2">O total já desconta o que se deve nos cartões.</p>}
     </div>
   )

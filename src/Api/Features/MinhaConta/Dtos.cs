@@ -10,6 +10,7 @@ public sealed record Perfil(
     string Email,
     bool EmailConfirmado,
     bool MfaAtivo,
+    bool Administrador,
     EspacoDoUsuario? EspacoAtual,
     IReadOnlyDictionary<string, NivelAcesso> Acessos,
     IReadOnlyList<EspacoDoUsuario> Espacos);
@@ -26,6 +27,10 @@ public sealed record SessaoAtiva(
 public sealed record DadosTrocaSenha(
     [property: Required, StringLength(128)] string SenhaAtual,
     [property: Required, StringLength(128)] string NovaSenha);
+
+public sealed record DadosExcluirConta(
+    [property: Required, StringLength(128)] string Senha,
+    [property: StringLength(30)] string? Codigo = null);
 
 public sealed record DadosIniciarMfa([property: Required, StringLength(128)] string Senha);
 

@@ -20,6 +20,12 @@ public static class Conversores
             .HasConversion(v => ConvencaoNomes.EmSnakeCase(v.ToString()), v => LerEnum<T>(v))
             .HasMaxLength(TamanhoEnum);
 
+    public static PropertyBuilder<T?> ComoTexto<T>(this PropertyBuilder<T?> propriedade)
+        where T : struct, Enum =>
+        propriedade
+            .HasConversion(v => ConvencaoNomes.EmSnakeCase(v!.Value.ToString()), v => LerEnum<T>(v))
+            .HasMaxLength(TamanhoEnum);
+
     public static PropertyBuilder<T> ComoJson<T>(this PropertyBuilder<T> propriedade) =>
         propriedade.HasConversion(
             v => JsonSerializer.Serialize(v, Json),

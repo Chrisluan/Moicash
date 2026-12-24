@@ -71,7 +71,32 @@ public sealed class ServicoExtrato(
             c.Id,
             c.SaldoInicialCentavos + porConta[c.Id].Sum(s => s.Confirmado),
             c.SaldoInicialCentavos + porConta[c.Id].Sum(s => s.Projetado)));
-        return new Saldos(limite, saldos, Totalizar(contas, saldos));
+        var totais = Totalizar(contas, saldos);
+        return new Saldos(limite, saldos, totais, await ConsolidarAsync(totais, limite, cancelamento));
+    }
+
+    private async Task<TotalConsolidado?> ConsolidarAsync(List<TotalMoeda> totais, DateOnly limite, CancellationToken cancelamento)
+    {
+        var estrangeiras = totais.Select(t => t.Moeda).Where(m => m != Conta.MoedaPadrao).ToList();
+        if (estrangeiras.Count == 0)
+        {
+            return null;
+        }
+
+        var vigentes = contexto.Cambios.AsNoTracking().Where(c => estrangeiras.Contains(c.Moeda) && c.Data <= limite);
+        var cambios = await vigentes
+            .Where(c => !vigentes.Any(outro => outro.Moeda == c.Moeda && outro.Data > c.Data))
+            .ToDictionaryAsync(c => c.Moeda, cancelamento);
+        var convertidos = totais
+            .Where(t => t.Moeda == Conta.MoedaPadrao || cambios.ContainsKey(t.Moeda))
+            .Select(t => cambios.GetValueOrDefault(t.Moeda) is { } cambio
+                ? (Confirmado: cambio.Converter(t.ConfirmadoCentavos), Projetado: cambio.Converter(t.ProjetadoCentavos))
+                : (Confirmado: t.ConfirmadoCentavos, Projetado: t.ProjetadoCentavos))
+            .ToList();
+        return new TotalConsolidado(
+            convertidos.Sum(c => c.Confirmado),
+            convertidos.Sum(c => c.Projetado),
+            estrangeiras.Where(m => !cambios.ContainsKey(m)).ToList());
     }
 
     private static List<TotalMoeda> Totalizar(List<Conta> contas, List<SaldoConta> saldos) =>

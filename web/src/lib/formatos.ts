@@ -1,6 +1,7 @@
 const dataHora = new Intl.DateTimeFormat('pt-BR', { dateStyle: 'short', timeStyle: 'short' })
 const compacto = new Intl.NumberFormat('pt-BR', { notation: 'compact', maximumFractionDigits: 1 })
 const percentual = new Intl.NumberFormat('pt-BR', { style: 'percent', maximumFractionDigits: 2 })
+const megabytes = new Intl.NumberFormat('pt-BR', { maximumFractionDigits: 1 })
 const mesExtenso = new Intl.DateTimeFormat('pt-BR', { month: 'long', year: 'numeric' })
 
 export function formatarDataHora(instante: string) {
@@ -21,6 +22,16 @@ export function formatarCompacto(centavos: number) {
 
 export function formatarComSinal(centavos: number, moeda = 'BRL') {
   return `${centavos > 0 ? '+' : ''}${formatarMoeda(centavos, moeda)}`
+}
+
+export function formatarMegabytes(bytes: number) {
+  return `${megabytes.format(bytes / 1024 / 1024)} MB`
+}
+
+export function formatarDocumento(documento: string) {
+  return documento.length === 11
+    ? documento.replace(/^(.{3})(.{3})(.{3})(.{2})$/, '$1.$2.$3-$4')
+    : documento.replace(/^(.{2})(.{3})(.{3})(.{4})(.{2})$/, '$1.$2.$3/$4-$5')
 }
 
 export function formatarData(data: string) {

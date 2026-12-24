@@ -3,6 +3,8 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Carregando } from '@/componentes/Estados'
 import { Lembretes } from '@/features/avisos/Lembretes'
 import { DadosPessoais } from '@/features/conta/DadosPessoais'
+import { ExcluirConta } from '@/features/conta/ExcluirConta'
+import { PlanoAtual } from '@/features/conta/PlanoAtual'
 import { SessoesAtivas } from '@/features/conta/SessoesAtivas'
 import { TrocarSenha } from '@/features/conta/TrocarSenha'
 import { usePerfil } from '@/features/conta/usePerfil'
@@ -19,9 +21,14 @@ export function PaginaConta() {
         <DadosPessoais perfil={perfil} />
       </Secao>
       {perfil.espacoAtual && (
-        <Secao titulo="Lembretes">
-          <Lembretes />
-        </Secao>
+        <>
+          <Secao titulo="Plano">
+            <PlanoAtual />
+          </Secao>
+          <Secao titulo="Lembretes">
+            <Lembretes />
+          </Secao>
+        </>
       )}
       <Secao titulo="Verificação em duas etapas">
         <VerificacaoDuasEtapas ativa={perfil.mfaAtivo} />
@@ -31,6 +38,9 @@ export function PaginaConta() {
       </Secao>
       <Secao titulo="Sessões ativas">
         <SessoesAtivas />
+      </Secao>
+      <Secao titulo="Excluir conta">
+        <ExcluirConta mfaAtivo={perfil.mfaAtivo} />
       </Secao>
     </div>
   )

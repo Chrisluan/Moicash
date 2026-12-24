@@ -194,4 +194,10 @@ public sealed record SaldoConta(Guid ContaId, long ConfirmadoCentavos, long Proj
 
 public sealed record TotalMoeda(string Moeda, long ConfirmadoCentavos, long ProjetadoCentavos);
 
-public sealed record Saldos(DateOnly Ate, IReadOnlyList<SaldoConta> Contas, IReadOnlyList<TotalMoeda> Totais);
+public sealed record TotalConsolidado(long ConfirmadoCentavos, long ProjetadoCentavos, IReadOnlyList<string> SemCotacao);
+
+public sealed record Saldos(
+    DateOnly Ate,
+    IReadOnlyList<SaldoConta> Contas,
+    IReadOnlyList<TotalMoeda> Totais,
+    TotalConsolidado? Consolidado);

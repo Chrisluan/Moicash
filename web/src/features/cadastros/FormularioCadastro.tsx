@@ -11,6 +11,7 @@ import {
   definicoes,
   esquemaCadastro,
   type Formulario,
+  opcoesCarneLeao,
   type RecursoSimples,
   valoresIniciais,
 } from '@/features/cadastros/definicoes'
@@ -21,7 +22,7 @@ type Propriedades = { recurso: RecursoSimples; atual?: Resumo<RecursoSimples>; a
 
 export function FormularioCadastro({ recurso, atual, aoSalvar }: Propriedades) {
   const { campos, tipos } = definicoes[recurso]
-  const { control, handleSubmit } = useForm<Formulario>({
+  const { control, handleSubmit, setValue } = useForm<Formulario>({
     resolver: zodResolver(esquemaCadastro),
     defaultValues: valoresIniciais(recurso, atual),
   })
@@ -37,9 +38,12 @@ export function FormularioCadastro({ recurso, atual, aoSalvar }: Propriedades) {
     <form noValidate onSubmit={handleSubmit((dados) => mutate(comoDados(recurso, dados)))}>
       <FieldGroup>
         <CampoTexto controle={control} nome="nome" rotulo={recurso === 'regras' ? 'Quando a descrição tiver' : 'Nome'} autoComplete="off" />
-        {campos.includes('tipo') && <CampoOpcoes controle={control} nome="tipo" rotulo="Tipo" opcoes={tipos} />}
+        {campos.includes('tipo') && <CampoOpcoes controle={control} nome="tipo" rotulo="Tipo" opcoes={tipos} aoMudar={() => setValue('carneLeao', '')} />}
         {campos.includes('paiId') && (
           <CampoOpcoes controle={control} nome="paiId" rotulo="Dentro de" opcoes={superiores} vazio="Nenhuma" />
+        )}
+        {campos.includes('carneLeao') && (
+          <CampoOpcoes controle={control} nome="carneLeao" rotulo="No carnê-leão" opcoes={opcoesCarneLeao(tipo)} vazio="Não entra" />
         )}
         {campos.includes('inicio') && <CampoTexto controle={control} nome="inicio" rotulo="Início" type="date" />}
         {campos.includes('fim') && <CampoTexto controle={control} nome="fim" rotulo="Fim" type="date" />}

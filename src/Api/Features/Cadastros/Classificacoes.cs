@@ -2,6 +2,7 @@ using Api.Infra.Seguranca;
 using Dados;
 using Dominio.Cadastros;
 using Dominio.Comum;
+using Dominio.Fiscal;
 using Dominio.Lancamentos;
 using Microsoft.EntityFrameworkCore;
 
@@ -12,10 +13,17 @@ public sealed record DadosCategoria(
     TipoCategoria Tipo,
     Guid? PaiId = null,
     bool Arquivada = false,
-    Guid? Id = null) : IDadosCadastro;
+    Guid? Id = null,
+    ClasseCarneLeao? CarneLeao = null) : IDadosCadastro;
 
-public sealed record CategoriaResumo(Guid Id, long Rev, string Nome, TipoCategoria Tipo, Guid? PaiId, bool Arquivada)
-    : IResumoCadastro;
+public sealed record CategoriaResumo(
+    Guid Id,
+    long Rev,
+    string Nome,
+    TipoCategoria Tipo,
+    Guid? PaiId,
+    bool Arquivada,
+    ClasseCarneLeao? CarneLeao) : IResumoCadastro;
 
 public sealed record DadosCentro(string Nome, TipoCentro Tipo, bool Arquivada = false, Guid? Id = null) : IDadosCadastro;
 
@@ -39,7 +47,7 @@ public sealed class ServicoCategorias(FinancasContexto contexto, SessaoAtual ses
     : ServicoCadastroMesclavel<Categoria, DadosCategoria, CategoriaResumo>(contexto, sessao)
 {
     public override CategoriaResumo Resumir(Categoria entidade) =>
-        new(entidade.Id, entidade.Rev, entidade.Nome, entidade.Tipo, entidade.PaiId, entidade.Arquivada);
+        new(entidade.Id, entidade.Rev, entidade.Nome, entidade.Tipo, entidade.PaiId, entidade.Arquivada, entidade.CarneLeao);
 
     public Task<Dictionary<Guid, Guid?>> PaisAsync(CancellationToken cancelamento) =>
         Contexto.Categorias.ToDictionaryAsync(c => c.Id, c => c.PaiId, cancelamento);
@@ -63,6 +71,7 @@ public sealed class ServicoCategorias(FinancasContexto contexto, SessaoAtual ses
 
         entidade.Tipo = dados.Tipo;
         entidade.PaiId = dados.PaiId;
+        entidade.Classificar(dados.CarneLeao);
     }
 
     protected override async Task<bool> EmUsoAsync(Guid id, CancellationToken cancelamento) =>

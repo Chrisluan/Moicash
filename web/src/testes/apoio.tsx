@@ -20,6 +20,7 @@ export const perfil: Esquemas['Perfil'] = {
   email: 'ana@teste.com',
   emailConfirmado: true,
   mfaAtivo: false,
+  administrador: false,
   espacoAtual: espaco,
   acessos: { lancamentos: 'escrita', cadastros: 'escrita', metas: 'escrita', relatorios: 'escrita' },
   espacos: [espaco],

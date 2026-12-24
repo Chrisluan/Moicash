@@ -16,6 +16,7 @@ public sealed class ServicoConta(
     ServicoSenha senhas,
     ServicoSessao sessoes,
     ServicoTokensUsuario tokens,
+    Administradores administradores,
     TimeProvider relogio)
 {
     private const int QuantidadeCodigos = 10;
@@ -36,6 +37,7 @@ public sealed class ServicoConta(
             usuario.Email,
             usuario.EmailConfirmadoEm is not null,
             usuario.MfaAtivadoEm is not null,
+            administradores.Inclui(usuario),
             espacos.SingleOrDefault(e => e.Id == membro?.TenantId),
             acessos,
             espacos);

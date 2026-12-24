@@ -11,6 +11,7 @@ import { ExcluirLancamento } from '@/features/lancamentos/ExcluirLancamento'
 import { JanelaLancamento } from '@/features/lancamentos/JanelaLancamento'
 import { type Nomes, type Selecao, TabelaLancamentos } from '@/features/lancamentos/TabelaLancamentos'
 import { type Filtros, type Lancamento, useLancamentos } from '@/features/lancamentos/useLancamentos'
+import { EmitirRecibo } from '@/features/recibos/EmitirRecibo'
 
 function useNomes(): Nomes {
   const { data: contas } = useCadastro('contas')
@@ -58,6 +59,7 @@ export function ListaLancamentos({ filtros, vazio }: { filtros: Filtros; vazio: 
         </Button>
       )}
       {janela?.acao === 'excluir' && <ExcluirLancamento lancamento={janela.lancamento} aoFechar={fechar} />}
+      {janela?.acao === 'recibo' && <EmitirRecibo lancamento={janela.lancamento} aoFechar={fechar} />}
       {janela?.acao === 'anexos' && (
         <JanelaAnexos
           lancamento={lancamentos.find(({ id }) => id === janela.lancamento.id) ?? janela.lancamento}

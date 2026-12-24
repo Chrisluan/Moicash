@@ -9,7 +9,7 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { type Lancamento, useAcaoLancamento } from '@/features/lancamentos/useLancamentos'
 
-export type Abrir = (acao: 'editar' | 'clonar' | 'anexos' | 'excluir', lancamento: Lancamento) => void
+export type Abrir = (acao: 'editar' | 'clonar' | 'anexos' | 'recibo' | 'excluir', lancamento: Lancamento) => void
 
 export function AcoesLancamento({ lancamento, aoAbrir }: { lancamento: Lancamento; aoAbrir: Abrir }) {
   const { mutate } = useAcaoLancamento()
@@ -39,7 +39,10 @@ export function AcoesLancamento({ lancamento, aoAbrir }: { lancamento: Lancament
         )}
         <DropdownMenuItem onSelect={() => aoAbrir('anexos', lancamento)}>Anexos</DropdownMenuItem>
         {dataEfetiva && !estornado && !estornoDeId && (
-          <DropdownMenuItem onSelect={() => mutate({ acao: 'estornar', id, rev })}>Estornar</DropdownMenuItem>
+          <>
+            <DropdownMenuItem onSelect={() => aoAbrir('recibo', lancamento)}>Emitir recibo</DropdownMenuItem>
+            <DropdownMenuItem onSelect={() => mutate({ acao: 'estornar', id, rev })}>Estornar</DropdownMenuItem>
+          </>
         )}
         {!conciliado && !estornado && !compraFechada && (
           <>

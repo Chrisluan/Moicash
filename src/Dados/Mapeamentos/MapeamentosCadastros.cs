@@ -59,6 +59,7 @@ public sealed class MapeamentoCategoria : IEntityTypeConfiguration<Categoria>
     {
         builder.Property(c => c.Nome).HasMaxLength(Cadastro.TamanhoNomePadrao);
         builder.Property(c => c.Tipo).ComoTexto();
+        builder.Property(c => c.CarneLeao).ComoTexto();
         builder.TerUnicoEntreAtivos("ChaveAtiva", 200, "CONCAT(tipo, ':', IFNULL(HEX(pai_id), ''), ':', nome)");
         builder.Referenciar<Categoria, Categoria>(c => new { c.TenantId, c.PaiId });
     }

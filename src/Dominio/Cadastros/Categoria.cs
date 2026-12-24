@@ -1,4 +1,5 @@
 using Dominio.Comum;
+using Dominio.Fiscal;
 
 namespace Dominio.Cadastros;
 
@@ -13,6 +14,18 @@ public sealed class Categoria : Cadastro
     public TipoCategoria Tipo { get; set; }
 
     public Guid? PaiId { get; set; }
+
+    public ClasseCarneLeao? CarneLeao { get; set; }
+
+    public void Classificar(ClasseCarneLeao? classe)
+    {
+        if (classe is { } escolhida && (escolhida == ClasseCarneLeao.Rendimento) != (Tipo == TipoCategoria.Receita))
+        {
+            throw ErroAplicacao.Invalido("carne_leao_invalido", "Esta classificação do carnê-leão não combina com o tipo da categoria");
+        }
+
+        CarneLeao = classe;
+    }
 
     public static void ExigirSemCiclo(Guid id, Guid? paiId, IReadOnlyDictionary<Guid, Guid?> pais)
     {

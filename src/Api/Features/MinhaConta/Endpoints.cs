@@ -16,6 +16,7 @@ public static class Endpoints
 
         var sensivel = grupo.MapGroup(string.Empty).RequireRateLimiting(RegistroSeguranca.LimiteAutenticacao);
         sensivel.MapPut("/senha", TrocarSenhaAsync);
+        sensivel.MapPost("/excluir", ExcluirAsync);
         sensivel.MapPost("/confirmacao-email", ReenviarAsync);
         sensivel.MapPost("/mfa/iniciar", async (DadosIniciarMfa dados, ServicoConta servico, CancellationToken cancelamento) =>
             TypedResults.Ok(await servico.IniciarMfaAsync(dados.Senha, cancelamento)));
@@ -36,6 +37,15 @@ public static class Endpoints
         CancellationToken cancelamento)
     {
         await servico.TrocarSenhaAsync(dados, cancelamento);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> ExcluirAsync(
+        DadosExcluirConta dados,
+        ServicoExclusaoConta servico,
+        CancellationToken cancelamento)
+    {
+        await servico.ExcluirAsync(dados, cancelamento);
         return TypedResults.NoContent();
     }
 

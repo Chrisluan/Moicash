@@ -1,4 +1,5 @@
 using Dados;
+using Dominio.Comum;
 
 namespace Api.Infra.Trabalhos;
 
@@ -44,11 +45,18 @@ public abstract partial class Rotina(IServiceScopeFactory escopos, TimeProvider 
         {
             await ExecutarNoTenantAsync(escopo.ServiceProvider, tenantId, cancelamento);
         }
+        catch (ErroAplicacao erro) when (erro.Codigo == ConsultaPlano.AssinaturaVencida)
+        {
+            TenantSomenteLeitura(log, Nome, tenantId);
+        }
         catch (Exception erro) when (erro is not OperationCanceledException)
         {
             FalhaNoTenant(log, erro, Nome, tenantId);
         }
     }
+
+    [LoggerMessage(LogLevel.Debug, "Rotina {Rotina} ignorou o tenant {TenantId} com assinatura vencida")]
+    private static partial void TenantSomenteLeitura(ILogger log, string rotina, Guid tenantId);
 
     [LoggerMessage(LogLevel.Error, "Falha na rotina {Rotina} do tenant {TenantId}")]
     private static partial void FalhaNoTenant(ILogger log, Exception erro, string rotina, Guid tenantId);

@@ -290,6 +290,28 @@
         }
       }
     },
+    "/api/eu/excluir": {
+      "post": {
+        "tags": [
+          "Conta"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosExcluirConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
     "/api/eu/confirmacao-email": {
       "post": {
         "tags": [
@@ -382,28 +404,48 @@
         }
       }
     },
-    "/api/espacos": {
-      "post": {
+    "/api/admin/espacos": {
+      "get": {
         "tags": [
-          "Espacos"
+          "Administracao"
         ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DadosEspaco"
-              }
+        "parameters": [
+          {
+            "name": "Busca",
+            "in": "query",
+            "schema": {
+              "maxLength": 100,
+              "minLength": 0,
+              "type": "string"
             }
           },
-          "required": true
-        },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 100,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
         "responses": {
           "200": {
             "description": "OK",
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/EspacoCriado"
+                  "$ref": "#/components/schemas/PaginaOfEspacoAdministrado"
                 }
               }
             }
@@ -411,10 +453,10 @@
         }
       }
     },
-    "/api/espacos/{id}/selecionar": {
-      "post": {
+    "/api/admin/espacos/{id}/assinatura": {
+      "put": {
         "tags": [
-          "Espacos"
+          "Administracao"
         ],
         "parameters": [
           {
@@ -427,6 +469,16 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosAssinatura"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -434,10 +486,84 @@
         }
       }
     },
-    "/api/membros": {
+    "/api/admin/planos": {
       "get": {
         "tags": [
-          "Membros"
+          "Administracao"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PlanoResumo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/admin/planos/{id}": {
+      "put": {
+        "tags": [
+          "Administracao"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosPlano"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/plano": {
+      "get": {
+        "tags": [
+          "Planos"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanoDoEspaco"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/recibos": {
+      "get": {
+        "tags": [
+          "Recibos"
         ],
         "parameters": [
           {
@@ -466,7 +592,7 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "$ref": "#/components/schemas/PaginaOfMembroResumo"
+                  "$ref": "#/components/schemas/PaginaOfReciboResumo"
                 }
               }
             }
@@ -474,134 +600,10 @@
         }
       }
     },
-    "/api/membros/{id}": {
-      "put": {
-        "tags": [
-          "Membros"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "If-Match",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DadosMembro"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MembroResumo"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Membros"
-        ],
-        "parameters": [
-          {
-            "name": "id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string",
-              "format": "uuid"
-            }
-          },
-          {
-            "name": "If-Match",
-            "in": "header",
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "No Content"
-          }
-        }
-      }
-    },
-    "/api/convites": {
+    "/api/recibos/{id}": {
       "get": {
         "tags": [
-          "Membros"
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/components/schemas/ConviteResumo"
-                  }
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Membros"
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/DadosConvite"
-              }
-            }
-          },
-          "required": true
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/ConviteCriado"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/api/convites/{id}": {
-      "delete": {
-        "tags": [
-          "Membros"
+          "Recibos"
         ],
         "parameters": [
           {
@@ -615,30 +617,55 @@
           }
         ],
         "responses": {
-          "204": {
-            "description": "No Content"
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReciboResumo"
+                }
+              }
+            }
           }
         }
       }
     },
-    "/api/convites/aceitar": {
+    "/api/lancamentos/{id}/recibos": {
       "post": {
         "tags": [
-          "Membros"
+          "Recibos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
         ],
         "requestBody": {
           "content": {
             "application/json": {
               "schema": {
-                "$ref": "#/components/schemas/DadosAceite"
+                "$ref": "#/components/schemas/DadosRecibo"
               }
             }
           },
           "required": true
         },
         "responses": {
-          "204": {
-            "description": "No Content"
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReciboResumo"
+                }
+              }
+            }
           }
         }
       }
@@ -1366,6 +1393,407 @@
         "tags": [
           "Avisos"
         ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/cambios": {
+      "get": {
+        "tags": [
+          "Cambios"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CambioResumo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cambios"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCambio"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CambioResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cambios/{id}": {
+      "delete": {
+        "tags": [
+          "Cambios"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/carne-leao/{ano}": {
+      "get": {
+        "tags": [
+          "Fiscal"
+        ],
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApuracaoCarneLeao"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Fiscal"
+        ],
+        "parameters": [
+          {
+            "name": "ano",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCarneLeao"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ApuracaoCarneLeao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/espacos": {
+      "post": {
+        "tags": [
+          "Espacos"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosEspaco"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EspacoCriado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/espacos/{id}/selecionar": {
+      "post": {
+        "tags": [
+          "Espacos"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/membros": {
+      "get": {
+        "tags": [
+          "Membros"
+        ],
+        "parameters": [
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfMembroResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/membros/{id}": {
+      "put": {
+        "tags": [
+          "Membros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosMembro"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembroResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Membros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/convites": {
+      "get": {
+        "tags": [
+          "Membros"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/ConviteResumo"
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Membros"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosConvite"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ConviteCriado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/convites/{id}": {
+      "delete": {
+        "tags": [
+          "Membros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/convites/aceitar": {
+      "post": {
+        "tags": [
+          "Membros"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosAceite"
+              }
+            }
+          },
+          "required": true
+        },
         "responses": {
           "204": {
             "description": "No Content"
@@ -5050,6 +5478,38 @@
           }
         }
       },
+      "ApuracaoCarneLeao": {
+        "required": [
+          "ano",
+          "dependentes",
+          "codigoReceita",
+          "semCategorias",
+          "meses"
+        ],
+        "type": "object",
+        "properties": {
+          "ano": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "dependentes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "codigoReceita": {
+            "type": "string"
+          },
+          "semCategorias": {
+            "type": "boolean"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesCarneLeao"
+            }
+          }
+        }
+      },
       "Balanco": {
         "required": [
           "moeda",
@@ -5092,6 +5552,31 @@
           "patrimonioCentavos": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "CambioResumo": {
+        "required": [
+          "id",
+          "moeda",
+          "data",
+          "valor"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "valor": {
+            "type": "string"
           }
         }
       },
@@ -5225,7 +5710,8 @@
           "nome",
           "tipo",
           "paiId",
-          "arquivada"
+          "arquivada",
+          "carneLeao"
         ],
         "type": "object",
         "properties": {
@@ -5252,6 +5738,16 @@
           },
           "arquivada": {
             "type": "boolean"
+          },
+          "carneLeao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClasseCarneLeao"
+              }
+            ]
           }
         }
       },
@@ -5283,6 +5779,15 @@
             "type": "boolean"
           }
         }
+      },
+      "ClasseCarneLeao": {
+        "enum": [
+          "rendimento",
+          "livroCaixa",
+          "previdencia",
+          "pensao",
+          null
+        ]
       },
       "Conciliacao": {
         "required": [
@@ -5522,6 +6027,28 @@
           }
         }
       },
+      "DadosAssinatura": {
+        "required": [
+          "planoId"
+        ],
+        "type": "object",
+        "properties": {
+          "planoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "venceEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
       "DadosAtivarMfa": {
         "required": [
           "codigo"
@@ -5567,6 +6094,38 @@
           },
           "tipoEspaco": {
             "$ref": "#/components/schemas/TipoTenant"
+          }
+        }
+      },
+      "DadosCambio": {
+        "required": [
+          "moeda",
+          "data",
+          "valor"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "valor": {
+            "type": "string"
+          }
+        }
+      },
+      "DadosCarneLeao": {
+        "required": [
+          "dependentes"
+        ],
+        "type": "object",
+        "properties": {
+          "dependentes": {
+            "type": "integer",
+            "format": "int32"
           }
         }
       },
@@ -5684,6 +6243,16 @@
               "string"
             ],
             "format": "uuid"
+          },
+          "carneLeao": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/ClasseCarneLeao"
+              }
+            ]
           }
         }
       },
@@ -5962,6 +6531,27 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "DadosExcluirConta": {
+        "required": [
+          "senha"
+        ],
+        "type": "object",
+        "properties": {
+          "senha": {
+            "maxLength": 128,
+            "minLength": 0,
+            "type": "string"
+          },
+          "codigo": {
+            "maxLength": 30,
+            "minLength": 0,
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6313,6 +6903,58 @@
           }
         }
       },
+      "DadosPlano": {
+        "required": [
+          "nome",
+          "precoCentavos",
+          "lancamentosMes",
+          "anexosMb",
+          "usuariosExtras",
+          "moedasExtras",
+          "padrao"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "maxLength": 120,
+            "minLength": 1,
+            "type": "string"
+          },
+          "precoCentavos": {
+            "maximum": 100000000,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int64"
+          },
+          "lancamentosMes": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "anexosMb": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "usuariosExtras": {
+            "maximum": 1000,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "moedasExtras": {
+            "maximum": 100,
+            "minimum": 0,
+            "type": "integer",
+            "format": "int32"
+          },
+          "padrao": {
+            "type": "boolean"
+          }
+        }
+      },
       "DadosPreferencias": {
         "required": [
           "painel",
@@ -6378,6 +7020,37 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "DadosRecibo": {
+        "required": [
+          "pagador",
+          "recebedor",
+          "referente"
+        ],
+        "type": "object",
+        "properties": {
+          "pagador": {
+            "type": "string"
+          },
+          "recebedor": {
+            "type": "string"
+          },
+          "referente": {
+            "type": "string"
+          },
+          "pagadorDocumento": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recebedorDocumento": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6671,6 +7344,62 @@
           "todos"
         ],
         "default": "este"
+      },
+      "EspacoAdministrado": {
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "criadoEm",
+          "planoId",
+          "venceEm",
+          "membros",
+          "lancamentos",
+          "anexosBytes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoTenant"
+          },
+          "criadoEm": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "planoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "venceEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "membros": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lancamentos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "anexosBytes": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
       },
       "EspacoCriado": {
         "required": [
@@ -7687,6 +8416,75 @@
           }
         }
       },
+      "MesCarneLeao": {
+        "required": [
+          "mes",
+          "rendimentosCentavos",
+          "livroCaixaCentavos",
+          "livroCaixaUsadoCentavos",
+          "previdenciaCentavos",
+          "pensaoCentavos",
+          "dependentesCentavos",
+          "deducoesCentavos",
+          "simplificado",
+          "baseCentavos",
+          "impostoCentavos",
+          "livroCaixaASomarCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "rendimentosCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livroCaixaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "livroCaixaUsadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "previdenciaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "pensaoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dependentesCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "deducoesCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "simplificado": {
+            "type": "boolean"
+          },
+          "baseCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "impostoCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "livroCaixaASomarCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "MesFluxo": {
         "required": [
           "mes",
@@ -8216,6 +9014,28 @@
           }
         }
       },
+      "PaginaOfEspacoAdministrado": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/EspacoAdministrado"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "PaginaOfFiltroResumo": {
         "required": [
           "itens",
@@ -8293,6 +9113,28 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProjetoResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "PaginaOfReciboResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReciboResumo"
             }
           },
           "proximo": {
@@ -8441,6 +9283,7 @@
           "email",
           "emailConfirmado",
           "mfaAtivo",
+          "administrador",
           "espacoAtual",
           "acessos",
           "espacos"
@@ -8461,6 +9304,9 @@
             "type": "boolean"
           },
           "mfaAtivo": {
+            "type": "boolean"
+          },
+          "administrador": {
             "type": "boolean"
           },
           "espacoAtual": {
@@ -8484,6 +9330,118 @@
             "items": {
               "$ref": "#/components/schemas/EspacoDoUsuario"
             }
+          }
+        }
+      },
+      "PlanoDoEspaco": {
+        "required": [
+          "nome",
+          "precoCentavos",
+          "venceEm",
+          "vencida",
+          "lancamentosMes",
+          "anexosMb",
+          "usuariosExtras",
+          "moedasExtras",
+          "uso"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "precoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "venceEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "vencida": {
+            "type": "boolean"
+          },
+          "lancamentosMes": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "anexosMb": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "usuariosExtras": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "moedasExtras": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "uso": {
+            "$ref": "#/components/schemas/UsoPlano"
+          }
+        }
+      },
+      "PlanoResumo": {
+        "required": [
+          "id",
+          "nome",
+          "precoCentavos",
+          "lancamentosMes",
+          "anexosMb",
+          "usuariosExtras",
+          "moedasExtras",
+          "padrao"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "precoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "lancamentosMes": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "anexosMb": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "usuariosExtras": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "moedasExtras": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "padrao": {
+            "type": "boolean"
           }
         }
       },
@@ -8590,6 +9548,68 @@
           "ganhos",
           "transferencias"
         ]
+      },
+      "ReciboResumo": {
+        "required": [
+          "id",
+          "numero",
+          "lancamentoId",
+          "data",
+          "valorCentavos",
+          "valorPorExtenso",
+          "pagador",
+          "pagadorDocumento",
+          "recebedor",
+          "recebedorDocumento",
+          "referente"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "numero": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "lancamentoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "valorPorExtenso": {
+            "type": "string"
+          },
+          "pagador": {
+            "type": "string"
+          },
+          "pagadorDocumento": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recebedor": {
+            "type": "string"
+          },
+          "recebedorDocumento": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "referente": {
+            "type": "string"
+          }
+        }
       },
       "RegistroResumo": {
         "required": [
@@ -8929,7 +9949,8 @@
         "required": [
           "ate",
           "contas",
-          "totais"
+          "totais",
+          "consolidado"
         ],
         "type": "object",
         "properties": {
@@ -8948,6 +9969,16 @@
             "items": {
               "$ref": "#/components/schemas/TotalMoeda"
             }
+          },
+          "consolidado": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/TotalConsolidado"
+              }
+            ]
           }
         }
       },
@@ -9233,6 +10264,30 @@
           }
         }
       },
+      "TotalConsolidado": {
+        "required": [
+          "confirmadoCentavos",
+          "projetadoCentavos",
+          "semCotacao"
+        ],
+        "type": "object",
+        "properties": {
+          "confirmadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "projetadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "semCotacao": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
       "TotalMoeda": {
         "required": [
           "moeda",
@@ -9349,6 +10404,33 @@
             "type": "boolean"
           }
         }
+      },
+      "UsoPlano": {
+        "required": [
+          "lancamentos",
+          "anexosBytes",
+          "usuariosExtras",
+          "moedasExtras"
+        ],
+        "type": "object",
+        "properties": {
+          "lancamentos": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "anexosBytes": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "usuariosExtras": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "moedasExtras": {
+            "type": "integer",
+            "format": "int32"
+          }
+        }
       }
     }
   },
@@ -9360,10 +10442,13 @@
       "name": "Conta"
     },
     {
-      "name": "Espacos"
+      "name": "Administracao"
     },
     {
-      "name": "Membros"
+      "name": "Planos"
+    },
+    {
+      "name": "Recibos"
     },
     {
       "name": "Auditoria"
@@ -9385,6 +10470,18 @@
     },
     {
       "name": "Avisos"
+    },
+    {
+      "name": "Cambios"
+    },
+    {
+      "name": "Fiscal"
+    },
+    {
+      "name": "Espacos"
+    },
+    {
+      "name": "Membros"
     },
     {
       "name": "Cadastros"

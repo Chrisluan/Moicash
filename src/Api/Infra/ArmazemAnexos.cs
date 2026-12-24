@@ -36,6 +36,15 @@ public sealed class ArmazemAnexos(string pastaDados)
         }
     }
 
+    public void ApagarTudo(Guid tenantId)
+    {
+        var pasta = Pasta(tenantId);
+        if (Directory.Exists(pasta))
+        {
+            Directory.Delete(pasta, true);
+        }
+    }
+
     private string Pasta(Guid tenantId) => Path.Combine(raiz, tenantId.ToString());
 
     private string Caminho(Guid tenantId, Guid id) => Path.Combine(Pasta(tenantId), id.ToString());

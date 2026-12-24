@@ -29,7 +29,7 @@ public sealed class InterceptorTenant(ContextoAtual atual, TimeProvider relogio)
             var agora = relogio.GetUtcNow().UtcDateTime;
             versionadas.ForEach(entrada => Carimbar(entrada, agora));
             contexto.AddRange(versionadas.Select(entrada => RegistroAuditoria.Criar(entrada, atual, agora)).OfType<Auditoria>());
-            await ReservarRevAsync(contexto, versionadas, cancellationToken);
+            await ReservarRevAsync((FinancasContexto)contexto, versionadas, agora, cancellationToken);
         }
 
         return result;
@@ -90,8 +90,9 @@ public sealed class InterceptorTenant(ContextoAtual atual, TimeProvider relogio)
     }
 
     private async Task ReservarRevAsync(
-        DbContext contexto,
+        FinancasContexto contexto,
         List<EntityEntry<EntidadeTenant>> versionadas,
+        DateTime agora,
         CancellationToken cancelamento)
     {
         try
@@ -105,6 +106,7 @@ public sealed class InterceptorTenant(ContextoAtual atual, TimeProvider relogio)
             var quantidade = versionadas.Count;
             await tenant.ExecuteUpdateAsync(t => t.SetProperty(x => x.Rev, x => x.Rev + quantidade), cancelamento);
             await GuardaFechamento.ExigirAbertoAsync(contexto, cancelamento);
+            await GuardaPlano.ExigirAsync(contexto, atual.TenantId, versionadas, agora, cancelamento);
             var ultima = await tenant.Select(t => t.Rev).SingleAsync(cancelamento);
             for (var i = 0; i < quantidade; i++)
             {

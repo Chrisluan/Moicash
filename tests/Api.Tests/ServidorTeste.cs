@@ -16,6 +16,8 @@ public sealed class ServidorTeste : WebApplicationFactory<Program>, IAsyncLifeti
 
     public string NomeBanco { get; } = $"teste_{Guid.NewGuid():N}";
 
+    public string EmailAdmin { get; } = "admin@teste.com";
+
     public EmailsCapturados Emails { get; } = new();
 
     public string PastaDados => Path.Combine(pasta, "dados");
@@ -53,7 +55,23 @@ public sealed class ServidorTeste : WebApplicationFactory<Program>, IAsyncLifeti
         return Convert.ToInt64(await comando.ExecuteScalarAsync(), CultureInfo.InvariantCulture);
     }
 
-    public Cliente NovoCliente() => new(CreateDefaultClient(new Uri("https://localhost"), new CookieContainerHandler()));
+    public Cliente NovoCliente(string? email = null) =>
+        new(CreateDefaultClient(new Uri("https://localhost"), new CookieContainerHandler()), email);
+
+    public async Task<Cliente> AdministradorAsync()
+    {
+        var cliente = NovoCliente(EmailAdmin);
+        if (await ContarAsync($"SELECT COUNT(*) FROM `{NomeBanco}`.usuario WHERE email = '{EmailAdmin}'") > 0)
+        {
+            await Cliente.ExigirAsync(await cliente.EntrarAsync(EmailAdmin), System.Net.HttpStatusCode.NoContent);
+            return cliente;
+        }
+
+        await cliente.CadastrarAsync();
+        var token = Emails.UltimoToken(EmailAdmin, "/confirmar-email");
+        await Cliente.ExigirAsync(await cliente.PostAsync("/api/auth/confirmar-email", new { token }), System.Net.HttpStatusCode.NoContent);
+        return cliente;
+    }
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
@@ -67,6 +85,7 @@ public sealed class ServidorTeste : WebApplicationFactory<Program>, IAsyncLifeti
         builder.UseSetting("DB_PASS", servidor.Password);
         builder.UseSetting("DATA_DIR", PastaDados);
         builder.UseSetting("LIMITE_AUTENTICACAO", "100000");
+        builder.UseSetting("ADMIN_EMAILS", EmailAdmin);
         builder.ConfigureTestServices(servicos => servicos.AddSingleton<IEnviadorEmail>(Emails));
     }
 

@@ -19,7 +19,7 @@ const conta: Esquemas['ContaResumo'] = {
   incluirNoTotal: true,
   arquivada: false,
 }
-const mercado: Esquemas['CategoriaResumo'] = { id: 'k1', rev: 3, nome: 'Mercado', tipo: 'despesa', paiId: null, arquivada: false }
+const mercado: Esquemas['CategoriaResumo'] = { id: 'k1', rev: 3, nome: 'Mercado', tipo: 'despesa', paiId: null, arquivada: false, carneLeao: null }
 const lancamento: Esquemas['LancamentoResumo'] = {
   id: 'l1',
   rev: 7,

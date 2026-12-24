@@ -4,13 +4,17 @@ using Dominio.Acesso;
 using Dominio.Anexos;
 using Dominio.Avisos;
 using Dominio.Cadastros;
+using Dominio.Cambios;
 using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Fechamentos;
 using Dominio.FiltrosSalvos;
+using Dominio.Fiscal;
 using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Planos;
+using Dominio.Recibos;
 using Dominio.Regras;
 using Dominio.Transferencias;
 using Dominio.Sincronizacao;
@@ -84,6 +88,16 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<RegraClassificacao> Regras => Set<RegraClassificacao>();
 
     public DbSet<FiltroSalvo> FiltrosSalvos => Set<FiltroSalvo>();
+
+    public DbSet<Plano> Planos => Set<Plano>();
+
+    public DbSet<Assinatura> Assinaturas => Set<Assinatura>();
+
+    public DbSet<Cambio> Cambios => Set<Cambio>();
+
+    public DbSet<Recibo> Recibos => Set<Recibo>();
+
+    public DbSet<AnoCarneLeao> AnosCarneLeao => Set<AnoCarneLeao>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 

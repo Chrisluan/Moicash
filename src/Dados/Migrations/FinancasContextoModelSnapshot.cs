@@ -644,6 +644,11 @@ namespace Dados.Migrations
                         .HasColumnType("datetime(6)")
                         .HasColumnName("atualizado_em");
 
+                    b.Property<string>("CarneLeao")
+                        .HasMaxLength(30)
+                        .HasColumnType("varchar(30)")
+                        .HasColumnName("carne_leao");
+
                     b.Property<string>("ChaveAtiva")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasMaxLength(200)
@@ -1045,6 +1050,61 @@ namespace Dados.Migrations
                     b.ToTable("tag");
                 });
 
+            modelBuilder.Entity("Dominio.Cambios.Cambio", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<string>("Moeda")
+                        .IsRequired()
+                        .HasMaxLength(3)
+                        .HasColumnType("varchar(3)")
+                        .HasColumnName("moeda");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.Property<decimal>("Valor")
+                        .HasPrecision(28, 10)
+                        .HasColumnType("decimal(28,10)")
+                        .HasColumnName("valor");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.HasIndex("TenantId", "Moeda", "Data");
+
+                    b.ToTable("cambio");
+                });
+
             modelBuilder.Entity("Dominio.Cartoes.Cartao", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -1343,6 +1403,55 @@ namespace Dados.Migrations
                     b.HasIndex("TenantId", "Rev");
 
                     b.ToTable("filtro_salvo");
+                });
+
+            modelBuilder.Entity("Dominio.Fiscal.AnoCarneLeao", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<int>("Ano")
+                        .HasColumnType("int")
+                        .HasColumnName("ano");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<int>("Dependentes")
+                        .HasColumnType("int")
+                        .HasColumnName("dependentes");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Ano")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("ano_carne_leao");
                 });
 
             modelBuilder.Entity("Dominio.Importacoes.Importacao", b =>
@@ -1812,6 +1921,225 @@ namespace Dados.Migrations
                     b.ToTable("meta");
                 });
 
+            modelBuilder.Entity("Dominio.Planos.Assinatura", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<Guid>("PlanoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("plano_id");
+
+                    b.Property<DateOnly?>("VenceEm")
+                        .HasColumnType("date")
+                        .HasColumnName("vence_em");
+
+                    b.HasKey("TenantId");
+
+                    b.HasIndex("PlanoId");
+
+                    b.ToTable("assinatura");
+                });
+
+            modelBuilder.Entity("Dominio.Planos.Plano", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<int>("AnexosMb")
+                        .HasColumnType("int")
+                        .HasColumnName("anexos_mb");
+
+                    b.Property<int>("LancamentosMes")
+                        .HasColumnType("int")
+                        .HasColumnName("lancamentos_mes");
+
+                    b.Property<int>("MoedasExtras")
+                        .HasColumnType("int")
+                        .HasColumnName("moedas_extras");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("nome");
+
+                    b.Property<int>("Ordem")
+                        .HasColumnType("int")
+                        .HasColumnName("ordem");
+
+                    b.Property<bool>("Padrao")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("padrao");
+
+                    b.Property<long>("PrecoCentavos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("preco_centavos");
+
+                    b.Property<int>("UsuariosExtras")
+                        .HasColumnType("int")
+                        .HasColumnName("usuarios_extras");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("plano");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = new Guid("01900000-0000-7000-8000-000000000001"),
+                            AnexosMb = 0,
+                            LancamentosMes = 100,
+                            MoedasExtras = 0,
+                            Nome = "Básico",
+                            Ordem = 1,
+                            Padrao = false,
+                            PrecoCentavos = 0L,
+                            UsuariosExtras = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("01900000-0000-7000-8000-000000000002"),
+                            AnexosMb = 50,
+                            LancamentosMes = 250,
+                            MoedasExtras = 0,
+                            Nome = "Pessoal",
+                            Ordem = 2,
+                            Padrao = false,
+                            PrecoCentavos = 0L,
+                            UsuariosExtras = 0
+                        },
+                        new
+                        {
+                            Id = new Guid("01900000-0000-7000-8000-000000000003"),
+                            AnexosMb = 75,
+                            LancamentosMes = 500,
+                            MoedasExtras = 1,
+                            Nome = "Plus",
+                            Ordem = 3,
+                            Padrao = false,
+                            PrecoCentavos = 0L,
+                            UsuariosExtras = 1
+                        },
+                        new
+                        {
+                            Id = new Guid("01900000-0000-7000-8000-000000000004"),
+                            AnexosMb = 100,
+                            LancamentosMes = 1000,
+                            MoedasExtras = 3,
+                            Nome = "Família",
+                            Ordem = 4,
+                            Padrao = false,
+                            PrecoCentavos = 0L,
+                            UsuariosExtras = 3
+                        },
+                        new
+                        {
+                            Id = new Guid("01900000-0000-7000-8000-000000000005"),
+                            AnexosMb = 100,
+                            LancamentosMes = 1000,
+                            MoedasExtras = 1,
+                            Nome = "Empresarial",
+                            Ordem = 5,
+                            Padrao = false,
+                            PrecoCentavos = 0L,
+                            UsuariosExtras = 2
+                        });
+                });
+
+            modelBuilder.Entity("Dominio.Recibos.Recibo", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateOnly>("Data")
+                        .HasColumnType("date")
+                        .HasColumnName("data");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<Guid>("LancamentoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("lancamento_id");
+
+                    b.Property<int>("Numero")
+                        .HasColumnType("int")
+                        .HasColumnName("numero");
+
+                    b.Property<string>("Pagador")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("pagador");
+
+                    b.Property<string>("PagadorDocumento")
+                        .HasMaxLength(14)
+                        .HasColumnType("varchar(14)")
+                        .HasColumnName("pagador_documento");
+
+                    b.Property<string>("Recebedor")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("recebedor");
+
+                    b.Property<string>("RecebedorDocumento")
+                        .HasMaxLength(14)
+                        .HasColumnType("varchar(14)")
+                        .HasColumnName("recebedor_documento");
+
+                    b.Property<string>("Referente")
+                        .IsRequired()
+                        .HasMaxLength(300)
+                        .HasColumnType("varchar(300)")
+                        .HasColumnName("referente");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.Property<long>("ValorCentavos")
+                        .HasColumnType("bigint")
+                        .HasColumnName("valor_centavos");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "LancamentoId");
+
+                    b.HasIndex("TenantId", "Numero")
+                        .IsUnique();
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("recibo");
+                });
+
             modelBuilder.Entity("Dominio.Regras.RegraClassificacao", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -2205,6 +2533,15 @@ namespace Dados.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Dominio.Cambios.Cambio", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Dominio.Cartoes.Cartao", b =>
                 {
                     b.HasOne("Dominio.Acesso.Tenant", null)
@@ -2261,6 +2598,15 @@ namespace Dados.Migrations
                 });
 
             modelBuilder.Entity("Dominio.FiltrosSalvos.FiltroSalvo", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Fiscal.AnoCarneLeao", b =>
                 {
                     b.HasOne("Dominio.Acesso.Tenant", null)
                         .WithMany()
@@ -2416,6 +2762,36 @@ namespace Dados.Migrations
                         .WithMany()
                         .HasForeignKey("TenantId", "ProjetoId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Dominio.Planos.Assinatura", b =>
+                {
+                    b.HasOne("Dominio.Planos.Plano", null)
+                        .WithMany()
+                        .HasForeignKey("PlanoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.Recibos.Recibo", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Lancamentos.Lancamento", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "LancamentoId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Dominio.Regras.RegraClassificacao", b =>

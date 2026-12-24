@@ -29,15 +29,16 @@ public sealed class Cliente
 {
     public const string Senha = "senha-de-teste-1";
 
-    public Cliente(HttpClient http)
+    public Cliente(HttpClient http, string? email = null)
     {
         Http = http;
+        Email = email ?? $"{Guid.NewGuid():N}@teste.com";
         http.DefaultRequestHeaders.Add("X-App", "teste");
     }
 
     public HttpClient Http { get; }
 
-    public string Email { get; } = $"{Guid.NewGuid():N}@teste.com";
+    public string Email { get; }
 
     public async Task<Cliente> CadastrarAsync()
     {
