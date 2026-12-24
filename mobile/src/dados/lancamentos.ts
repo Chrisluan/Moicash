@@ -45,7 +45,7 @@ export async function buscarLancamento(banco: Banco, id: string) {
 
 export async function listarCadastro<T extends { nome: string; arquivada: boolean }>(banco: Banco, entidade: string) {
   const linhas = await banco.getAllAsync<{ dados: string }>('SELECT dados FROM registro WHERE entidade = ? AND dados IS NOT NULL', [entidade])
-  return linhas.map(({ dados }) => JSON.parse(dados) as T).toSorted((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
+  return linhas.map(({ dados }) => JSON.parse(dados) as T).sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'))
 }
 
 export async function lerEstado(banco: Banco) {

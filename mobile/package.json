@@ -38,7 +38,7 @@
     "gerar": "openapi-typescript ../web/openapi.json -o src/lib/api.gen.ts",
     "lint": "npm run gerar && tsc --noEmit && oxlint",
     "test": "npm run gerar && vitest run",
-    "apk": "npm run gerar && expo run:android --variant release"
+    "apk": "npm run gerar && node scripts/apk.mjs"
   },
   "private": true,
   "overrides": {

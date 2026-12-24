@@ -188,7 +188,7 @@ function opcoesCategoria(categorias: Esquemas['CategoriaResumo'][], tipo: Tipo, 
   return categorias
     .filter((categoria) => categoria.tipo === tipo && (!categoria.arquivada || categoria.id === atual))
     .map(({ id, nome, paiId }) => ({ valor: id, rotulo: paiId ? `${nomes.get(paiId) ?? ''} › ${nome}` : nome }))
-    .toSorted((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
+    .sort((a, b) => a.rotulo.localeCompare(b.rotulo, 'pt-BR'))
 }
 
 const estilos = StyleSheet.create({
