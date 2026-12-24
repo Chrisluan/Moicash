@@ -1,13 +1,10 @@
 import { router } from 'expo-router'
-import { Pressable, StyleSheet } from 'react-native'
-import { Texto } from '@/componentes/Texto'
+import { Faixa } from '@/componentes/Faixa'
 import { useEstado } from '@/features/lancamentos/useDados'
 import { mensagemDe } from '@/lib/api'
-import { useTema } from '@/lib/tema'
 import { useSessao } from '@/sessao/Sessao'
 
 export function AvisoSincronia() {
-  const { cores } = useTema()
   const { sincronia, precisaEntrar, sincronizarAgora } = useSessao()
   const estado = useEstado()
   const pendentes = estado?.pendentes ?? 0
@@ -27,13 +24,5 @@ export function AvisoSincronia() {
           : null
   if (!aviso) return null
 
-  return (
-    <Pressable accessibilityRole="button" onPress={aviso.aoTocar} style={[estilos.faixa, { backgroundColor: cores.suave }]}>
-      <Texto tamanho="pequeno" forte cor={atencao > 0 && !precisaEntrar ? 'erro' : 'texto'} accessibilityLiveRegion="polite">
-        {aviso.texto}
-      </Texto>
-    </Pressable>
-  )
+  return <Faixa texto={aviso.texto} aoTocar={aviso.aoTocar} erro={atencao > 0 && !precisaEntrar} />
 }
-
-const estilos = StyleSheet.create({ faixa: { borderRadius: 10, padding: 12 } })

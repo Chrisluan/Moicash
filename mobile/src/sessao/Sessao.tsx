@@ -6,12 +6,12 @@ import { AppState } from 'react-native'
 import { abrirBanco, apagarBanco } from '@/dados/abrir'
 import { sincronizar } from '@/dados/sincronizar'
 import { limparAbertos } from '@/features/anexos/arquivos'
-import { chamar, ErroApi, type Esquemas, type Pedir } from '@/lib/api'
+import { chamar, type Cliente, ErroApi, type Esquemas } from '@/lib/api'
 import { apagarSalva, clienteDe, gravarSalva, lerSalva, type Salva } from '@/sessao/guardada'
 import { criarMotor, type EstadoSincronia } from '@/sessao/motor'
 import { agendar, assumirSincronia, desagendar } from '@/sessao/segundoPlano'
 
-type Aberta = { salva: Salva; banco: SQLiteDatabase; pedir: Pedir }
+type Aberta = { salva: Salva; banco: SQLiteDatabase; pedir: Cliente }
 type Entrada = { servidor: string; email: string; senha: string; codigoMfa?: string }
 type Motor = ReturnType<typeof criarMotor>
 

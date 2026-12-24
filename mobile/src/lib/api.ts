@@ -4,6 +4,8 @@ import type { components } from '@/lib/api.gen'
 export type Esquemas = components['schemas']
 export type Pedir = <T>(metodo: 'GET' | 'POST', caminho: string, corpo?: unknown, formato?: Formato) => Promise<T>
 
+export type Cliente = Pedir & { acesso: (usado?: string) => Promise<string> }
+
 type Formato = 'json' | 'bytes'
 type Renovacao = { servidor: string; refresh: string; aoRenovar: (refresh: string) => Promise<void> }
 
@@ -80,7 +82,7 @@ export async function chamar<T>(url: string, metodo: string, corpo?: unknown, ac
   }
 }
 
-export function criarCliente({ servidor, refresh, aoRenovar }: Renovacao, acessoInicial?: string): Pedir {
+export function criarCliente({ servidor, refresh, aoRenovar }: Renovacao, acessoInicial?: string): Cliente {
   let atual = refresh
   let acesso = acessoInicial
   let renovacao: Promise<void> | undefined
@@ -98,7 +100,7 @@ export function criarCliente({ servidor, refresh, aoRenovar }: Renovacao, acesso
     return renovacao
   }
 
-  return async <T>(metodo: string, caminho: string, corpo?: unknown, formato?: Formato) => {
+  const pedir = async <T>(metodo: string, caminho: string, corpo?: unknown, formato?: Formato) => {
     if (!acesso) await renovar()
     const usado = acesso
     try {
@@ -109,6 +111,13 @@ export function criarCliente({ servidor, refresh, aoRenovar }: Renovacao, acesso
       return chamar<T>(servidor + caminho, metodo, corpo, acesso, formato)
     }
   }
+
+  return Object.assign(pedir, {
+    acesso: async (usado?: string) => {
+      if (!acesso || acesso === usado) await renovar()
+      return acesso!
+    },
+  })
 }
 
 async function buscar(url: string, formato: Formato, opcoes: RequestInit) {

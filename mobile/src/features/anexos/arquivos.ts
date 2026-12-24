@@ -21,13 +21,18 @@ export async function escolher() {
   return assets ? ler(assets[0].uri, assets[0].name, assets[0].mimeType) : null
 }
 
-export async function abrirArquivo({ nome, tipo, conteudo }: Arquivo) {
+export async function guardarTemporario({ nome, conteudo }: Pick<Arquivo, 'nome' | 'conteudo'>) {
   limparAbertos()
   pasta().create({ intermediates: true })
   const arquivo = new File(pasta(), nome.replace(/[^\p{L}\p{N}._-]+/gu, '_'))
   await arquivo.write(conteudo)
+  return arquivo
+}
+
+export async function abrirArquivo(dados: Arquivo) {
+  const arquivo = await guardarTemporario(dados)
   try {
-    await arquivo.preview({ mimeType: tipo })
+    await arquivo.preview({ mimeType: dados.tipo })
   } catch {
     throw new Error('Nenhum aplicativo deste aparelho abre este arquivo')
   }

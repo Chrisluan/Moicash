@@ -2,10 +2,10 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { router } from 'expo-router'
 import { useState } from 'react'
 import { Botao } from '@/componentes/Botao'
-import { Confirmacao } from '@/componentes/Confirmacao'
 import { Formulario } from '@/componentes/Formulario'
 import { Seletor } from '@/componentes/Seletor'
 import { Texto } from '@/componentes/Texto'
+import { ConfirmarSaida } from '@/features/acesso/ConfirmarSaida'
 import { useEstado } from '@/features/lancamentos/useDados'
 import { type Esquemas, mensagemDe } from '@/lib/api'
 import { formatarDataHora } from '@/lib/formatos'
@@ -13,10 +13,9 @@ import { useAberta, useSessao } from '@/sessao/Sessao'
 
 export default function Conta() {
   const { salva, pedir } = useAberta()
-  const { sincronia, precisaEntrar, sincronizarAgora, trocarEspaco, sair } = useSessao()
+  const { sincronia, precisaEntrar, sincronizarAgora, trocarEspaco } = useSessao()
   const estado = useEstado()
   const [saindo, setSaindo] = useState(false)
-  const encerrar = useMutation({ mutationFn: sair })
   const trocar = useMutation({ mutationFn: trocarEspaco })
   const { data: perfil } = useQuery({
     queryKey: ['perfil'],
@@ -51,23 +50,9 @@ export default function Conta() {
         <Botao titulo="Sincronizar agora" ocupado={sincronia.sincronizando} aoTocar={sincronizarAgora} />
       )}
       {naoEnviados > 0 && <Botao titulo="Ver o que falta enviar" variante="contorno" aoTocar={() => router.push('/pendencias')} />}
-      {(encerrar.error ?? trocar.error) && <Texto cor="erro">{(encerrar.error ?? trocar.error)!.message}</Texto>}
-      <Botao titulo="Sair" variante="perigo" ocupado={encerrar.isPending} aoTocar={() => setSaindo(true)} />
-      <Confirmacao
-        aberta={saindo}
-        titulo={naoEnviados > 0 ? 'Sair e perder o que não foi enviado?' : 'Sair deste aparelho?'}
-        descricao={
-          naoEnviados > 0
-            ? `${naoEnviados} ${naoEnviados === 1 ? 'item ainda não chegou' : 'itens ainda não chegaram'} ao servidor e ${naoEnviados === 1 ? 'será apagado' : 'serão apagados'} daqui.`
-            : 'Os dados são apagados deste aparelho e continuam no servidor.'
-        }
-        confirmar="Sair"
-        aoCancelar={() => setSaindo(false)}
-        aoConfirmar={() => {
-          setSaindo(false)
-          encerrar.mutate()
-        }}
-      />
+      {trocar.error && <Texto cor="erro">{trocar.error.message}</Texto>}
+      <Botao titulo="Sair" variante="perigo" aoTocar={() => setSaindo(true)} />
+      <ConfirmarSaida aberta={saindo} aoFechar={() => setSaindo(false)} />
     </Formulario>
   )
 }

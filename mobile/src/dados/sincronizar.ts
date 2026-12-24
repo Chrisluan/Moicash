@@ -11,8 +11,7 @@ type Cursor = { rev: number; permissao: number | null }
 const PAGINA = 500
 
 export async function sincronizar(banco: Banco, pedir: Pedir, tenantId: string, aoMudar: () => void) {
-  const { espacoAtual } = await pedir<Esquemas['Perfil']>('GET', '/api/eu')
-  if (espacoAtual?.id !== tenantId) await pedir('POST', `/api/espacos/${tenantId}/selecionar`)
+  await selecionarEspaco(pedir, tenantId)
   await enviar(banco, pedir, aoMudar)
   await enviarAnexos(banco, pedir, aoMudar)
   await enviarRespostas(banco, pedir)
@@ -20,6 +19,11 @@ export async function sincronizar(banco: Banco, pedir: Pedir, tenantId: string, 
   await receber(banco, pedir, aoMudar)
   await banco.runAsync('UPDATE cursor SET sincronizado_em = ?', [new Date().toISOString()])
   aoMudar()
+}
+
+export async function selecionarEspaco(pedir: Pedir, tenantId: string) {
+  const { espacoAtual } = await pedir<Esquemas['Perfil']>('GET', '/api/eu')
+  if (espacoAtual?.id !== tenantId) await pedir('POST', `/api/espacos/${tenantId}/selecionar`)
 }
 
 async function enviar(banco: Banco, pedir: Pedir, aoMudar: () => void) {

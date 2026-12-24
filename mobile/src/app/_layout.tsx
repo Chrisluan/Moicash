@@ -1,12 +1,13 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { DarkTheme, DefaultTheme, Stack, ThemeProvider } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
+import { useState } from 'react'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
 import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context'
 import { Botao } from '@/componentes/Botao'
 import { Formulario } from '@/componentes/Formulario'
 import { Texto } from '@/componentes/Texto'
-import { FormularioEntrada } from '@/features/acesso/FormularioEntrada'
+import { Painel } from '@/features/painel/Painel'
 import { PerguntaTransferencia } from '@/features/transferencias/PerguntaTransferencia'
 import { useTema } from '@/lib/tema'
 import { ProvedorSessao, useSessao } from '@/sessao/Sessao'
@@ -33,6 +34,7 @@ export default function Raiz() {
 function Conteudo() {
   const { cores, noEscuro } = useTema()
   const { carregando, falha, aberta, sair } = useSessao()
+  const [semPainel, setSemPainel] = useState(false)
   const base = noEscuro ? DarkTheme : DefaultTheme
   const tema = {
     ...base,
@@ -60,22 +62,30 @@ function Conteudo() {
         <View style={[fundo, estilos.centro]}>
           <ActivityIndicator accessibilityLabel="Abrindo" color={cores.texto} />
         </View>
-      ) : (
+      ) : falha ? (
         <SafeAreaView edges={['top']} style={fundo}>
           <Formulario>
             <Texto tamanho="titulo" forte accessibilityRole="header">
               Moicash
             </Texto>
-            {falha ? (
-              <>
-                <Texto cor="erro">Não foi possível abrir os dados guardados neste aparelho. Feche o aplicativo e abra de novo.</Texto>
-                <Texto cor="textoSuave">Se continuar, entre novamente. O que já foi enviado ao servidor volta na sincronização.</Texto>
-                <Botao titulo="Entrar novamente" variante="contorno" aoTocar={() => void sair()} />
-              </>
-            ) : (
-              <FormularioEntrada />
-            )}
+            <Texto cor="erro">Não foi possível abrir os dados guardados neste aparelho. Feche o aplicativo e abra de novo.</Texto>
+            <Texto cor="textoSuave">Se continuar, entre novamente. O que já foi enviado ao servidor volta na sincronização.</Texto>
+            <Botao titulo="Entrar novamente" variante="contorno" aoTocar={() => void sair()} />
           </Formulario>
+        </SafeAreaView>
+      ) : (
+        <SafeAreaView style={fundo}>
+          {semPainel ? (
+            <Formulario>
+              <Texto forte accessibilityRole="header">
+                Não foi possível falar com o servidor
+              </Texto>
+              <Texto cor="textoSuave">Confira a internet do aparelho. O primeiro acesso precisa de conexão.</Texto>
+              <Botao titulo="Tentar de novo" aoTocar={() => setSemPainel(false)} />
+            </Formulario>
+          ) : (
+            <Painel aoFalhar={() => setSemPainel(true)} />
+          )}
         </SafeAreaView>
       )}
     </ThemeProvider>
