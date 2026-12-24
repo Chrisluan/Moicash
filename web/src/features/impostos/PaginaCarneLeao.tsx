@@ -40,7 +40,7 @@ export function PaginaCarneLeao() {
 
 function Apuracao({ ano }: { ano: number }) {
   const { data, error, isPending, refetch } = useQuery({
-    queryKey: ['relatorios', 'carne-leao', ano],
+    queryKey: ['relatorio', 'carne-leao', ano],
     queryFn: ({ signal }) => exigir(api.GET('/api/carne-leao/{ano}', { signal, params: { path: { ano } } })),
   })
   if (isPending) return <Carregando />
@@ -119,7 +119,7 @@ function Dependentes({ ano, atual }: { ano: number; atual: number }) {
     mutationFn: (dependentes: number) =>
       exigir(api.PUT('/api/carne-leao/{ano}', { params: { path: { ano } }, body: { dependentes } })),
     onSuccess: (apuracao) => {
-      consultas.setQueryData(['relatorios', 'carne-leao', ano], apuracao)
+      consultas.setQueryData(['relatorio', 'carne-leao', ano], apuracao)
       toast.success('Dependentes atualizados')
     },
     onError: (erro) => toast.error(mensagemDe(erro)),

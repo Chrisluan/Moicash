@@ -25,6 +25,7 @@ public static class RegistroInfra
             opcoes.TimestampFormat = "yyyy-MM-ddTHH:mm:ss.fffZ ";
         });
         log.AddFilter("Microsoft.AspNetCore", LogLevel.Warning);
+        log.AddFilter("System.Net.Http.HttpClient", LogLevel.Warning);
         log.AddFilter("Microsoft.EntityFrameworkCore.Database.Command", LogLevel.Critical);
         log.AddFilter("Microsoft.EntityFrameworkCore.Update", LogLevel.Critical);
     }

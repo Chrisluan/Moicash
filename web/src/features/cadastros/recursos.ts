@@ -12,6 +12,7 @@ type Tipos = {
   metas: { dados: Esquemas['DadosMeta']; resumo: Esquemas['MetaResumo'] }
   regras: { dados: Esquemas['DadosRegra']; resumo: Esquemas['RegraResumo'] }
   filtros: { dados: Esquemas['DadosFiltro']; resumo: Esquemas['FiltroResumo'] }
+  cenarios: { dados: Esquemas['DadosCenario']; resumo: Esquemas['CenarioResumo'] }
   transferencias: { dados: Esquemas['DadosTransferencia']; resumo: Esquemas['TransferenciaResumo'] }
 }
 
@@ -44,7 +45,7 @@ export function useInvalidarFinancas() {
   const consultas = useQueryClient()
   return () =>
     Promise.all(
-      ['cadastro', 'lancamentos', 'extrato', 'saldos', 'fatura', 'relatorio'].map((chave) => consultas.invalidateQueries({ queryKey: [chave] })),
+      ['cadastro', 'lancamentos', 'extrato', 'saldos', 'fatura', 'relatorio', 'propostas'].map((chave) => consultas.invalidateQueries({ queryKey: [chave] })),
     )
 }
 
@@ -73,7 +74,7 @@ export function useExcluir(recurso: Recurso, aoExcluir: () => void) {
   })
 }
 
-export function useMesclar(recurso: Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias'>, atual: { id: string; rev: number }, aoMesclar: () => void) {
+export function useMesclar(recurso: Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias' | 'cenarios'>, atual: { id: string; rev: number }, aoMesclar: () => void) {
   const invalidar = useInvalidarFinancas()
   return useMutation({
     mutationFn: (destinoId: string) =>

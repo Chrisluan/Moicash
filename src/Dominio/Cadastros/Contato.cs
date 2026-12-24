@@ -15,6 +15,8 @@ public sealed class Contato : Cadastro
 
     public const int TamanhoEmail = 254;
 
+    public const int TamanhoEndereco = 300;
+
     public TipoContato Tipo { get; set; }
 
     public string? Documento { get; set; }
@@ -22,6 +24,8 @@ public sealed class Contato : Cadastro
     public string? Email { get; set; }
 
     public string? Telefone { get; set; }
+
+    public string? Endereco { get; set; }
 
     public static string? Opcional(string? texto, int tamanho)
     {

@@ -13,6 +13,7 @@ using Dominio.Fiscal;
 using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Negocios;
 using Dominio.Planos;
 using Dominio.Recibos;
 using Dominio.Regras;
@@ -98,6 +99,10 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<Recibo> Recibos => Set<Recibo>();
 
     public DbSet<AnoCarneLeao> AnosCarneLeao => Set<AnoCarneLeao>();
+
+    public DbSet<Cenario> Cenarios => Set<Cenario>();
+
+    public DbSet<Proposta> Propostas => Set<Proposta>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 

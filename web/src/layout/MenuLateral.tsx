@@ -1,7 +1,9 @@
 import {
   ArrowLeftRightIcon,
+  BriefcaseBusinessIcon,
   ChartColumnIcon,
   CreditCardIcon,
+  FileTextIcon,
   HistoryIcon,
   LandmarkIcon,
   LayoutDashboardIcon,
@@ -30,7 +32,7 @@ import { SeletorEspaco } from '@/features/espacos/SeletorEspaco'
 import { administra } from '@/features/membros/papeis'
 import type { Esquemas } from '@/lib/api'
 
-type Item = { titulo: string; caminho: string; Icone: LucideIcon; administrativo: boolean; modulo?: Modulo }
+type Item = { titulo: string; caminho: string; Icone: LucideIcon; administrativo: boolean; empresarial?: boolean; modulo?: Modulo }
 
 const administracao: Item = { titulo: 'Administração', caminho: '/administracao', Icone: ShieldCheckIcon, administrativo: false }
 
@@ -42,6 +44,8 @@ const itens: Item[] = [
   { titulo: 'Transferências', caminho: '/transferencias', Icone: RepeatIcon, administrativo: false, modulo: 'lancamentos' },
   { titulo: 'Metas', caminho: '/metas', Icone: TargetIcon, administrativo: false, modulo: 'metas' },
   { titulo: 'Relatórios', caminho: '/relatorios', Icone: ChartColumnIcon, administrativo: false, modulo: 'relatorios' },
+  { titulo: 'Negócio', caminho: '/negocio', Icone: BriefcaseBusinessIcon, administrativo: false, empresarial: true, modulo: 'relatorios' },
+  { titulo: 'Propostas', caminho: '/propostas', Icone: FileTextIcon, administrativo: false, empresarial: true, modulo: 'lancamentos' },
   { titulo: 'Recibos', caminho: '/recibos', Icone: ReceiptTextIcon, administrativo: false, modulo: 'lancamentos' },
   { titulo: 'Carnê-leão', caminho: '/carne-leao', Icone: LandmarkIcon, administrativo: false, modulo: 'relatorios' },
   { titulo: 'Cadastros', caminho: '/cadastros/categorias', Icone: TagsIcon, administrativo: false },
@@ -68,6 +72,7 @@ export function MenuLateral({ perfil }: { perfil: Esquemas['Perfil'] }) {
           <SidebarMenu>
             {(perfil.administrador ? [...itens, administracao] : itens)
               .filter(({ administrativo }) => administrador || !administrativo)
+              .filter(({ empresarial }) => !empresarial || perfil.espacoAtual?.tipo === 'empresarial')
               .filter(({ modulo }) => !modulo || (perfil.acessos[modulo] ?? 'nenhum') !== 'nenhum')
               .map(({ titulo, caminho, Icone }) => (
                 <SidebarMenuItem key={caminho}>

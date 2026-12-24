@@ -47,6 +47,7 @@ public sealed class MapeamentoConta : IEntityTypeConfiguration<Conta>
 {
     public void Configure(EntityTypeBuilder<Conta> builder)
     {
+        builder.Property(c => c.CodigoContabil).HasMaxLength(Conta.TamanhoCodigoContabil);
         builder.TerNomeUnico(Cadastro.TamanhoNomePadrao);
         builder.Property(c => c.Tipo).ComoTexto();
         builder.Property(c => c.Moeda).HasMaxLength(3);
@@ -60,6 +61,9 @@ public sealed class MapeamentoCategoria : IEntityTypeConfiguration<Categoria>
         builder.Property(c => c.Nome).HasMaxLength(Cadastro.TamanhoNomePadrao);
         builder.Property(c => c.Tipo).ComoTexto();
         builder.Property(c => c.CarneLeao).ComoTexto();
+        builder.Property(c => c.GrupoDre).ComoTexto();
+        builder.Property(c => c.Atividade).ComoTexto();
+        builder.Property(c => c.CodigoContabil).HasMaxLength(Conta.TamanhoCodigoContabil);
         builder.TerUnicoEntreAtivos("ChaveAtiva", 200, "CONCAT(tipo, ':', IFNULL(HEX(pai_id), ''), ':', nome)");
         builder.Referenciar<Categoria, Categoria>(c => new { c.TenantId, c.PaiId });
     }
@@ -83,6 +87,7 @@ public sealed class MapeamentoContato : IEntityTypeConfiguration<Contato>
 {
     public void Configure(EntityTypeBuilder<Contato> builder)
     {
+        builder.Property(c => c.Endereco).HasMaxLength(Contato.TamanhoEndereco);
         builder.Property(c => c.Nome).HasMaxLength(Cadastro.TamanhoNomePadrao);
         builder.Property(c => c.Tipo).ComoTexto();
         builder.Property(c => c.Documento).HasMaxLength(Documento.TamanhoCnpj);

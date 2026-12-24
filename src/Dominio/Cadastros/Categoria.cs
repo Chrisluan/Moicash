@@ -1,5 +1,6 @@
 using Dominio.Comum;
 using Dominio.Fiscal;
+using Dominio.Negocios;
 
 namespace Dominio.Cadastros;
 
@@ -16,6 +17,12 @@ public sealed class Categoria : Cadastro
     public Guid? PaiId { get; set; }
 
     public ClasseCarneLeao? CarneLeao { get; set; }
+
+    public GrupoDre? GrupoDre { get; set; }
+
+    public AtividadeCaixa? Atividade { get; set; }
+
+    public string? CodigoContabil { get; set; }
 
     public void Classificar(ClasseCarneLeao? classe)
     {

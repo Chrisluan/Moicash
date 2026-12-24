@@ -15,6 +15,7 @@ import {
   type RecursoSimples,
   valoresIniciais,
 } from '@/features/cadastros/definicoes'
+import { BuscarDados } from '@/features/cadastros/BuscarDados'
 import { opcoesCategoria, opcoesDe } from '@/features/cadastros/opcoes'
 import { type Resumo, useCadastro, useSalvar } from '@/features/cadastros/recursos'
 
@@ -34,6 +35,10 @@ export function FormularioCadastro({ recurso, atual, aoSalvar }: Propriedades) {
   const { data: contatos } = useCadastro('contatos')
   const { mutate, error, isPending } = useSalvar(recurso, atual, aoSalvar)
 
+  const preencher = (achados: Partial<Formulario>) => {
+    for (const [campo, valor] of Object.entries(achados)) setValue(campo as keyof Formulario, valor, { shouldDirty: true })
+  }
+
   return (
     <form noValidate onSubmit={handleSubmit((dados) => mutate(comoDados(recurso, dados)))}>
       <FieldGroup>
@@ -48,12 +53,16 @@ export function FormularioCadastro({ recurso, atual, aoSalvar }: Propriedades) {
         {campos.includes('inicio') && <CampoTexto controle={control} nome="inicio" rotulo="Início" type="date" />}
         {campos.includes('fim') && <CampoTexto controle={control} nome="fim" rotulo="Fim" type="date" />}
         {campos.includes('documento') && (
-          <CampoTexto controle={control} nome="documento" rotulo="CPF ou CNPJ" autoComplete="off" />
+          <>
+            <CampoTexto controle={control} nome="documento" rotulo="CPF ou CNPJ" autoComplete="off" />
+            <BuscarDados controle={control} aoAchar={(achados) => preencher(achados)} />
+          </>
         )}
         {campos.includes('email') && <CampoTexto controle={control} nome="email" rotulo="E-mail" type="email" autoComplete="off" />}
         {campos.includes('telefone') && (
           <CampoTexto controle={control} nome="telefone" rotulo="Telefone" type="tel" autoComplete="off" />
         )}
+        {campos.includes('endereco') && <CampoTexto controle={control} nome="endereco" rotulo="Endereço ou CEP" autoComplete="off" />}
         {campos.includes('categoriaId') && (
           <>
             <CampoOpcoes

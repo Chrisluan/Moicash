@@ -1540,6 +1540,820 @@
         }
       }
     },
+    "/api/negocio/dre": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "somenteConfirmados",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DreDoPeriodo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/negocio/dre/exportar": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/negocio/dfc": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DfcDoPeriodo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/negocio/indicadores": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Indicadores"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/negocio/classificacao": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Classificacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/negocio/categorias/{id}": {
+      "put": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosClassificacaoCategoria"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/negocio/contas/{id}": {
+      "put": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosClassificacaoConta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/negocio/contabil/exportar": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "de",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "ate",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "formato",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/propostas": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "Situacao",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfPropostaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Negocio"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosProposta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/propostas/{id}": {
+      "get": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosProposta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/propostas/{id}/situacao": {
+      "post": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosSituacaoProposta"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/propostas/{id}/vender": {
+      "post": {
+        "tags": [
+          "Negocio"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosVenda"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PropostaResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cenarios": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "Cursor",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "Limite",
+            "in": "query",
+            "schema": {
+              "maximum": 200,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 50
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PaginaOfCenarioResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Cadastros"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCenario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CenarioResumo"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/cenarios/{id}": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CenarioResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosCenario"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CenarioResumo"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "If-Match",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/cenarios/{id}/projecao": {
+      "get": {
+        "tags": [
+          "Cadastros"
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProjecaoCenario"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/cnpj/{cnpj}": {
+      "get": {
+        "tags": [
+          "Consultas"
+        ],
+        "parameters": [
+          {
+            "name": "cnpj",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EmpresaEncontrada"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/consultas/cep/{cep}": {
+      "get": {
+        "tags": [
+          "Consultas"
+        ],
+        "parameters": [
+          {
+            "name": "cep",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/EnderecoEncontrado"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/espacos": {
       "post": {
         "tags": [
@@ -5510,6 +6324,14 @@
           }
         }
       },
+      "AtividadeCaixa": {
+        "enum": [
+          "operacional",
+          "investimento",
+          "financiamento",
+          null
+        ]
+      },
       "Balanco": {
         "required": [
           "moeda",
@@ -5703,6 +6525,63 @@
           }
         }
       },
+      "CategoriaClassificada": {
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "paiId",
+          "grupoDre",
+          "atividade",
+          "codigoContabil"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoCategoria"
+          },
+          "paiId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "grupoDre": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GrupoDre"
+              }
+            ]
+          },
+          "atividade": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AtividadeCaixa"
+              }
+            ]
+          },
+          "codigoContabil": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "CategoriaResumo": {
         "required": [
           "id",
@@ -5751,6 +6630,56 @@
           }
         }
       },
+      "CenarioResumo": {
+        "required": [
+          "id",
+          "rev",
+          "nome",
+          "mesesBase",
+          "variacaoReceitas",
+          "variacaoDespesas",
+          "receitaExtraCentavos",
+          "despesaExtraCentavos",
+          "arquivada"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "mesesBase": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "variacaoReceitas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "variacaoDespesas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "receitaExtraCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesaExtraCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "arquivada": {
+            "type": "boolean"
+          }
+        }
+      },
       "CentroResumo": {
         "required": [
           "id",
@@ -5788,6 +6717,27 @@
           "pensao",
           null
         ]
+      },
+      "Classificacao": {
+        "required": [
+          "categorias",
+          "contas"
+        ],
+        "type": "object",
+        "properties": {
+          "categorias": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CategoriaClassificada"
+            }
+          },
+          "contas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ContaClassificada"
+            }
+          }
+        }
       },
       "Conciliacao": {
         "required": [
@@ -5856,6 +6806,33 @@
           }
         }
       },
+      "ContaClassificada": {
+        "required": [
+          "id",
+          "nome",
+          "tipo",
+          "codigoContabil"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "tipo": {
+            "$ref": "#/components/schemas/TipoConta"
+          },
+          "codigoContabil": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "ContaResumo": {
         "required": [
           "id",
@@ -5912,6 +6889,7 @@
           "documento",
           "email",
           "telefone",
+          "endereco",
           "arquivada"
         ],
         "type": "object",
@@ -5943,6 +6921,12 @@
             ]
           },
           "telefone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endereco": {
             "type": [
               "null",
               "string"
@@ -6256,6 +7240,53 @@
           }
         }
       },
+      "DadosCenario": {
+        "required": [
+          "nome",
+          "mesesBase"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "mesesBase": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "variacaoReceitas": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "variacaoDespesas": {
+            "type": "integer",
+            "format": "int32",
+            "default": 0
+          },
+          "receitaExtraCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "despesaExtraCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "arquivada": {
+            "type": "boolean",
+            "default": false
+          },
+          "id": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "DadosCentro": {
         "required": [
           "nome",
@@ -6279,6 +7310,48 @@
               "string"
             ],
             "format": "uuid"
+          }
+        }
+      },
+      "DadosClassificacaoCategoria": {
+        "type": "object",
+        "properties": {
+          "grupoDre": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/GrupoDre"
+              }
+            ]
+          },
+          "atividade": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AtividadeCaixa"
+              }
+            ]
+          },
+          "codigoContabil": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DadosClassificacaoConta": {
+        "type": "object",
+        "properties": {
+          "codigoContabil": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },
@@ -6399,6 +7472,12 @@
             ]
           },
           "telefone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endereco": {
             "type": [
               "null",
               "string"
@@ -7023,6 +8102,54 @@
           }
         }
       },
+      "DadosProposta": {
+        "required": [
+          "titulo",
+          "contatoId",
+          "data",
+          "itens"
+        ],
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "contatoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "itens": {
+            "maxItems": 100,
+            "minItems": 1,
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemProposta"
+            }
+          },
+          "validaAte": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "descontoCentavos": {
+            "type": "integer",
+            "format": "int64",
+            "default": 0
+          },
+          "observacao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "DadosRecibo": {
         "required": [
           "pagador",
@@ -7174,6 +8301,17 @@
           }
         }
       },
+      "DadosSituacaoProposta": {
+        "required": [
+          "situacao"
+        ],
+        "type": "object",
+        "properties": {
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoProposta"
+          }
+        }
+      },
       "DadosTag": {
         "required": [
           "nome"
@@ -7265,6 +8403,73 @@
           }
         }
       },
+      "DadosVenda": {
+        "required": [
+          "contaId",
+          "primeiroVencimento"
+        ],
+        "type": "object",
+        "properties": {
+          "contaId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "primeiroVencimento": {
+            "type": "string",
+            "format": "date"
+          },
+          "categoriaId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "parcelas": {
+            "maximum": 480,
+            "minimum": 1,
+            "type": "integer",
+            "format": "int32",
+            "default": 1
+          },
+          "data": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          }
+        }
+      },
+      "DfcDoPeriodo": {
+        "required": [
+          "saldoInicialCentavos",
+          "grupos",
+          "variacaoCentavos",
+          "saldoFinalCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "saldoInicialCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "grupos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/GrupoDfc"
+            }
+          },
+          "variacaoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoFinalCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "DiaFluxo": {
         "required": [
           "data",
@@ -7284,6 +8489,28 @@
           "saldoCentavos": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "DreDoPeriodo": {
+        "required": [
+          "meses",
+          "linhas"
+        ],
+        "type": "object",
+        "properties": {
+          "meses": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          "linhas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaDre"
+            }
           }
         }
       },
@@ -7334,6 +8561,49 @@
                 "$ref": "#/components/schemas/FormaPagamento"
               }
             ]
+          }
+        }
+      },
+      "EmpresaEncontrada": {
+        "required": [
+          "nome",
+          "email",
+          "telefone",
+          "endereco"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "telefone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "endereco": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "EnderecoEncontrado": {
+        "required": [
+          "endereco"
+        ],
+        "type": "object",
+        "properties": {
+          "endereco": {
+            "type": "string"
           }
         }
       },
@@ -7731,6 +9001,42 @@
           "anual"
         ]
       },
+      "GrupoDfc": {
+        "required": [
+          "nome",
+          "totalCentavos",
+          "linhas"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "totalCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "linhas": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/LinhaDfc"
+            }
+          }
+        }
+      },
+      "GrupoDre": {
+        "enum": [
+          "receitaBruta",
+          "deducoesReceita",
+          "custos",
+          "despesasOperacionais",
+          "receitasFinanceiras",
+          "despesasFinanceiras",
+          "tributosLucro",
+          "foraDoResultado",
+          null
+        ]
+      },
       "GrupoResumo": {
         "required": [
           "id",
@@ -7777,6 +9083,99 @@
         "type": "string",
         "format": "binary"
       },
+      "Indicadores": {
+        "required": [
+          "receitaLiquidaCentavos",
+          "resultadoLiquidoCentavos",
+          "margemBruta",
+          "margemOperacional",
+          "margemLiquida",
+          "crescimentoReceita",
+          "vendas",
+          "vendidoCentavos",
+          "ticketMedioCentavos",
+          "conversao",
+          "receberCentavos",
+          "receberVencidoCentavos",
+          "inadimplencia"
+        ],
+        "type": "object",
+        "properties": {
+          "receitaLiquidaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "resultadoLiquidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "margemBruta": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "margemOperacional": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "margemLiquida": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "crescimentoReceita": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "vendas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "vendidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "ticketMedioCentavos": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int64"
+          },
+          "conversao": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          },
+          "receberCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "receberVencidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "inadimplencia": {
+            "type": [
+              "null",
+              "integer"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "ItemConciliacao": {
         "required": [
           "lancamentoId",
@@ -7803,6 +9202,26 @@
             "type": "string"
           },
           "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "ItemProposta": {
+        "required": [
+          "descricao",
+          "quantidade",
+          "valorUnitarioCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "descricao": {
+            "type": "string"
+          },
+          "quantidade": {
+            "type": "string"
+          },
+          "valorUnitarioCentavos": {
             "type": "integer",
             "format": "int64"
           }
@@ -8006,6 +9425,50 @@
             "items": {
               "$ref": "#/components/schemas/AnexoResumo"
             }
+          }
+        }
+      },
+      "LinhaDfc": {
+        "required": [
+          "nome",
+          "valorCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "nome": {
+            "type": "string"
+          },
+          "valorCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
+      "LinhaDre": {
+        "required": [
+          "tipo",
+          "nome",
+          "porMesCentavos",
+          "totalCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "tipo": {
+            "$ref": "#/components/schemas/TipoLinhaDre"
+          },
+          "nome": {
+            "type": "string"
+          },
+          "porMesCentavos": {
+            "type": "array",
+            "items": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          "totalCentavos": {
+            "type": "integer",
+            "format": "int64"
           }
         }
       },
@@ -8522,6 +9985,38 @@
           }
         }
       },
+      "MesProjetado": {
+        "required": [
+          "mes",
+          "receitasCentavos",
+          "despesasCentavos",
+          "saldoCentavos",
+          "saldoSemMudancasCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "receitasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoSemMudancasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "MesResumo": {
         "required": [
           "mes",
@@ -8948,6 +10443,28 @@
           }
         }
       },
+      "PaginaOfCenarioResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CenarioResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
       "PaginaOfCentroResumo": {
         "required": [
           "itens",
@@ -9113,6 +10630,28 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/ProjetoResumo"
+            }
+          },
+          "proximo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "PaginaOfPropostaResumo": {
+        "required": [
+          "itens",
+          "proximo"
+        ],
+        "type": "object",
+        "properties": {
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PropostaResumo"
             }
           },
           "proximo": {
@@ -9496,6 +11035,35 @@
           }
         }
       },
+      "ProjecaoCenario": {
+        "required": [
+          "saldoInicialCentavos",
+          "receitaMediaCentavos",
+          "despesaMediaCentavos",
+          "meses"
+        ],
+        "type": "object",
+        "properties": {
+          "saldoInicialCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "receitaMediaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "despesaMediaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesProjetado"
+            }
+          }
+        }
+      },
       "ProjetoResumo": {
         "required": [
           "id",
@@ -9537,6 +11105,113 @@
           }
         }
       },
+      "PropostaResumo": {
+        "required": [
+          "id",
+          "rev",
+          "numero",
+          "titulo",
+          "contatoId",
+          "contato",
+          "data",
+          "validaAte",
+          "expirada",
+          "itens",
+          "descontoCentavos",
+          "totalCentavos",
+          "observacao",
+          "situacao",
+          "vendidaEm",
+          "lancamentoId",
+          "recebimento"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "rev": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "numero": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "titulo": {
+            "type": "string"
+          },
+          "contatoId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "contato": {
+            "type": "string"
+          },
+          "data": {
+            "type": "string",
+            "format": "date"
+          },
+          "validaAte": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "expirada": {
+            "type": "boolean"
+          },
+          "itens": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ItemProposta"
+            }
+          },
+          "descontoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "totalCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "observacao": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "situacao": {
+            "$ref": "#/components/schemas/SituacaoProposta"
+          },
+          "vendidaEm": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "lancamentoId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "recebimento": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/RecebimentoVenda"
+              }
+            ]
+          }
+        }
+      },
       "QuadroPainel": {
         "enum": [
           "saldos",
@@ -9548,6 +11223,40 @@
           "ganhos",
           "transferencias"
         ]
+      },
+      "RecebimentoVenda": {
+        "required": [
+          "parcelas",
+          "parcelasRecebidas",
+          "recebidoCentavos",
+          "proximoVencimento",
+          "atrasado"
+        ],
+        "type": "object",
+        "properties": {
+          "parcelas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "parcelasRecebidas": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "recebidoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "proximoVencimento": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "atrasado": {
+            "type": "boolean"
+          }
+        }
       },
       "ReciboResumo": {
         "required": [
@@ -10091,6 +11800,14 @@
           "invalida"
         ]
       },
+      "SituacaoProposta": {
+        "enum": [
+          "rascunho",
+          "enviada",
+          "recusada",
+          "vendida"
+        ]
+      },
       "StatusLancamento": {
         "enum": [
           "agendado",
@@ -10204,6 +11921,13 @@
           "total",
           "mensal",
           "indefinido"
+        ]
+      },
+      "TipoLinhaDre": {
+        "enum": [
+          "grupo",
+          "categoria",
+          "resultado"
         ]
       },
       "TipoMeta": {
@@ -10478,13 +12202,19 @@
       "name": "Fiscal"
     },
     {
+      "name": "Negocio"
+    },
+    {
+      "name": "Cadastros"
+    },
+    {
+      "name": "Consultas"
+    },
+    {
       "name": "Espacos"
     },
     {
       "name": "Membros"
-    },
-    {
-      "name": "Cadastros"
     },
     {
       "name": "Cartoes"

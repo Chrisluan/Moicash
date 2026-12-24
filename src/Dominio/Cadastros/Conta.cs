@@ -17,6 +17,7 @@ public enum TipoConta
 public sealed partial class Conta : Cadastro
 {
     public const string MoedaPadrao = "BRL";
+    public const int TamanhoCodigoContabil = 30;
 
     public TipoConta Tipo { get; set; }
 
@@ -27,6 +28,8 @@ public sealed partial class Conta : Cadastro
     public DateOnly SaldoInicialData { get; set; }
 
     public bool IncluirNoTotal { get; set; } = true;
+
+    public string? CodigoContabil { get; set; }
 
     public static string ValidarMoeda(string? moeda) =>
         moeda is not null && CodigoMoeda().IsMatch(moeda)

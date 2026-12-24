@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { textoObrigatorio } from '@/features/autenticacao/esquemas'
 import type { Dados, Recurso, Resumo } from '@/features/cadastros/recursos'
 
-export type RecursoSimples = Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias'>
+export type RecursoSimples = Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias' | 'cenarios'>
 
 export const esquemaCadastro = z.object({
   nome: textoObrigatorio('Informe o nome'),
@@ -13,6 +13,7 @@ export const esquemaCadastro = z.object({
   documento: z.string().max(18, 'Use até 18 caracteres'),
   email: z.union([z.literal(''), z.email('Informe um e-mail válido')]),
   telefone: z.string().max(30, 'Use até 30 caracteres'),
+  endereco: z.string().max(300, 'Use até 300 caracteres'),
   categoriaId: z.string(),
   centroId: z.string(),
   projetoId: z.string(),
@@ -68,7 +69,7 @@ export const definicoes: Record<RecursoSimples, Definicao> = {
       { valor: 'cliente', rotulo: 'Cliente' },
       { valor: 'ambos', rotulo: 'Cliente e fornecedor' },
     ],
-    campos: ['tipo', 'documento', 'email', 'telefone'],
+    campos: ['tipo', 'documento', 'email', 'telefone', 'endereco'],
   },
   tags: {
     titulo: 'Tags',
@@ -108,6 +109,7 @@ export function valoresIniciais(recurso: RecursoSimples, atual?: Resumo<RecursoS
     documento: texto('documento'),
     email: texto('email'),
     telefone: texto('telefone'),
+    endereco: texto('endereco'),
     categoriaId: texto('categoriaId'),
     centroId: texto('centroId'),
     projetoId: texto('projetoId'),
