@@ -28,7 +28,7 @@ export function FormularioEntrada({ fixo }: Propriedades) {
     <>
       <Campo
         rotulo="Endereço do servidor"
-        placeholder="financas.seudominio.com"
+        placeholder="moicash.seudominio.com"
         inputMode="url"
         autoCapitalize="none"
         autoCorrect={false}

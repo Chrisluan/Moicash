@@ -5,7 +5,7 @@ import { novaChave } from '@/lib/ids'
 import { cofre } from '@/sessao/cofre'
 
 const final = (id: string) => id.replaceAll('-', '').slice(-16)
-const nomeDe = (usuarioId: string, tenantId: string) => `financas-${final(usuarioId)}-${final(tenantId)}`
+const nomeDe = (usuarioId: string, tenantId: string) => `moicash-${final(usuarioId)}-${final(tenantId)}`
 
 export async function abrirBanco(usuarioId: string, tenantId: string) {
   const nome = nomeDe(usuarioId, tenantId)

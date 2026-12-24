@@ -215,7 +215,7 @@ public sealed class CopiasTestes(ServidorTeste servidor) : IClassFixture<Servido
     }
 
     private static Task<HttpResponseMessage> EnviarAsync(Cliente cliente, byte[] arquivo) =>
-        cliente.Http.PostAsync("/api/copia", new MultipartFormDataContent { { new ByteArrayContent(arquivo), "arquivo", "financas.zip" } });
+        cliente.Http.PostAsync("/api/copia", new MultipartFormDataContent { { new ByteArrayContent(arquivo), "arquivo", "moicash.zip" } });
 
     private static async Task<JsonElement> RestaurarAsync(Cliente cliente, byte[] arquivo)
     {

@@ -1,18 +1,18 @@
 {
   "expo": {
-    "name": "Financas",
-    "slug": "financas",
-    "scheme": "financas",
+    "name": "Moicash",
+    "slug": "moicash",
+    "scheme": "moicash",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icone.png",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "app.financas.mobile",
+      "bundleIdentifier": "app.moicash.mobile",
       "supportsTablet": true
     },
     "android": {
-      "package": "app.financas.mobile",
+      "package": "app.moicash.mobile",
       "allowBackup": false,
       "blockedPermissions": ["android.permission.READ_EXTERNAL_STORAGE", "android.permission.WRITE_EXTERNAL_STORAGE", "android.permission.SYSTEM_ALERT_WINDOW"],
       "adaptiveIcon": {

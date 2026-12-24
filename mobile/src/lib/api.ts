@@ -98,7 +98,7 @@ function lerJson(texto: string, status: number): unknown {
   try {
     return JSON.parse(texto)
   } catch {
-    throw new ErroApi(status, 'resposta_invalida', 'Este endereço não respondeu como o servidor do Financas')
+    throw new ErroApi(status, 'resposta_invalida', 'Este endereço não respondeu como o servidor do Moicash')
   }
 }
 

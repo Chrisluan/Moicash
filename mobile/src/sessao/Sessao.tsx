@@ -34,7 +34,7 @@ type Contexto = {
   sair: () => Promise<void>
 }
 
-const NOME_SESSAO = 'financas.sessao'
+const NOME_SESSAO = 'moicash.sessao'
 const parada: EstadoSincronia = { sincronizando: false, erro: null }
 const ContextoSessao = createContext<Contexto | null>(null)
 

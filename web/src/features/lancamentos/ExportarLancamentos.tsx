@@ -65,7 +65,7 @@ function Opcoes({ aoFechar, ...propriedades }: Propriedades & { aoFechar: () => 
   const { mes } = propriedades
   const { mutate, error, isPending } = useMutation({
     mutationFn: async () => {
-      const prefixo = formato === 'zip' ? 'financas' : 'lancamentos'
+      const prefixo = formato === 'zip' ? 'moicash' : 'lancamentos'
       const sufixo = escopo === 'mes' ? mes : `completo-${hojeIso()}`
       baixar((await buscar(formato, escopo, propriedades)) as Blob, `${prefixo}-${sufixo}.${formato}`)
     },

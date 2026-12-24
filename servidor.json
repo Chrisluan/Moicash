@@ -9,7 +9,7 @@
   "migrar": "dotnet .publicado/Api.dll migrar",
   "saude": "/health",
   "banco": "mysql",
-  "dominio": "financas",
+  "dominio": "moicash",
   "manterReleases": 5,
   "tempoSaude": 90
 }

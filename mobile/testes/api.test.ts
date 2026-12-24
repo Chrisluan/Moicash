@@ -15,7 +15,7 @@ import { sincronizar } from '@/dados/sincronizar'
 import { chamar, criarCliente, ErroApi, type Esquemas, type Pedir } from '@/lib/api'
 import { despesa, novoBanco } from './apoio'
 
-const servidor = process.env.FINANCAS_API ?? ''
+const servidor = process.env.MOICASH_API ?? ''
 const nada = () => undefined
 
 describe.skipIf(!servidor)('sincronização com a API', () => {

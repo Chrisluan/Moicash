@@ -58,7 +58,7 @@ function Conteudo() {
         <SafeAreaView edges={['top']} style={fundo}>
           <Formulario>
             <Texto tamanho="titulo" forte accessibilityRole="header">
-              Financas
+              Moicash
             </Texto>
             {falha ? (
               <>

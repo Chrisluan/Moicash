@@ -96,8 +96,8 @@ public sealed class ServicoConta(
         }
 
         var texto = Base32.Codificar(segredo);
-        var conta = Uri.EscapeDataString($"Financas:{usuario.Email}");
-        return new MfaIniciado(texto, $"otpauth://totp/{conta}?secret={texto}&issuer=Financas");
+        var conta = Uri.EscapeDataString($"Moicash:{usuario.Email}");
+        return new MfaIniciado(texto, $"otpauth://totp/{conta}?secret={texto}&issuer=Moicash");
     }
 
     public async Task<MfaAtivado> AtivarMfaAsync(string codigo, CancellationToken cancelamento)

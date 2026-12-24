@@ -29,14 +29,14 @@ test('exportar pergunta entre a competência e todos os dados', async () => {
   await userEvent.click(await screen.findByRole('button', { name: 'Exportar' }))
   expect(await screen.findByRole('combobox', { name: 'O que exportar' })).toHaveTextContent(`Somente ${formatarMes('2020-02')}`)
   await userEvent.click(screen.getByRole('button', { name: 'Exportar arquivo' }))
-  await waitFor(() => expect(baixar).toHaveBeenCalledWith(expect.anything(), 'financas-2020-02.zip'))
+  await waitFor(() => expect(baixar).toHaveBeenCalledWith(expect.anything(), 'moicash-2020-02.zip'))
   expect(consulta('GET /api/copia')).toBe('?de=2020-02-01&ate=2020-02-29')
 
   await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
   await userEvent.click(screen.getByRole('button', { name: 'Exportar' }))
   await escolher('O que exportar', 'Todos os dados')
   await userEvent.click(screen.getByRole('button', { name: 'Exportar arquivo' }))
-  await waitFor(() => expect(baixar).toHaveBeenCalledWith(expect.anything(), expect.stringMatching(/^financas-completo-.*\.zip$/)))
+  await waitFor(() => expect(baixar).toHaveBeenCalledWith(expect.anything(), expect.stringMatching(/^moicash-completo-.*\.zip$/)))
   expect(consulta('GET /api/copia')).toBe('')
 })
 
@@ -64,7 +64,7 @@ test('quem não administra só exporta planilha', async () => {
 test('escolher uma cópia completa troca o formulário', async () => {
   cadastrar()
   abrir('/importar')
-  await userEvent.upload(await screen.findByLabelText('Arquivo'), new File(['x'], 'financas.ZIP'))
+  await userEvent.upload(await screen.findByLabelText('Arquivo'), new File(['x'], 'moicash.ZIP'))
   expect(screen.queryByRole('combobox', { name: 'Conta' })).not.toBeInTheDocument()
   expect(screen.getByRole('button', { name: 'Importar cópia completa' })).toBeEnabled()
 })
