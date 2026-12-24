@@ -9,11 +9,11 @@ import type { Linha, Resultado, ResultadoCopia } from '@/features/importacao/use
 
 export function PaginaImportar() {
   const podeEditar = usePodeEditar('lancamentos')
-  const [linhas, setLinhas] = useState<Linha[]>()
+  const [lido, setLido] = useState<{ linhas: Linha[]; doBanco: boolean }>()
   const [resultado, setResultado] = useState<Resultado>()
   const [copia, setCopia] = useState<ResultadoCopia>()
   const recomecar = () => {
-    setLinhas(undefined)
+    setLido(undefined)
     setResultado(undefined)
     setCopia(undefined)
   }
@@ -27,10 +27,10 @@ export function PaginaImportar() {
         <Conclusao partes={partesDe(resultado)} aoRecomecar={recomecar} />
       ) : copia ? (
         <Conclusao partes={partesDaCopia(copia)} aoRecomecar={recomecar} />
-      ) : linhas ? (
-        <Revisao linhas={linhas} aoVoltar={recomecar} aoTerminar={setResultado} />
+      ) : lido ? (
+        <Revisao linhas={lido.linhas} doBanco={lido.doBanco} aoVoltar={recomecar} aoTerminar={setResultado} />
       ) : (
-        <EnvioArquivo aoLer={setLinhas} aoRestaurar={setCopia} />
+        <EnvioArquivo aoLer={(linhas, doBanco) => setLido({ linhas, doBanco })} aoRestaurar={setCopia} />
       )}
     </>
   )

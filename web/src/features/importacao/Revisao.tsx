@@ -1,6 +1,8 @@
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Button } from '@/components/ui/button'
+import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
+import { Switch } from '@/components/ui/switch'
 import { AvisoErro } from '@/componentes/Estados'
 import { Seletor } from '@/componentes/Seletor'
 import { useCadastro } from '@/features/cadastros/recursos'
@@ -16,12 +18,14 @@ const filtros: { valor: Linha['situacao']; rotulo: string }[] = [
   { valor: 'invalida', rotulo: 'Com problema' },
 ]
 
-type Propriedades = { linhas: Linha[]; aoVoltar: () => void; aoTerminar: (resultado: Resultado) => void }
+type Propriedades = { linhas: Linha[]; doBanco?: boolean; aoVoltar: () => void; aoTerminar: (resultado: Resultado) => void }
 type Mudanca = { escolha?: Escolha; categoriaId?: string | null }
 
-export function Revisao({ linhas, aoVoltar, aoTerminar }: Propriedades) {
+export function Revisao({ linhas, doBanco = false, aoVoltar, aoTerminar }: Propriedades) {
   const [mudancas, setMudancas] = useState<Record<number, Mudanca>>({})
   const [filtro, setFiltro] = useState('')
+  const [conciliar, setConciliar] = useState(doBanco)
+  const id = useId()
   const [pagina, setPagina] = useState(0)
   const { data: contas } = useCadastro('contas')
   const { data: cartoes } = useCadastro('cartoes')
@@ -86,6 +90,10 @@ export function Revisao({ linhas, aoVoltar, aoTerminar }: Propriedades) {
           </Button>
         </div>
       )}
+      <div className="flex items-center gap-2">
+        <Switch id={id} checked={conciliar} disabled={isPending} onCheckedChange={setConciliar} />
+        <Label htmlFor={id}>Marcar como conciliados (vieram do extrato do banco)</Label>
+      </div>
       {isPending && <Progress aria-label="Importando" value={(enviadas / importar) * 100} />}
       <AvisoErro erro={error} />
       {error && enviadas > 0 && (
@@ -94,7 +102,7 @@ export function Revisao({ linhas, aoVoltar, aoTerminar }: Propriedades) {
         </p>
       )}
       <div className="flex flex-wrap gap-2">
-        <Button disabled={importar === 0 || isPending} onClick={() => mutate(decisoes)}>
+        <Button disabled={importar === 0 || isPending} onClick={() => mutate({ decisoes, conciliar })}>
           {isPending ? 'Importando…' : `Importar ${importar}`}
         </Button>
         <Button variant="outline" disabled={isPending} onClick={aoVoltar}>

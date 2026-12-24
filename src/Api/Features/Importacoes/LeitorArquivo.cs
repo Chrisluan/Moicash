@@ -47,10 +47,15 @@ public static class LeitorArquivo
             }
         }
 
-        var texto = Decodificar(conteudo);
-        if (texto.Contains('\0', StringComparison.Ordinal) || conteudo.AsSpan().StartsWith("%PDF"u8))
+        if (LeitorPdf.EhPdf(conteudo))
         {
-            throw ErroAplicacao.Invalido("tipo_invalido", "Envie um arquivo OFX, OFC, CSV, XLSX ou QIF");
+            return LeitorPdf.Ler(conteudo);
+        }
+
+        var texto = Decodificar(conteudo);
+        if (texto.Contains('\0', StringComparison.Ordinal))
+        {
+            throw ErroAplicacao.Invalido("tipo_invalido", "Envie um arquivo OFX, OFC, CSV, XLSX, QIF ou PDF");
         }
 
         return LeitorExtrato.EhOfx(texto) ? LeitorExtrato.LerOfx(texto)

@@ -18,6 +18,7 @@ import { usePodeEditar } from '@/features/conta/useAcesso'
 import { FormularioConta } from '@/features/contas/FormularioConta'
 import { opcoesTipoConta } from '@/features/contas/tipos'
 import { useSaldos } from '@/features/contas/useSaldos'
+import { FechamentoCaixa } from '@/features/fechamento/FechamentoCaixa'
 import { mensagemDe } from '@/lib/api'
 import { formatarData, formatarMoeda } from '@/lib/formatos'
 
@@ -40,6 +41,7 @@ export function PaginaContas() {
         )}
       </div>
       <Totais />
+      <FechamentoCaixa />
       <Lista podeEditar={podeEditar} aoEditar={(conta) => setJanela({ conta })} />
       <JanelaEdicao
         aberta={janela !== undefined}

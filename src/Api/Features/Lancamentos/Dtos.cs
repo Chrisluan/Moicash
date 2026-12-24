@@ -45,6 +45,12 @@ public sealed record ConfirmacaoLancamento(DateOnly? DataEfetiva = null, long? V
 
 public sealed record DadosConciliacao(Guid ContaId, bool Conciliado = true);
 
+public sealed record DadosConciliacaoLote([property: Required, MinLength(1), MaxLength(500)] IReadOnlyList<AlvoLote> Alvos);
+
+public sealed record ItemConciliacao(Guid LancamentoId, long Rev, DateOnly Data, string Descricao, long ValorCentavos);
+
+public sealed record Conciliacao(long SaldoConciliadoCentavos, IReadOnlyList<ItemConciliacao> Itens, bool TemMais);
+
 public sealed record DadosEstorno(DateOnly? Data = null, Guid? Id = null);
 
 public sealed record DadosOrdem([property: Required, MinLength(1), MaxLength(200)] IReadOnlyList<Guid> Ids);

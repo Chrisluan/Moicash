@@ -7,6 +7,7 @@ using Dominio.Cadastros;
 using Dominio.Comum;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Regras;
 using Microsoft.EntityFrameworkCore;
 
 namespace Api.Features.Cadastros;
@@ -173,6 +174,7 @@ public abstract class ServicoCadastroMesclavel<T, TDados, TResumo>(FinancasConte
             }
 
             await MoverMetasAsync(id, destinoId, cancelamento);
+            (await RegrasDe(id).ToListAsync(cancelamento)).ForEach(r => r.Trocar(id, destinoId));
             Contexto.Remove(origem);
             await Contexto.SaveChangesAsync(cancelamento);
             return Resumir(destino);
@@ -180,7 +182,7 @@ public abstract class ServicoCadastroMesclavel<T, TDados, TResumo>(FinancasConte
         cancelamento);
 
     protected override async Task<bool> EmUsoAsync(Guid id, CancellationToken cancelamento) =>
-        await UsadosPor(id).AnyAsync(cancelamento) || await MetasDe(id).AnyAsync(cancelamento);
+        await UsadosPor(id).AnyAsync(cancelamento) || await MetasDe(id).AnyAsync(cancelamento) || await RegrasDe(id).AnyAsync(cancelamento);
 
     protected abstract IQueryable<Lancamento> UsadosPor(Guid id);
 
@@ -190,6 +192,9 @@ public abstract class ServicoCadastroMesclavel<T, TDados, TResumo>(FinancasConte
 
     private IQueryable<Meta> MetasDe(Guid id) =>
         Contexto.Metas.Where(m => m.CategoriaId == id || m.CentroId == id || m.ProjetoId == id);
+
+    private IQueryable<RegraClassificacao> RegrasDe(Guid id) =>
+        Contexto.Regras.Where(r => r.CategoriaId == id || r.CentroId == id || r.ProjetoId == id || r.ContatoId == id);
 
     private async Task MoverMetasAsync(Guid origem, Guid destino, CancellationToken cancelamento)
     {

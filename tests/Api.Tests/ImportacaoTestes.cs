@@ -2,6 +2,10 @@ using System.Net;
 using System.Text;
 using System.Text.Json;
 using System.Text.Json.Nodes;
+using UglyToad.PdfPig.Content;
+using UglyToad.PdfPig.Core;
+using UglyToad.PdfPig.Fonts.Standard14Fonts;
+using UglyToad.PdfPig.Writer;
 
 namespace Api.Tests;
 
@@ -108,7 +112,7 @@ public sealed class ImportacaoTestes(ServidorTeste servidor) : IClassFixture<Ser
         Assert.Equal(-1_000, linhas[0].Valor());
         Assert.Equal("Categoria não encontrada: Nada", linhas[0].GetProperty("avisos")[0].GetString());
         Assert.All(Situacoes(await PreviaAsync(cliente, Csv)), s => Assert.Equal("invalida", s));
-        await Cliente.ExigirAsync(await EnviarAsync(cliente, "%PDF-1"u8.ToArray(), conta), HttpStatusCode.BadRequest, "tipo_invalido");
+        await Cliente.ExigirAsync(await EnviarAsync(cliente, "%PDF-1"u8.ToArray(), conta), HttpStatusCode.BadRequest, "arquivo_invalido");
         await Cliente.ExigirAsync(await EnviarAsync(cliente, "OFXHEADER\n<OFX></OFX>"u8.ToArray(), conta), HttpStatusCode.BadRequest, "arquivo_vazio");
         Assert.True((await cliente.Http.GetAsync("/api/importacoes/modelo")).IsSuccessStatusCode);
         await Cliente.ExigirAsync(await cliente.PostAsync("/api/importacoes", new { linhas = Array.Empty<object>() }), HttpStatusCode.BadRequest);
@@ -143,6 +147,52 @@ public sealed class ImportacaoTestes(ServidorTeste servidor) : IClassFixture<Ser
         await Cliente.ExigirAsync(await EnviarAsync(semModulo, ofx, conta), HttpStatusCode.Forbidden);
         await Cliente.ExigirAsync(await semModulo.PostAsync("/api/importacoes", Corpo(previa)), HttpStatusCode.Forbidden);
         Assert.Equal(Cliente.Rev(lancamento), Cliente.Rev(Assert.Single(await dono.TodosAsync())));
+    }
+
+    [Fact]
+    public async Task RegraPreenchePreviaEConciliaAoImportar()
+    {
+        var cliente = await servidor.NovoCliente().CadastrarAsync();
+        var conta = await cliente.CriarContaAsync("Banco");
+        var mercado = Cliente.Id(await cliente.CriarAsync("categorias", new { nome = "Mercado", tipo = "despesa" }));
+        var vendas = Cliente.Id(await cliente.CriarAsync("categorias", new { nome = "Vendas", tipo = "receita" }));
+        var feira = Cliente.Id(await cliente.CriarAsync("contatos", new { nome = "Feira", tipo = "fornecedor" }));
+        await cliente.CriarAsync("regras", new { nome = "pao", categoriaId = vendas });
+        await cliente.CriarAsync("regras", new { nome = "PÃO de açúcar", categoriaId = mercado, contatoId = feira });
+
+        var previa = await PreviaAsync(
+            cliente, Ofx(("1", Hoje, "-10.00", "COMPRA PAO DE ACUCAR 12"), ("2", Hoje, "20.00", "Pão"), ("3", Hoje, "-5.00", "Outro")), conta);
+        var itens = Linhas(previa).ConvertAll(l => l.GetProperty("dados").GetProperty("itens")[0].GetProperty("categoriaId"));
+        Assert.Equal((mercado, vendas, JsonValueKind.Null), (itens[0].GetGuid(), itens[1].GetGuid(), itens[2].ValueKind));
+        Assert.Equal(feira, Linhas(previa)[0].GetProperty("dados").GetProperty("contatoId").GetGuid());
+
+        var corpo = Corpo(previa);
+        corpo["conciliar"] = true;
+        await Cliente.ExigirAsync(await cliente.PostAsync("/api/importacoes", corpo), HttpStatusCode.OK);
+        Assert.All(await cliente.TodosAsync(), l => Assert.Equal("conciliado", l.Texto("status")));
+    }
+
+    [Fact]
+    public async Task LeExtratoEmPdf()
+    {
+        var construtor = new PdfDocumentBuilder();
+        var pagina = construtor.AddPage(PageSize.A4);
+        var fonte = construtor.AddStandard14Font(Standard14Font.Helvetica);
+        var altura = 800;
+        foreach (var linha in new[]
+        {
+            "Extrato de 01/12/2025 a 10/01/2026", "Data Historico Valor Saldo", "28/12 PIX RECEBIDO 1.250,00 C 1.300,00 C",
+            "05/01 SALDO DO DIA 1.300,00", "05 JAN Mercado Central R$ 89,90 -", "09/01/2026 TARIFA -12,00",
+        })
+        {
+            pagina.AddText(linha, 10, new PdfPoint(40, altura -= 20), fonte);
+        }
+
+        var cliente = await servidor.NovoCliente().CadastrarAsync();
+        var linhas = Linhas(await PreviaAsync(cliente, construtor.Build(), await cliente.CriarContaAsync("Banco")));
+        Assert.Equal(
+            [("2025-12-28", "PIX RECEBIDO", 125_000), ("2026-01-05", "Mercado Central", -8_990), ("2026-01-09", "TARIFA", -1_200)],
+            linhas.Select(l => (l.Texto("data"), l.Texto("descricao"), l.Valor())));
     }
 
     private static string Ofx(params (string Id, DateOnly Data, string Valor, string Memo)[] linhas) =>

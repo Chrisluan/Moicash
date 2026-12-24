@@ -1,4 +1,4 @@
-import { useId } from 'react'
+import { type ComponentProps, type SyntheticEvent, useId } from 'react'
 import { type Control, Controller, type FieldPath, type FieldValues } from 'react-hook-form'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
 import { Input } from '@/components/ui/input'
@@ -12,6 +12,30 @@ type Propriedades<T extends FieldValues> = {
   rotulo: string
   moeda?: string
   aceitaNegativo?: boolean
+}
+
+type PropriedadesEntrada = Omit<ComponentProps<'input'>, 'value' | 'onChange'> & {
+  valor: number
+  aoMudar: (valor: number) => void
+  moeda?: string
+  aceitaNegativo?: boolean
+}
+
+export function EntradaValor({ valor, aoMudar, moeda, aceitaNegativo = false, ...entrada }: PropriedadesEntrada) {
+  const levarAoFim = (evento: SyntheticEvent<HTMLInputElement>) => {
+    const { selectionStart, selectionEnd, value } = evento.currentTarget
+    if (selectionStart === selectionEnd && selectionEnd !== value.length) evento.currentTarget.setSelectionRange(value.length, value.length)
+  }
+  return (
+    <Input
+      {...entrada}
+      inputMode={aceitaNegativo ? 'text' : 'numeric'}
+      autoComplete="off"
+      value={formatarMoeda(valor, moeda)}
+      onSelect={levarAoFim}
+      onChange={(evento) => aoMudar(lerCentavos(evento.target.value, aceitaNegativo))}
+    />
+  )
 }
 
 function lerCentavos(texto: string, aceitaNegativo: boolean) {
@@ -29,14 +53,16 @@ export function CampoValor<T extends FieldValues>({ controle, nome, rotulo, moed
       render={({ field, fieldState }) => (
         <Field data-invalid={fieldState.invalid}>
           <FieldLabel htmlFor={id}>{rotulo}</FieldLabel>
-          <Input
-            {...field}
+          <EntradaValor
             id={id}
-            inputMode={aceitaNegativo ? 'text' : 'numeric'}
-            autoComplete="off"
+            ref={field.ref}
+            name={field.name}
+            onBlur={field.onBlur}
             aria-invalid={fieldState.invalid}
-            value={formatarMoeda(field.value, moeda)}
-            onChange={(evento) => field.onChange(lerCentavos(evento.target.value, aceitaNegativo))}
+            valor={field.value}
+            aoMudar={field.onChange}
+            moeda={moeda}
+            aceitaNegativo={aceitaNegativo}
           />
           <FieldError errors={[fieldState.error]} />
         </Field>

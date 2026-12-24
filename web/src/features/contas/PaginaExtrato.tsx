@@ -1,6 +1,6 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { EllipsisVerticalIcon } from 'lucide-react'
-import { useParams } from 'react-router'
+import { Link, useParams } from 'react-router'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -35,7 +35,12 @@ export function PaginaExtrato() {
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="min-w-0 truncate text-2xl font-semibold tracking-tight">{conta.nome}</h1>
-        <NavegadorMes mes={mes} aoMudar={(novo) => mudar('mes', novo)} />
+        <div className="flex flex-wrap items-center gap-2">
+          <NavegadorMes mes={mes} aoMudar={(novo) => mudar('mes', novo)} />
+          <Button variant="outline" asChild>
+            <Link to={`/contas/${id}/conciliar`}>Conciliar</Link>
+          </Button>
+        </div>
       </div>
       <Linhas contaId={id} moeda={conta.moeda} mes={mes} />
     </>

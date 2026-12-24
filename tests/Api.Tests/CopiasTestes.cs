@@ -10,7 +10,7 @@ public sealed class CopiasTestes(ServidorTeste servidor) : IClassFixture<Servido
 {
     private static readonly DateOnly Hoje = Lancar.Hoje;
     private static readonly DateOnly Mes = new(Hoje.Year, Hoje.Month, 1);
-    private static readonly string[] Recursos = ["contas", "categorias", "centros", "projetos", "contatos", "tags", "cartoes", "metas", "transferencias"];
+    private static readonly string[] Recursos = ["contas", "categorias", "centros", "projetos", "contatos", "tags", "cartoes", "metas", "transferencias", "regras"];
 
     [Fact]
     public async Task CopiaCompletaVaiParaOutroEspacoSemPerderNada()

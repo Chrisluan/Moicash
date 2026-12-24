@@ -9,6 +9,7 @@ using Dominio.Cadastros;
 using Dominio.Cartoes;
 using Dominio.Comum;
 using Dominio.Lancamentos;
+using Dominio.Regras;
 using Dominio.Transferencias;
 using Microsoft.EntityFrameworkCore;
 
@@ -78,6 +79,7 @@ public sealed class ServicoRestauracao(
         Partes(copia.TagsLancamento, t => lancamentos.ContainsKey(t.LancamentoId));
         cadastros += await MetasAsync(copia, cancelamento);
         cadastros += await TransferenciasAsync(copia, cancelamento);
+        cadastros += await RegrasAsync(copia.Regras, cancelamento);
         await ImportacoesAsync(copia, lancamentos, cancelamento);
         await PreferenciaAsync(copia.Preferencia, cancelamento);
         var anexos = await AnexosAsync(copia, lancamentos, pacote, gravados, cancelamento);
@@ -264,6 +266,12 @@ public sealed class ServicoRestauracao(
         }
 
         return incluidas;
+    }
+
+    private async Task<int> RegrasAsync(List<RegraClassificacao> regras, CancellationToken cancelamento)
+    {
+        var existentes = await contexto.Regras.AsNoTracking().ToListAsync(cancelamento);
+        return await IncluirAsync(regras, r => existentes.Find(e => Nomes.Equals(e.Nome, r.Nome) && e.CategoriaId == r.CategoriaId)?.Id, cancelamento);
     }
 
     private async Task ImportacoesAsync(Copia copia, Dictionary<Guid, Lancamento> lancamentos, CancellationToken cancelamento)

@@ -33,7 +33,9 @@ public sealed record LinhaImportar(
     public ModeloLancamento ComoModelo() => new(ContaId, Descricao, Itens, ContatoId, null, Observacao, TagIds ?? []);
 }
 
-public sealed record DadosImportacao([property: Required, MinLength(1), MaxLength(200)] IReadOnlyList<LinhaImportar> Linhas);
+public sealed record DadosImportacao(
+    [property: Required, MinLength(1), MaxLength(200)] IReadOnlyList<LinhaImportar> Linhas,
+    bool Conciliar = false);
 
 public sealed record CasamentoPrevia(Guid LancamentoId, DateOnly Data, string Descricao, bool Confirmado);
 

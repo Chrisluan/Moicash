@@ -32,6 +32,13 @@ public static class Endpoints
             ServicoExtrato servico,
             CancellationToken cancelamento) =>
             TypedResults.Ok(await servico.ExtratoAsync(id, consulta, cancelamento))).WithTags("Lancamentos");
+        rotas.MapGet("/contas/{id:guid}/conciliacao", async (
+            Guid id,
+            DateOnly ate,
+            ServicoConciliacao servico,
+            CancellationToken cancelamento) =>
+            TypedResults.Ok(await servico.ObterAsync(id, ate, cancelamento))).WithTags("Lancamentos");
+        rotas.MapPost("/contas/{id:guid}/conciliacao", ConciliarLoteAsync).WithTags("Lancamentos");
     }
 
     private static async Task<Created<LancamentoResumo>> CriarAsync(
@@ -85,6 +92,16 @@ public static class Endpoints
         CancellationToken cancelamento)
     {
         await servico.ConciliarAsync(id, RevEsperada.Ler(rev), dados, cancelamento);
+        return TypedResults.NoContent();
+    }
+
+    private static async Task<NoContent> ConciliarLoteAsync(
+        Guid id,
+        DadosConciliacaoLote dados,
+        ServicoConciliacao servico,
+        CancellationToken cancelamento)
+    {
+        await servico.ConciliarAsync(id, dados, cancelamento);
         return TypedResults.NoContent();
     }
 

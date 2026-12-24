@@ -92,7 +92,7 @@ public sealed class ImportacaoLeituraTestes
     [Fact]
     public void RecusaArquivosQueNaoEntende()
     {
-        Assert.Equal("tipo_invalido", Codigo("%PDF-1.7 x"u8.ToArray()));
+        Assert.Equal("arquivo_invalido", Codigo("%PDF-1.7 x"u8.ToArray()));
         Assert.Equal("arquivo_invalido", Codigo("PK\u0003\u0004quebrado"u8.ToArray()));
         Assert.Equal("colunas_ausentes", Codigo("nome;idade\nAna;3"u8.ToArray()));
         static string Codigo(byte[] conteudo) => Assert.Throws<ErroAplicacao>(() => LeitorArquivo.Ler(conteudo)).Codigo;

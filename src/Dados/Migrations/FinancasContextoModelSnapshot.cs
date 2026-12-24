@@ -1249,6 +1249,102 @@ namespace Dados.Migrations
                     b.ToTable("auditoria");
                 });
 
+            modelBuilder.Entity("Dominio.Fechamentos.Fechamento", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<DateOnly?>("Ate")
+                        .HasColumnType("date")
+                        .HasColumnName("ate");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("fechamento");
+                });
+
+            modelBuilder.Entity("Dominio.FiltrosSalvos.FiltroSalvo", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Arquivada")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("arquivada");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<string>("Consulta")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("varchar(500)")
+                        .HasColumnName("consulta");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("nome");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("filtro_salvo");
+                });
+
             modelBuilder.Entity("Dominio.Importacoes.Importacao", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -1716,6 +1812,78 @@ namespace Dados.Migrations
                     b.ToTable("meta");
                 });
 
+            modelBuilder.Entity("Dominio.Regras.RegraClassificacao", b =>
+                {
+                    b.Property<Guid>("TenantId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("tenant_id");
+
+                    b.Property<Guid>("Id")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("id");
+
+                    b.Property<bool>("Arquivada")
+                        .HasColumnType("tinyint(1)")
+                        .HasColumnName("arquivada");
+
+                    b.Property<DateTime>("AtualizadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("atualizado_em");
+
+                    b.Property<Guid?>("CategoriaId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("categoria_id");
+
+                    b.Property<Guid?>("CentroId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("centro_id");
+
+                    b.Property<Guid?>("ContatoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("contato_id");
+
+                    b.Property<DateTime>("CriadoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("criado_em");
+
+                    b.Property<Guid?>("CriadoPor")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("criado_por");
+
+                    b.Property<DateTime?>("ExcluidoEm")
+                        .HasColumnType("datetime(6)")
+                        .HasColumnName("excluido_em");
+
+                    b.Property<string>("Nome")
+                        .IsRequired()
+                        .HasMaxLength(120)
+                        .HasColumnType("varchar(120)")
+                        .HasColumnName("nome");
+
+                    b.Property<Guid?>("ProjetoId")
+                        .HasColumnType("binary(16)")
+                        .HasColumnName("projeto_id");
+
+                    b.Property<long>("Rev")
+                        .IsConcurrencyToken()
+                        .HasColumnType("bigint")
+                        .HasColumnName("rev");
+
+                    b.HasKey("TenantId", "Id");
+
+                    b.HasIndex("TenantId", "CategoriaId");
+
+                    b.HasIndex("TenantId", "CentroId");
+
+                    b.HasIndex("TenantId", "ContatoId");
+
+                    b.HasIndex("TenantId", "ProjetoId");
+
+                    b.HasIndex("TenantId", "Rev");
+
+                    b.ToTable("regra_classificacao");
+                });
+
             modelBuilder.Entity("Dominio.Sincronizacao.SyncOperacao", b =>
                 {
                     b.Property<Guid>("TenantId")
@@ -2083,6 +2251,24 @@ namespace Dados.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Dominio.Fechamentos.Fechamento", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Dominio.FiltrosSalvos.FiltroSalvo", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Dominio.Importacoes.Importacao", b =>
                 {
                     b.HasOne("Dominio.Acesso.Tenant", null)
@@ -2224,6 +2410,35 @@ namespace Dados.Migrations
                     b.HasOne("Dominio.Cadastros.Centro", null)
                         .WithMany()
                         .HasForeignKey("TenantId", "CentroId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dominio.Cadastros.Projeto", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ProjetoId")
+                        .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("Dominio.Regras.RegraClassificacao", b =>
+                {
+                    b.HasOne("Dominio.Acesso.Tenant", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("Dominio.Cadastros.Categoria", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CategoriaId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dominio.Cadastros.Centro", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "CentroId")
+                        .OnDelete(DeleteBehavior.Restrict);
+
+                    b.HasOne("Dominio.Cadastros.Contato", null)
+                        .WithMany()
+                        .HasForeignKey("TenantId", "ContatoId")
                         .OnDelete(DeleteBehavior.Restrict);
 
                     b.HasOne("Dominio.Cadastros.Projeto", null)

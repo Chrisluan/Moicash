@@ -14,7 +14,7 @@ import {
   type RecursoSimples,
   valoresIniciais,
 } from '@/features/cadastros/definicoes'
-import { opcoesCategoria } from '@/features/cadastros/opcoes'
+import { opcoesCategoria, opcoesDe } from '@/features/cadastros/opcoes'
 import { type Resumo, useCadastro, useSalvar } from '@/features/cadastros/recursos'
 
 type Propriedades = { recurso: RecursoSimples; atual?: Resumo<RecursoSimples>; aoSalvar: () => void }
@@ -28,12 +28,15 @@ export function FormularioCadastro({ recurso, atual, aoSalvar }: Propriedades) {
   const tipo = useWatch({ control, name: 'tipo' })
   const { data: categorias } = useCadastro('categorias')
   const superiores = opcoesCategoria(categorias, tipo).filter(({ valor }) => valor !== atual?.id)
+  const { data: centros } = useCadastro('centros')
+  const { data: projetos } = useCadastro('projetos')
+  const { data: contatos } = useCadastro('contatos')
   const { mutate, error, isPending } = useSalvar(recurso, atual, aoSalvar)
 
   return (
     <form noValidate onSubmit={handleSubmit((dados) => mutate(comoDados(recurso, dados)))}>
       <FieldGroup>
-        <CampoTexto controle={control} nome="nome" rotulo="Nome" autoComplete="off" />
+        <CampoTexto controle={control} nome="nome" rotulo={recurso === 'regras' ? 'Quando a descrição tiver' : 'Nome'} autoComplete="off" />
         {campos.includes('tipo') && <CampoOpcoes controle={control} nome="tipo" rotulo="Tipo" opcoes={tipos} />}
         {campos.includes('paiId') && (
           <CampoOpcoes controle={control} nome="paiId" rotulo="Dentro de" opcoes={superiores} vazio="Nenhuma" />
@@ -46,6 +49,20 @@ export function FormularioCadastro({ recurso, atual, aoSalvar }: Propriedades) {
         {campos.includes('email') && <CampoTexto controle={control} nome="email" rotulo="E-mail" type="email" autoComplete="off" />}
         {campos.includes('telefone') && (
           <CampoTexto controle={control} nome="telefone" rotulo="Telefone" type="tel" autoComplete="off" />
+        )}
+        {campos.includes('categoriaId') && (
+          <>
+            <CampoOpcoes
+              controle={control}
+              nome="categoriaId"
+              rotulo="Categoria"
+              opcoes={[...opcoesCategoria(categorias, 'despesa'), ...opcoesCategoria(categorias, 'receita')]}
+              vazio="Não preencher"
+            />
+            <CampoOpcoes controle={control} nome="centroId" rotulo="Centro" opcoes={opcoesDe(centros)} vazio="Não preencher" />
+            <CampoOpcoes controle={control} nome="projetoId" rotulo="Projeto" opcoes={opcoesDe(projetos)} vazio="Não preencher" />
+            <CampoOpcoes controle={control} nome="contatoId" rotulo="Contato" opcoes={opcoesDe(contatos)} vazio="Não preencher" />
+          </>
         )}
         {atual && <CampoLigado controle={control} nome="arquivada" rotulo="Arquivado" />}
         <AvisoErro erro={error} />

@@ -33,7 +33,7 @@ public sealed class ServicoCopia(FinancasContexto contexto, SessaoAtual sessao, 
 
         Podar(copia);
         var arquivo = new FileStream(
-            Path.Combine(Path.GetTempPath(), $"financas-copia-{Guid.NewGuid():N}"),
+            Path.Combine(Path.GetTempPath(), $"moicash-copia-{Guid.NewGuid():N}"),
             FileMode.CreateNew,
             FileAccess.ReadWrite,
             FileShare.None,
@@ -141,6 +141,8 @@ public sealed class ServicoCopia(FinancasContexto contexto, SessaoAtual sessao, 
         Limpar(copia.Importacoes);
         Limpar(copia.Transferencias);
         Limpar(copia.TransferenciasGeradas);
+        Limpar(copia.Regras);
+        copia.Regras.RemoveAll(r => r is { CategoriaId: null, CentroId: null, ProjetoId: null, ContatoId: null });
         copia.Metas.RemoveAll(m => m.Tipo is not (Dominio.Metas.TipoMeta.Economia or Dominio.Metas.TipoMeta.Investimento) && m.AlvoId is null);
     }
 
@@ -177,6 +179,7 @@ public sealed class ServicoCopia(FinancasContexto contexto, SessaoAtual sessao, 
             Importacoes = await TodosAsync(contexto.Importacoes, cancelamento),
             Transferencias = await TodosAsync(contexto.Transferencias, cancelamento),
             TransferenciasGeradas = await TodosAsync(contexto.TransferenciasGeradas, cancelamento),
+            Regras = await TodosAsync(contexto.Regras, cancelamento),
         };
     }
 

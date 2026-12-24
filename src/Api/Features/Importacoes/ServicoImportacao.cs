@@ -40,6 +40,12 @@ public sealed class ServicoImportacao(
                     }
 
                     var lancamento = await GravarLinhaAsync(linha, cancelamento);
+                    if (dados.Conciliar && lancamento.ConfirmadoEm is not null)
+                    {
+                        lancamento.Conciliar(linha.ContaId, relogio.GetUtcNow().UtcDateTime);
+                        contexto.Tocar(lancamento);
+                    }
+
                     if (registro is null)
                     {
                         registro = new Importacao { TenantId = sessao.Membro.TenantId, Id = Guid.CreateVersion7(), ContaId = linha.ContaId, Chave = linha.Chave };

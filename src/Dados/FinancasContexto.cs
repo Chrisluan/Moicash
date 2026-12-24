@@ -6,9 +6,12 @@ using Dominio.Avisos;
 using Dominio.Cadastros;
 using Dominio.Cartoes;
 using Dominio.Comum;
+using Dominio.Fechamentos;
+using Dominio.FiltrosSalvos;
 using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Regras;
 using Dominio.Transferencias;
 using Dominio.Sincronizacao;
 using Dominio.Trabalhos;
@@ -75,6 +78,12 @@ public sealed class FinancasContexto(DbContextOptions<FinancasContexto> opcoes, 
     public DbSet<TransferenciaProgramada> Transferencias => Set<TransferenciaProgramada>();
 
     public DbSet<TransferenciaGerada> TransferenciasGeradas => Set<TransferenciaGerada>();
+
+    public DbSet<Fechamento> Fechamentos => Set<Fechamento>();
+
+    public DbSet<RegraClassificacao> Regras => Set<RegraClassificacao>();
+
+    public DbSet<FiltroSalvo> FiltrosSalvos => Set<FiltroSalvo>();
 
     public DbSet<TravaTrabalho> TravasTrabalho => Set<TravaTrabalho>();
 

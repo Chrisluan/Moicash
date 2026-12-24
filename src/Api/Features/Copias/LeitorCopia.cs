@@ -99,6 +99,7 @@ public sealed class LeitorCopia(EsquemaCopia esquema)
             m.DefinirValor(m.ValorCentavos, m.Inicio, m.Fim);
         });
         copia.Transferencias.ForEach(t => t.Definir(t.ContaOrigemId, t.ContaDestinoId, t.Tipo, t.PercentualCentesimos, t.ValorCentavos));
+        copia.Regras.ForEach(r => r.Definir(r.CategoriaId, r.CentroId, r.ProjetoId, r.ContatoId));
         copia.Cartoes.ForEach(c =>
         {
             c.DefinirCiclo(c.DiaVencimento, c.DiasFechamento);

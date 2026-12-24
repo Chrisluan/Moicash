@@ -15,7 +15,7 @@ import { type Linha, type ResultadoCopia, usePrevia, useRestaurar } from '@/feat
 import { api, exigir, mensagemDe } from '@/lib/api'
 import { baixar } from '@/lib/baixar'
 
-type Propriedades = { aoLer: (linhas: Linha[]) => void; aoRestaurar: (resultado: ResultadoCopia) => void }
+type Propriedades = { aoLer: (linhas: Linha[], doBanco: boolean) => void; aoRestaurar: (resultado: ResultadoCopia) => void }
 
 export function EnvioArquivo({ aoLer, aoRestaurar }: Propriedades) {
   const id = useId()
@@ -24,7 +24,7 @@ export function EnvioArquivo({ aoLer, aoRestaurar }: Propriedades) {
   const [inverter, setInverter] = useState(false)
   const { data: contas } = useCadastro('contas')
   const { data: cartoes } = useCadastro('cartoes')
-  const previa = usePrevia(aoLer)
+  const previa = usePrevia((linhas) => aoLer(linhas, /\.(ofx|ofc|qif|pdf)$/i.test(arquivo?.name ?? '')))
   const restauracao = useRestaurar(aoRestaurar)
   const ehCopia = arquivo?.name.toLowerCase().endsWith('.zip') === true
   const { error, isPending } = ehCopia ? restauracao : previa
@@ -53,11 +53,11 @@ export function EnvioArquivo({ aoLer, aoRestaurar }: Propriedades) {
         <Input
           id={`${id}-arquivo`}
           type="file"
-          accept=".ofx,.ofc,.csv,.txt,.xlsx,.qif,.zip"
+          accept=".ofx,.ofc,.csv,.txt,.xlsx,.qif,.pdf,.zip"
           onChange={({ target }) => setArquivo(target.files?.[0])}
         />
         <FieldDescription>
-          Extrato do banco em OFX, OFC ou QIF, ou planilha CSV ou XLSX, até 5 MB e 2.000 lançamentos. A cópia completa (ZIP) de
+          Extrato do banco em OFX, OFC, QIF ou PDF, ou planilha CSV ou XLSX, até 5 MB e 2.000 lançamentos. A cópia completa (ZIP) de
           Exportar também serve.
         </FieldDescription>
       </Field>

@@ -1,3 +1,4 @@
+using Api.Features.Regras;
 using Api.Features.Relatorios;
 using Api.Infra;
 using Api.Infra.Seguranca;
@@ -15,7 +16,8 @@ public sealed class ServicoPrevia(
     FinancasContexto contexto,
     SessaoAtual sessao,
     CalendarioTenant calendario,
-    NomesCadastros nomes)
+    NomesCadastros nomes,
+    ServicoRegras regras)
 {
     public async Task<PreviaImportacao> MontarAsync(
         IFormFile arquivo,
@@ -39,7 +41,9 @@ public sealed class ServicoPrevia(
             await nomes.LerAsync(Agrupamento.Contato, cancelamento),
             await nomes.LerAsync(Agrupamento.Tag, cancelamento),
             c => sessao.Membro.NivelNaConta(c) >= NivelAcesso.Escrita);
-        var linhas = interprete.Interpretar(lidas);
+        var classificador = await regras.ClassificadorAsync(cancelamento);
+        var linhas = interprete.Interpretar(lidas)
+            .ConvertAll(l => l.Dados is { } dados ? l with { Dados = classificador.Classificar(dados) } : l);
         return new PreviaImportacao(await SituarAsync(linhas, cancelamento));
     }
 

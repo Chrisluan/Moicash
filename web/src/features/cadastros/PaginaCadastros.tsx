@@ -113,7 +113,9 @@ function Lista({ recurso, podeEditar, aoAbrir }: PropriedadesLista) {
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end">
                 <DropdownMenuItem onSelect={() => aoAbrir({ acao: 'editar', registro })}>Editar</DropdownMenuItem>
-                <DropdownMenuItem onSelect={() => aoAbrir({ acao: 'mesclar', registro })}>Mesclar com outro</DropdownMenuItem>
+                {recurso !== 'regras' && (
+                  <DropdownMenuItem onSelect={() => aoAbrir({ acao: 'mesclar', registro })}>Mesclar com outro</DropdownMenuItem>
+                )}
                 <DropdownMenuItem
                   variant="destructive"
                   onSelect={() => excluir(registro, { onError: (erro) => toast.error(mensagemDe(erro)) })}

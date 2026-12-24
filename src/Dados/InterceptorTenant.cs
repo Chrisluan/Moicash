@@ -104,6 +104,7 @@ public sealed class InterceptorTenant(ContextoAtual atual, TimeProvider relogio)
             var tenant = contexto.Set<Tenant>().Where(t => t.Id == atual.TenantId);
             var quantidade = versionadas.Count;
             await tenant.ExecuteUpdateAsync(t => t.SetProperty(x => x.Rev, x => x.Rev + quantidade), cancelamento);
+            await GuardaFechamento.ExigirAbertoAsync(contexto, cancelamento);
             var ultima = await tenant.Select(t => t.Rev).SingleAsync(cancelamento);
             for (var i = 0; i < quantidade; i++)
             {

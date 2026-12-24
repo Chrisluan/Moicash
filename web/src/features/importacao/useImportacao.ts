@@ -53,13 +53,13 @@ export function useAplicar(aoTerminar: (resultado: Resultado) => void) {
   const invalidar = useInvalidarFinancas()
   const [enviadas, setEnviadas] = useState(0)
   const mutacao = useMutation({
-    mutationFn: async (decisoes: Decisao[]) => {
+    mutationFn: async ({ decisoes, conciliar }: { decisoes: Decisao[]; conciliar: boolean }) => {
       const linhas = decisoes.flatMap(montar)
       const total: Resultado = { criados: 0, casados: 0, repetidos: 0 }
       setEnviadas(0)
       for (let inicio = 0; inicio < linhas.length; inicio += LOTE) {
         const lote = linhas.slice(inicio, inicio + LOTE)
-        const { criados, casados, repetidos } = await exigir(api.POST('/api/importacoes', { body: { linhas: lote } }))
+        const { criados, casados, repetidos } = await exigir(api.POST('/api/importacoes', { body: { linhas: lote, conciliar } }))
         total.criados += criados
         total.casados += casados
         total.repetidos += repetidos

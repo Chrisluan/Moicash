@@ -6,6 +6,7 @@ using Dominio.Comum;
 using Dominio.Importacoes;
 using Dominio.Lancamentos;
 using Dominio.Metas;
+using Dominio.Regras;
 using Dominio.Transferencias;
 
 namespace Api.Features.Copias;
@@ -60,10 +61,12 @@ public sealed class Copia
 
     public List<TransferenciaGerada> TransferenciasGeradas { get; init; } = [];
 
+    public List<RegraClassificacao> Regras { get; init; } = [];
+
     public IEnumerable<IReadOnlyList<IDoTenant>> Listas() =>
     [
         Contas, Categorias, Centros, Projetos, Contatos, Tags, Cartoes, Faturas, Recorrencias, Lancamentos, Itens, TagsLancamento,
-        Metas, Anexos, Importacoes, Transferencias, TransferenciasGeradas,
+        Metas, Anexos, Importacoes, Transferencias, TransferenciasGeradas, Regras,
     ];
 
     public static string NomeAnexo(Guid id) => $"anexos/{id}";

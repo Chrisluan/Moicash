@@ -2,7 +2,7 @@ import { z } from 'zod'
 import { textoObrigatorio } from '@/features/autenticacao/esquemas'
 import type { Dados, Recurso, Resumo } from '@/features/cadastros/recursos'
 
-export type RecursoSimples = Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'transferencias'>
+export type RecursoSimples = Exclude<Recurso, 'contas' | 'cartoes' | 'metas' | 'filtros' | 'transferencias'>
 
 export const esquemaCadastro = z.object({
   nome: textoObrigatorio('Informe o nome'),
@@ -13,6 +13,10 @@ export const esquemaCadastro = z.object({
   documento: z.string().max(18, 'Use até 18 caracteres'),
   email: z.union([z.literal(''), z.email('Informe um e-mail válido')]),
   telefone: z.string().max(30, 'Use até 30 caracteres'),
+  categoriaId: z.string(),
+  centroId: z.string(),
+  projetoId: z.string(),
+  contatoId: z.string(),
   arquivada: z.boolean(),
 })
 
@@ -72,6 +76,13 @@ export const definicoes: Record<RecursoSimples, Definicao> = {
     tipos: [],
     campos: [],
   },
+  regras: {
+    titulo: 'Regras',
+    singular: 'regra',
+    vazio: 'Ao importar, o lançamento cuja descrição tiver o texto da regra já vem com a classificação escolhida.',
+    tipos: [],
+    campos: ['categoriaId', 'centroId', 'projetoId', 'contatoId'],
+  },
 }
 
 export function valoresIniciais(recurso: RecursoSimples, atual?: Resumo<RecursoSimples>): Formulario {
@@ -86,6 +97,10 @@ export function valoresIniciais(recurso: RecursoSimples, atual?: Resumo<RecursoS
     documento: texto('documento'),
     email: texto('email'),
     telefone: texto('telefone'),
+    categoriaId: texto('categoriaId'),
+    centroId: texto('centroId'),
+    projetoId: texto('projetoId'),
+    contatoId: texto('contatoId'),
     arquivada: atual?.arquivada ?? false,
   }
 }
