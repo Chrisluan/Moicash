@@ -4,21 +4,19 @@ import { Botao } from '@/componentes/Botao'
 import { Campo } from '@/componentes/Campo'
 import { Texto } from '@/componentes/Texto'
 import { ErroApi, mensagemDe } from '@/lib/api'
-import { normalizarServidor } from '@/lib/servidor'
+import { SERVIDOR } from '@/lib/servidor'
 import { useSessao } from '@/sessao/Sessao'
 
 type Propriedades = { fixo?: { servidor: string; email: string } }
 
 export function FormularioEntrada({ fixo }: Propriedades) {
   const { entrar } = useSessao()
-  const [servidor, setServidor] = useState(fixo?.servidor ?? process.env.EXPO_PUBLIC_SERVIDOR ?? '')
   const [email, setEmail] = useState(fixo?.email ?? '')
   const [senha, setSenha] = useState('')
   const [codigoMfa, setCodigoMfa] = useState('')
   const [pedirCodigo, setPedirCodigo] = useState(false)
-  const endereco = normalizarServidor(servidor)
   const { mutate, error, isPending } = useMutation({
-    mutationFn: () => entrar({ servidor: endereco!, email: email.trim(), senha, codigoMfa: codigoMfa.trim() || undefined }),
+    mutationFn: () => entrar({ servidor: fixo?.servidor ?? SERVIDOR, email: email.trim(), senha, codigoMfa: codigoMfa.trim() || undefined }),
     onError: (erro) => {
       if (erro instanceof ErroApi && erro.codigo === 'mfa_necessario') setPedirCodigo(true)
     },
@@ -26,18 +24,6 @@ export function FormularioEntrada({ fixo }: Propriedades) {
 
   return (
     <>
-      <Campo
-        rotulo="Endereço do servidor"
-        placeholder="moicash.seudominio.com"
-        inputMode="url"
-        autoCapitalize="none"
-        autoCorrect={false}
-        editable={!fixo}
-        value={servidor}
-        onChangeText={setServidor}
-        ajuda={fixo ? undefined : 'O mesmo endereço que você abre no navegador.'}
-        erro={servidor && !endereco ? 'Informe um endereço seguro (https), sem caminho' : undefined}
-      />
       <Campo
         rotulo="E-mail"
         inputMode="email"
@@ -57,7 +43,7 @@ export function FormularioEntrada({ fixo }: Propriedades) {
           {mensagemDe(error)}
         </Texto>
       )}
-      <Botao titulo="Entrar" ocupado={isPending} desativado={!endereco || !email || !senha} aoTocar={() => mutate()} />
+      <Botao titulo="Entrar" ocupado={isPending} desativado={!email || !senha} aoTocar={() => mutate()} />
     </>
   )
 }

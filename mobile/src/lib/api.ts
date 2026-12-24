@@ -126,7 +126,7 @@ function lerJson(texto: string, status: number): unknown {
   try {
     return JSON.parse(texto)
   } catch {
-    throw new ErroApi(status, 'resposta_invalida', 'Este endereço não respondeu como o servidor do Moicash')
+    throw new ErroApi(status, 'resposta_invalida', 'O servidor não respondeu como esperado. Tente de novo em instantes')
   }
 }
 
