@@ -7,6 +7,7 @@ import { Botao } from '@/componentes/Botao'
 import { Formulario } from '@/componentes/Formulario'
 import { Texto } from '@/componentes/Texto'
 import { FormularioEntrada } from '@/features/acesso/FormularioEntrada'
+import { PerguntaTransferencia } from '@/features/transferencias/PerguntaTransferencia'
 import { useTema } from '@/lib/tema'
 import { ProvedorSessao, useSessao } from '@/sessao/Sessao'
 
@@ -43,13 +44,18 @@ function Conteudo() {
     <ThemeProvider value={tema}>
       <StatusBar style={noEscuro ? 'light' : 'dark'} />
       {aberta ? (
-        <Stack key={aberta.salva.tenantId} screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
-          <Stack.Screen name="index" options={{ headerShown: false }} />
-          <Stack.Screen name="lancamento" options={{ title: 'Lançamento' }} />
-          <Stack.Screen name="pendencias" options={{ title: 'Para enviar' }} />
-          <Stack.Screen name="conta" options={{ title: 'Conta' }} />
-          <Stack.Screen name="reentrar" options={{ title: 'Entrar novamente' }} />
-        </Stack>
+        <View key={aberta.salva.tenantId} style={estilos.tela}>
+          <Stack screenOptions={{ headerBackButtonDisplayMode: 'minimal' }}>
+            <Stack.Screen name="index" options={{ headerShown: false }} />
+            <Stack.Screen name="lancamento" options={{ title: 'Lançamento' }} />
+            <Stack.Screen name="saldos" options={{ title: 'Saldos' }} />
+            <Stack.Screen name="extrato" options={{ title: 'Extrato' }} />
+            <Stack.Screen name="pendencias" options={{ title: 'Para enviar' }} />
+            <Stack.Screen name="conta" options={{ title: 'Conta' }} />
+            <Stack.Screen name="reentrar" options={{ title: 'Entrar novamente' }} />
+          </Stack>
+          <PerguntaTransferencia />
+        </View>
       ) : carregando ? (
         <View style={[fundo, estilos.centro]}>
           <ActivityIndicator accessibilityLabel="Abrindo" color={cores.texto} />

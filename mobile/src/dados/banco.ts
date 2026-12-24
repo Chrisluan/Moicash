@@ -33,6 +33,22 @@ CREATE TABLE IF NOT EXISTS outbox (
   mensagem TEXT
 );
 CREATE INDEX IF NOT EXISTS ix_outbox_registro ON outbox (entidade, id, seq);
+CREATE TABLE IF NOT EXISTS anexo (
+  id TEXT PRIMARY KEY,
+  lancamento_id TEXT NOT NULL,
+  nome TEXT NOT NULL,
+  tipo TEXT NOT NULL,
+  conteudo BLOB NOT NULL,
+  estado TEXT NOT NULL DEFAULT 'pendente',
+  mensagem TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_anexo_lancamento ON anexo (lancamento_id);
+CREATE TABLE IF NOT EXISTS pergunta (
+  lancamento_id TEXT PRIMARY KEY,
+  sugestoes TEXT,
+  resposta TEXT,
+  mensagem TEXT
+);
 CREATE TABLE IF NOT EXISTS cursor (
   unico INTEGER PRIMARY KEY CHECK (unico = 1),
   rev INTEGER NOT NULL,
@@ -40,7 +56,7 @@ CREATE TABLE IF NOT EXISTS cursor (
   sincronizado_em TEXT
 );
 INSERT OR IGNORE INTO cursor (unico, rev) VALUES (1, 0);
-PRAGMA user_version = 1;
+PRAGMA user_version = 2;
 `
 
 const filas = new WeakMap<Banco, Promise<unknown>>()

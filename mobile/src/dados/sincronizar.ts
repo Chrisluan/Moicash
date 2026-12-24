@@ -1,5 +1,7 @@
+import { enviarAnexos } from '@/dados/anexos'
 import { type Banco, transacao } from '@/dados/banco'
 import { concluir, type Resultado, separarLote } from '@/dados/fila'
+import { atualizarPerguntas, enviarRespostas } from '@/dados/perguntas'
 import { gravarServidor, type Mudanca, mostrarServidor } from '@/dados/registros'
 import type { Esquemas, Pedir } from '@/lib/api'
 
@@ -12,6 +14,9 @@ export async function sincronizar(banco: Banco, pedir: Pedir, tenantId: string, 
   const { espacoAtual } = await pedir<Esquemas['Perfil']>('GET', '/api/eu')
   if (espacoAtual?.id !== tenantId) await pedir('POST', `/api/espacos/${tenantId}/selecionar`)
   await enviar(banco, pedir, aoMudar)
+  await enviarAnexos(banco, pedir, aoMudar)
+  await enviarRespostas(banco, pedir)
+  await atualizarPerguntas(banco, pedir)
   await receber(banco, pedir, aoMudar)
   await banco.runAsync('UPDATE cursor SET sincronizado_em = ?', [new Date().toISOString()])
   aoMudar()

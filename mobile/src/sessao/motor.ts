@@ -24,21 +24,22 @@ export function criarMotor(executar: () => Promise<void>, aoEstado: (estado: Est
     atual = undefined
     if (parado) return
     aoEstado({ sincronizando: false, erro: falha })
-    if (!falha && repetir) rodar()
+    if (!falha && repetir) void rodar()
     if (falha && !(falha instanceof ErroApi && falha.status === 401)) {
       espera = setTimeout(rodar, Math.min(ESPERA_INICIAL_MS * 2 ** falhas++, ESPERA_MAXIMA_MS))
     }
   }
 
-  function rodar() {
+  async function rodar(): Promise<void> {
     if (parado) return
     if (atual) {
       repetir = true
-      return
+      return atual
     }
     repetir = false
     clearTimeout(espera)
     atual = executarUma()
+    return atual
   }
 
   const parar = async () => {

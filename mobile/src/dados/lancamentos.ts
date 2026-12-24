@@ -3,6 +3,8 @@ import { alterar, type EstadoOperacao } from '@/dados/fila'
 import type { Lancamento } from '@/dados/registros'
 import type { Esquemas } from '@/lib/api'
 import { novoId } from '@/lib/ids'
+import { type Arquivo, guardarAnexos } from '@/dados/anexos'
+import { perguntar } from '@/dados/perguntas'
 
 export type { Lancamento } from '@/dados/registros'
 export type DadosLancamento = Esquemas['DadosLancamento']
@@ -53,19 +55,29 @@ export async function lerEstado(banco: Banco) {
     "SELECT COUNT(CASE WHEN estado = 'pendente' THEN 1 END) AS pendentes, COUNT(CASE WHEN estado <> 'pendente' THEN 1 END) AS atencao FROM outbox",
     [],
   )
+  const anexos = await banco.getFirstAsync<{ pendentes: number; atencao: number }>(
+    "SELECT COUNT(CASE WHEN estado = 'pendente' THEN 1 END) AS pendentes, COUNT(CASE WHEN estado = 'erro' THEN 1 END) AS atencao FROM anexo",
+    [],
+  )
   const cursor = await banco.getFirstAsync<{ sincronizado_em: string | null }>('SELECT sincronizado_em FROM cursor', [])
-  return { pendentes: contagem!.pendentes, atencao: contagem!.atencao, sincronizadoEm: cursor!.sincronizado_em }
+  return {
+    pendentes: contagem!.pendentes + anexos!.pendentes,
+    atencao: contagem!.atencao + anexos!.atencao,
+    sincronizadoEm: cursor!.sincronizado_em,
+  }
 }
 
-export async function salvarLancamento(banco: Banco, dados: DadosLancamento, anterior?: Lancamento) {
+export async function salvarLancamento(banco: Banco, dados: DadosLancamento, anterior?: Lancamento, arquivos: Arquivo[] = []) {
   const id = anterior?.id ?? novoId()
-  await alterar(banco, {
-    entidade: 'lancamento',
-    id,
-    acao: anterior ? 'editar' : 'criar',
-    dados,
-    local: comoResumo(id, dados, anterior),
-  })
+  const entrou = !anterior || (!anterior.dataEfetiva && dados.dataEfetiva)
+  await alterar(
+    banco,
+    { entidade: 'lancamento', id, acao: anterior ? 'editar' : 'criar', dados, local: comoResumo(id, dados, anterior) },
+    async () => {
+      await guardarAnexos(banco, id, arquivos)
+      if (entrou && dados.itens.some((item) => item.tipo === 'receita')) await perguntar(banco, id)
+    },
+  )
   return id
 }
 

@@ -1,14 +1,15 @@
 import { router } from 'expo-router'
 import { useState } from 'react'
-import { ActivityIndicator, Pressable, RefreshControl, SectionList, StyleSheet, View } from 'react-native'
+import { ActivityIndicator, RefreshControl, SectionList, StyleSheet, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context'
 import { Botao } from '@/componentes/Botao'
+import { NavegadorMes } from '@/componentes/NavegadorMes'
 import { Texto } from '@/componentes/Texto'
 import { confirmarLancamento, type Lancamento, type Linha } from '@/dados/lancamentos'
 import { AvisoSincronia } from '@/features/lancamentos/AvisoSincronia'
 import { CartaoLancamento } from '@/features/lancamentos/CartaoLancamento'
 import { useCadastros, useEstado, useGravar, usePeriodo } from '@/features/lancamentos/useDados'
-import { deslocarMes, formatarDia, formatarMes, hojeIso } from '@/lib/formatos'
+import { formatarDia, hojeIso } from '@/lib/formatos'
 import { useTema } from '@/lib/tema'
 import { useAberta, useSessao } from '@/sessao/Sessao'
 
@@ -31,13 +32,7 @@ export default function Inicio() {
           </Texto>
           <Botao titulo="Conta" variante="contorno" aoTocar={() => router.push('/conta')} />
         </View>
-        <View style={estilos.linha}>
-          <Passo rotulo="Mês anterior" sinal="‹" aoTocar={() => setMes(deslocarMes(mes, -1))} />
-          <Texto forte style={estilos.mes} accessibilityLiveRegion="polite">
-            {formatarMes(mes)}
-          </Texto>
-          <Passo rotulo="Próximo mês" sinal="›" aoTocar={() => setMes(deslocarMes(mes, 1))} />
-        </View>
+        <NavegadorMes mes={mes} aoMudar={setMes} />
         <AvisoSincronia />
         {(error ?? confirmar.error) && <Texto cor="erro">{(error ?? confirmar.error)!.message}</Texto>}
       </View>
@@ -75,17 +70,12 @@ export default function Inicio() {
         }
       />
       <View style={[estilos.rodape, { borderColor: cores.borda }]}>
-        <Botao titulo="Novo lançamento" aoTocar={() => router.push('/lancamento')} />
+        <Botao titulo="Saldos" variante="contorno" aoTocar={() => router.push('/saldos')} />
+        <View style={estilos.cresce}>
+          <Botao titulo="Novo lançamento" aoTocar={() => router.push('/lancamento')} />
+        </View>
       </View>
     </SafeAreaView>
-  )
-}
-
-function Passo({ rotulo, sinal, aoTocar }: { rotulo: string; sinal: string; aoTocar: () => void }) {
-  return (
-    <Pressable accessibilityRole="button" accessibilityLabel={rotulo} onPress={aoTocar} style={estilos.passo}>
-      <Texto tamanho="titulo">{sinal}</Texto>
-    </Pressable>
   )
 }
 
@@ -103,10 +93,8 @@ const estilos = StyleSheet.create({
   topo: { paddingHorizontal: 16, paddingTop: 12, gap: 8 },
   linha: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   cresce: { flex: 1 },
-  mes: { flex: 1, textAlign: 'center' },
-  passo: { width: 48, height: 48, alignItems: 'center', justifyContent: 'center' },
   lista: { paddingHorizontal: 16, paddingBottom: 16 },
   dia: { marginTop: 12, marginBottom: 6 },
   vazio: { paddingVertical: 48, alignItems: 'center', gap: 12, textAlign: 'center' },
-  rodape: { padding: 12, borderTopWidth: 1 },
+  rodape: { padding: 12, borderTopWidth: 1, flexDirection: 'row', gap: 8 },
 })

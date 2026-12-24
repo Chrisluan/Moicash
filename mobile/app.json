@@ -27,7 +27,16 @@
       "expo-router",
       ["expo-sqlite", { "useSQLCipher": true }],
       "expo-secure-store",
-      "expo-system-ui"
+      "expo-system-ui",
+      "expo-background-task",
+      [
+        "expo-image-picker",
+        {
+          "cameraPermission": "Usar a câmera para fotografar comprovantes",
+          "photosPermission": false,
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }

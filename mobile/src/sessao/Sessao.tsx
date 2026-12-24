@@ -5,19 +5,12 @@ import { createContext, type ReactNode, useCallback, useContext, useEffect, useM
 import { AppState } from 'react-native'
 import { abrirBanco, apagarBanco } from '@/dados/abrir'
 import { sincronizar } from '@/dados/sincronizar'
-import { chamar, criarCliente, ErroApi, type Esquemas, type Pedir } from '@/lib/api'
-import { cofre } from '@/sessao/cofre'
+import { limparAbertos } from '@/features/anexos/arquivos'
+import { chamar, ErroApi, type Esquemas, type Pedir } from '@/lib/api'
+import { apagarSalva, clienteDe, gravarSalva, lerSalva, type Salva } from '@/sessao/guardada'
 import { criarMotor, type EstadoSincronia } from '@/sessao/motor'
+import { agendar, assumirSincronia, desagendar } from '@/sessao/segundoPlano'
 
-type Salva = {
-  servidor: string
-  email: string
-  usuarioId: string
-  tenantId: string
-  nomeEspaco: string
-  guardados: string[]
-  refresh: string
-}
 type Aberta = { salva: Salva; banco: SQLiteDatabase; pedir: Pedir }
 type Entrada = { servidor: string; email: string; senha: string; codigoMfa?: string }
 type Motor = ReturnType<typeof criarMotor>
@@ -34,7 +27,6 @@ type Contexto = {
   sair: () => Promise<void>
 }
 
-const NOME_SESSAO = 'moicash.sessao'
 const parada: EstadoSincronia = { sincronizando: false, erro: null }
 const ContextoSessao = createContext<Contexto | null>(null)
 
@@ -56,18 +48,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   const abrir = useCallback(
     async (salva: Salva, acesso?: string) => {
-      await cofre.gravar(NOME_SESSAO, JSON.stringify(salva))
-      const pedir = criarCliente(
-        {
-          servidor: salva.servidor,
-          refresh: salva.refresh,
-          aoRenovar: (refresh) => {
-            salva.refresh = refresh
-            return cofre.gravar(NOME_SESSAO, JSON.stringify(salva))
-          },
-        },
-        acesso,
-      )
+      await gravarSalva(salva)
+      const pedir = clienteDe(salva, acesso)
       const banco = await abrirBanco(salva.usuarioId, salva.tenantId)
       setSincronia(parada)
       motor.current = criarMotor(
@@ -77,7 +59,8 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       consultas.clear()
       setFalha(null)
       setAberta({ salva, banco, pedir })
-      motor.current.rodar()
+      void motor.current.rodar()
+      await agendar().catch(() => undefined)
     },
     [consultas],
   )
@@ -90,8 +73,10 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     const restaurar = async () => {
-      const texto = await cofre.ler(NOME_SESSAO)
-      if (texto) await abrir(JSON.parse(texto) as Salva)
+      await assumirSincronia(async () => motor.current?.rodar())
+      limparAbertos()
+      const salva = await lerSalva()
+      if (salva) await abrir(salva)
     }
     restaurar()
       .catch(setFalha)
@@ -99,7 +84,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
   }, [abrir])
 
   useEffect(() => {
-    const rodar = () => motor.current?.rodar()
+    const rodar = () => void motor.current?.rodar()
     const primeiroPlano = AppState.addEventListener('change', (estado) => estado === 'active' && rodar())
     const rede = addNetworkStateListener(({ isConnected }) => isConnected && rodar())
     return () => {
@@ -115,7 +100,7 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
       aberta,
       sincronia,
       precisaEntrar: sincronia.erro instanceof ErroApi && sincronia.erro.status === 401,
-      sincronizarAgora: () => motor.current?.rodar(),
+      sincronizarAgora: () => void motor.current?.rodar(),
       entrar: async ({ servidor, ...credenciais }) => {
         const tokens = await chamar<Esquemas['TokensMobile']>(`${servidor}/api/auth/mobile/entrar`, 'POST', credenciais)
         const perfil = await chamar<Esquemas['Perfil']>(`${servidor}/api/eu`, 'GET', undefined, tokens.accessToken)
@@ -150,7 +135,9 @@ export function ProvedorSessao({ children }: { children: ReactNode }) {
           await aberta.banco.closeAsync()
           for (const tenantId of aberta.salva.guardados) await apagarBanco(aberta.salva.usuarioId, tenantId)
         }
-        await cofre.apagar(NOME_SESSAO)
+        await apagarSalva()
+        limparAbertos()
+        await desagendar().catch(() => undefined)
         consultas.clear()
         setFalha(null)
       },

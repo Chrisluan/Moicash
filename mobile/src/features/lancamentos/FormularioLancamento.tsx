@@ -7,7 +7,9 @@ import { Confirmacao } from '@/componentes/Confirmacao'
 import { Segmentos } from '@/componentes/Segmentos'
 import { type Opcao, Seletor } from '@/componentes/Seletor'
 import { Texto } from '@/componentes/Texto'
+import type { Arquivo } from '@/dados/anexos'
 import { excluirLancamento, type Lancamento, salvarLancamento } from '@/dados/lancamentos'
+import { AnexosDoLancamento, AnexosNovos } from '@/features/anexos/CampoAnexos'
 import { dadosDe, opcoesRepetir, opcoesTipo, type Tipo, validar, type Valores, valoresDe } from '@/features/lancamentos/formulario'
 import { type useCadastros, useGravar } from '@/features/lancamentos/useDados'
 import type { Esquemas } from '@/lib/api'
@@ -22,7 +24,8 @@ export function FormularioLancamento({ lancamento, cadastros, aoTerminar }: Prop
   const [valores, setValores] = useState(() => valoresDe(lancamento, (ativas.find((conta) => conta.tipo === 'corrente') ?? ativas[0])?.id ?? ''))
   const [tentou, setTentou] = useState(false)
   const [excluindo, setExcluindo] = useState(false)
-  const salvar = useGravar<Valores>((banco, dados) => salvarLancamento(banco, dadosDe(dados, lancamento), lancamento), aoTerminar)
+  const [arquivos, setArquivos] = useState<Arquivo[]>([])
+  const salvar = useGravar<Valores>((banco, dados) => salvarLancamento(banco, dadosDe(dados, lancamento), lancamento, arquivos), aoTerminar)
   const excluir = useGravar((banco) => excluirLancamento(banco, lancamento!.id), aoTerminar)
 
   const mudar = (mudancas: Partial<Valores>) => setValores((atuais) => ({ ...atuais, ...mudancas }))
@@ -133,6 +136,7 @@ export function FormularioLancamento({ lancamento, cadastros, aoTerminar }: Prop
         maxLength={2000}
         erro={erros.observacao}
       />
+      {lancamento ? <AnexosDoLancamento lancamento={lancamento} /> : <AnexosNovos arquivos={arquivos} aoMudar={setArquivos} />}
       {falha && (
         <Texto cor="erro" accessibilityRole="alert">
           {falha.message}

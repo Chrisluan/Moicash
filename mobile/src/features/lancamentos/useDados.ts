@@ -1,4 +1,5 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
+import { listarAnexosParaEnviar } from '@/dados/anexos'
 import type { Banco } from '@/dados/banco'
 import { buscarLancamento, lerEstado, listarCadastro, listarPendencias, listarPeriodo } from '@/dados/lancamentos'
 import type { Esquemas } from '@/lib/api'
@@ -19,6 +20,11 @@ export function useLancamento(id: string | undefined) {
 export function usePendencias() {
   const { banco } = useAberta()
   return useQuery({ queryKey: ['pendencias'], queryFn: () => listarPendencias(banco) })
+}
+
+export function useAnexosParaEnviar() {
+  const { banco } = useAberta()
+  return useQuery({ queryKey: ['anexos-para-enviar'], queryFn: () => listarAnexosParaEnviar(banco) })
 }
 
 export function useEstado() {

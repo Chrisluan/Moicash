@@ -26,8 +26,11 @@ type Alteracao = { entidade: string; id: string; acao: Acao; dados: unknown; loc
 
 const LOTE = 50
 
-export function alterar(banco: Banco, alteracao: Alteracao) {
-  return transacao(banco, () => enfileirar(banco, alteracao))
+export function alterar(banco: Banco, alteracao: Alteracao, junto?: () => Promise<void>) {
+  return transacao(banco, async () => {
+    await enfileirar(banco, alteracao)
+    await junto?.()
+  })
 }
 
 export function descartar(banco: Banco, entidade: string, id: string) {
@@ -51,6 +54,8 @@ export function manterMinha(banco: Banco, entidade: string, id: string) {
     await banco.runAsync('DELETE FROM registro WHERE entidade = ? AND id = ?', [entidade, id])
     if (operacao.acao === 'excluir' || !registro.dados) return
     const novo = novoId()
+    await banco.runAsync('UPDATE anexo SET lancamento_id = ? WHERE lancamento_id = ?', [novo, id])
+    await banco.runAsync('UPDATE pergunta SET lancamento_id = ? WHERE lancamento_id = ?', [novo, id])
     await gravarLocal(banco, entidade, novo, { ...JSON.parse(registro.dados), id: novo })
     await inserir(banco, { ...operacao, id: novo, acao: 'criar', rev_base: null })
   })

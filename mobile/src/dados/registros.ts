@@ -42,5 +42,12 @@ export async function mostrarServidor(banco: Banco, entidade: string, id: string
   if (aberta) return
   const atual = await lerRegistro(banco, entidade, id)
   if (atual?.servidor) await gravarLocal(banco, entidade, id, JSON.parse(atual.servidor))
-  else await banco.runAsync('DELETE FROM registro WHERE entidade = ? AND id = ?', [entidade, id])
+  else await apagar(banco, entidade, id)
+}
+
+async function apagar(banco: Banco, entidade: string, id: string) {
+  await banco.runAsync('DELETE FROM registro WHERE entidade = ? AND id = ?', [entidade, id])
+  if (entidade !== 'lancamento') return
+  await banco.runAsync('DELETE FROM anexo WHERE lancamento_id = ?', [id])
+  await banco.runAsync('DELETE FROM pergunta WHERE lancamento_id = ?', [id])
 }

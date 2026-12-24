@@ -58,7 +58,7 @@ export default function Conta() {
         titulo={naoEnviados > 0 ? 'Sair e perder o que não foi enviado?' : 'Sair deste aparelho?'}
         descricao={
           naoEnviados > 0
-            ? `${naoEnviados} ${naoEnviados === 1 ? 'lançamento ainda não chegou' : 'lançamentos ainda não chegaram'} ao servidor e ${naoEnviados === 1 ? 'será apagado' : 'serão apagados'} daqui.`
+            ? `${naoEnviados} ${naoEnviados === 1 ? 'item ainda não chegou' : 'itens ainda não chegaram'} ao servidor e ${naoEnviados === 1 ? 'será apagado' : 'serão apagados'} daqui.`
             : 'Os dados são apagados deste aparelho e continuam no servidor.'
         }
         confirmar="Sair"
