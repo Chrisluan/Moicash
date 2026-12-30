@@ -57,7 +57,7 @@ function cadastrar(...cartoes: unknown[]) {
 
 test('lista mostra fatura atual e limite disponível', async () => {
   cadastrar(cartao)
-  responder('GET /api/cartoes/faturas', { corpo: [cartao.situacao.faturaAtual] })
+  responder('GET /api/cartoes/faturas', { corpo: [fatura] })
   abrir('/cartoes')
   const linha = await screen.findByRole('link', { name: /Roxo/ })
   expect(linha).toHaveTextContent(moeda(10000))
