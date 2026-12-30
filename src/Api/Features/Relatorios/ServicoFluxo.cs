@@ -71,6 +71,25 @@ public sealed class ServicoFluxo(
         return new FluxoDiario(valida, hoje, minimo, inicial, saldo, dias);
     }
 
+    /// <summary>Saldo previsto no fim de cada dia, de hoje até a data, e a reserva mínima das contas.</summary>
+    internal async Task<(List<long> Saldos, long ReservaCentavos)> ProjetarCaixaAsync(
+        DateOnly hoje,
+        DateOnly ate,
+        List<Guid> contas,
+        CancellationToken cancelamento)
+    {
+        var saldo = await SaldoAntesAsync(hoje, contas, cancelamento);
+        var porDia = (await SomarAsync(new Periodo(hoje, ate), contas, cancelamento)).ToLookup(s => s.Data, s => s.Total);
+        var saldos = new List<long>();
+        for (var dia = hoje; dia <= ate; dia = dia.AddDays(1))
+        {
+            saldo += porDia[dia].Sum();
+            saldos.Add(saldo);
+        }
+
+        return (saldos, await MinimoAsync(hoje, contas, cancelamento));
+    }
+
     private async Task<long> MinimoAsync(DateOnly hoje, List<Guid> contas, CancellationToken cancelamento)
     {
         var observado = new Periodo(hoje.AddDays(-DiasObservados), hoje.AddDays(-1));

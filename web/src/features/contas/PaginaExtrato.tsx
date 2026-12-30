@@ -14,6 +14,7 @@ import { NavegadorMes } from '@/componentes/NavegadorMes'
 import { useFiltros } from '@/componentes/useFiltros'
 import { useCadastro } from '@/features/cadastros/recursos'
 import { usePodeEditar } from '@/features/conta/useAcesso'
+import { useSaldos } from '@/features/contas/useSaldos'
 import { SeloStatus } from '@/features/lancamentos/SeloStatus'
 import { useAcaoLancamento, useReordenar } from '@/features/lancamentos/useLancamentos'
 import { PaginaNaoEncontrada } from '@/layout/PaginaNaoEncontrada'
@@ -69,10 +70,13 @@ function Linhas({ contaId, moeda, mes }: { contaId: string; moeda: string; mes: 
   const inicial = data.pages[0]
   return (
     <>
-      <p className="flex flex-wrap justify-between gap-2 rounded-xl border p-4 text-sm">
-        <span className="text-muted-foreground">Saldo anterior</span>
-        <span className="font-medium tabular-nums">{formatarMoeda(inicial.saldoAnteriorConfirmadoCentavos, moeda)}</span>
-      </p>
+      <div className="flex flex-col gap-2 rounded-xl border p-4 text-sm">
+        <p className="flex flex-wrap justify-between gap-2">
+          <span className="text-muted-foreground">Saldo anterior</span>
+          <span className="font-medium tabular-nums">{formatarMoeda(inicial.saldoAnteriorConfirmadoCentavos, moeda)}</span>
+        </p>
+        <PrevisaoDoMes contaId={contaId} moeda={moeda} ate={ate} />
+      </div>
       {linhas.length === 0 ? (
         <Vazio titulo="Sem movimento" descricao="Não há lançamentos desta conta neste mês." />
       ) : (
@@ -96,6 +100,18 @@ function Linhas({ contaId, moeda, mes }: { contaId: string; moeda: string; mes: 
         </Button>
       )}
     </>
+  )
+}
+
+function PrevisaoDoMes({ contaId, moeda, ate }: { contaId: string; moeda: string; ate: string }) {
+  const { data } = useSaldos(ate)
+  const saldo = data?.contas.find((outra) => outra.contaId === contaId)
+  if (!saldo) return null
+  return (
+    <p className="flex flex-wrap justify-between gap-2">
+      <span className="text-muted-foreground">Previsto em {formatarData(ate)}</span>
+      <span className="font-medium tabular-nums">{formatarMoeda(saldo.projetadoCentavos, moeda)}</span>
+    </p>
   )
 }
 

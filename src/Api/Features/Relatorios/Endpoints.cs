@@ -36,6 +36,11 @@ public static class Endpoints
             ServicoFluxo servico,
             CancellationToken cancelamento) =>
             TypedResults.Ok(await servico.CalcularPorDiaAsync(de, ate, moeda ?? Conta.MoedaPadrao, cancelamento)));
+        grupo.MapGet("/posso-comprar", async (
+            [AsParameters] ConsultaSimulacao consulta,
+            ServicoSimulacao servico,
+            CancellationToken cancelamento) =>
+            TypedResults.Ok(await servico.SimularAsync(consulta, cancelamento)));
         grupo.MapGet("/balanco", async (
             DateOnly data,
             string? moeda,

@@ -6445,6 +6445,64 @@
         }
       }
     },
+    "/api/relatorios/posso-comprar": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "ContaId",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          {
+            "name": "ValorCentavos",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int64"
+            }
+          },
+          {
+            "name": "Data",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "Parcelas",
+            "in": "query",
+            "schema": {
+              "maximum": 48,
+              "minimum": 1,
+              "type": "integer",
+              "format": "int32",
+              "default": 1
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResultadoSimulacao"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/relatorios/balanco": {
       "get": {
         "tags": [
@@ -11407,6 +11465,38 @@
           }
         }
       },
+      "MesSimulado": {
+        "required": [
+          "mes",
+          "parcelasCentavos",
+          "saldoSemCentavos",
+          "saldoComCentavos",
+          "menorSaldoComCentavos"
+        ],
+        "type": "object",
+        "properties": {
+          "mes": {
+            "type": "string",
+            "format": "date"
+          },
+          "parcelasCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoSemCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "saldoComCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "menorSaldoComCentavos": {
+            "type": "integer",
+            "format": "int64"
+          }
+        }
+      },
       "MetaResumo": {
         "required": [
           "id",
@@ -11561,6 +11651,18 @@
             "format": "int64"
           }
         }
+      },
+      "MotivoSimulacao": {
+        "enum": [
+          "ficaNegativo",
+          "jaFicaNegativo",
+          "limiteInsuficiente",
+          "abaixoDaReserva",
+          "contaSemSaldo",
+          "semHistorico",
+          "parcelasAlemDaPrevisao",
+          "cartaoSemContaDePagamento"
+        ]
       },
       "Mudanca": {
         "required": [
@@ -13073,6 +13175,73 @@
           }
         }
       },
+      "ResultadoSimulacao": {
+        "required": [
+          "veredito",
+          "motivos",
+          "moeda",
+          "reservaCentavos",
+          "maximoCentavos",
+          "aPartirDe",
+          "menorSaldoSemCentavos",
+          "menorSaldoComCentavos",
+          "dataMenorSaldo",
+          "ate",
+          "meses"
+        ],
+        "type": "object",
+        "properties": {
+          "veredito": {
+            "$ref": "#/components/schemas/Veredito"
+          },
+          "motivos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MotivoSimulacao"
+            }
+          },
+          "moeda": {
+            "type": "string"
+          },
+          "reservaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "maximoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "aPartirDe": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "menorSaldoSemCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "menorSaldoComCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dataMenorSaldo": {
+            "type": "string",
+            "format": "date"
+          },
+          "ate": {
+            "type": "string",
+            "format": "date"
+          },
+          "meses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MesSimulado"
+            }
+          }
+        }
+      },
       "ResultadoSync": {
         "required": [
           "opId",
@@ -13681,6 +13850,13 @@
             "format": "int32"
           }
         }
+      },
+      "Veredito": {
+        "enum": [
+          "pode",
+          "atencao",
+          "naoPode"
+        ]
       }
     }
   },

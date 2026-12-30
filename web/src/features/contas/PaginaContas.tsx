@@ -13,6 +13,8 @@ import {
 } from '@/components/ui/dropdown-menu'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { JanelaEdicao } from '@/componentes/JanelaEdicao'
+import { NavegadorMes } from '@/componentes/NavegadorMes'
+import { useFiltros } from '@/componentes/useFiltros'
 import { type Resumo, useCadastro, useExcluir } from '@/features/cadastros/recursos'
 import { Cotacoes } from '@/features/cambios/Cotacoes'
 import { usePodeEditar } from '@/features/conta/useAcesso'
@@ -21,29 +23,33 @@ import { opcoesTipoConta } from '@/features/contas/tipos'
 import { useSaldos } from '@/features/contas/useSaldos'
 import { FechamentoCaixa } from '@/features/fechamento/FechamentoCaixa'
 import { mensagemDe } from '@/lib/api'
-import { formatarData, formatarMoeda } from '@/lib/formatos'
+import { deslocarMes, formatarComSinal, formatarData, formatarMoeda, hojeIso, limitesDoMes } from '@/lib/formatos'
 
 type Janela = { conta?: Resumo<'contas'> }
 
 export function PaginaContas() {
   const [janela, setJanela] = useState<Janela>()
   const podeEditar = usePodeEditar('cadastros')
+  const { mes, mudar } = useFiltros()
   const fechar = () => setJanela(undefined)
 
   return (
     <>
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h1 className="text-2xl font-semibold tracking-tight">Contas</h1>
-        {podeEditar && (
-          <Button variant="outline" onClick={() => setJanela({})}>
-            <PlusIcon />
-            Adicionar conta
-          </Button>
-        )}
+        <div className="flex flex-wrap items-center gap-2">
+          <NavegadorMes mes={mes} aoMudar={(novo) => mudar('mes', novo)} />
+          {podeEditar && (
+            <Button variant="outline" onClick={() => setJanela({})}>
+              <PlusIcon />
+              Adicionar conta
+            </Button>
+          )}
+        </div>
       </div>
-      <Totais />
+      <Totais mes={mes} />
       <FechamentoCaixa />
-      <Lista podeEditar={podeEditar} aoEditar={(conta) => setJanela({ conta })} />
+      <Lista mes={mes} podeEditar={podeEditar} aoEditar={(conta) => setJanela({ conta })} />
       <JanelaEdicao
         aberta={janela !== undefined}
         aoMudar={fechar}
@@ -56,8 +62,16 @@ export function PaginaContas() {
   )
 }
 
-function Totais() {
-  const { data } = useSaldos()
+/** Saldos no fim do mês escolhido e no fim do anterior, para mostrar o resultado do mês. */
+function useSaldosDoMes(mes: string) {
+  const { data } = useSaldos(limitesDoMes(mes).ate)
+  const { data: anterior } = useSaldos(limitesDoMes(deslocarMes(mes, -1)).ate)
+  const encerrado = mes < hojeIso().slice(0, 7)
+  return { data, anterior, encerrado }
+}
+
+function Totais({ mes }: { mes: string }) {
+  const { data, anterior, encerrado } = useSaldosDoMes(mes)
   const { data: contas } = useCadastro('contas')
   if (!data?.totais.length) return null
   const { consolidado } = data
@@ -65,14 +79,26 @@ function Totais() {
   const somaCartao = contas?.some(({ tipo, incluirNoTotal }) => tipo === 'cartao' && incluirNoTotal)
   return (
     <div className="grid gap-4 sm:grid-cols-2">
-      {data.totais.map(({ moeda, confirmadoCentavos, projetadoCentavos }) => (
-        <Card key={moeda}>
-          <CardContent className="grid grid-cols-2 gap-4">
-            <Numero rotulo="Saldo confirmado" valor={formatarMoeda(confirmadoCentavos, moeda)} />
-            <Numero rotulo={`Projetado até ${formatarData(data.ate)}`} valor={formatarMoeda(projetadoCentavos, moeda)} />
-          </CardContent>
-        </Card>
-      ))}
+      {data.totais.map(({ moeda, confirmadoCentavos, projetadoCentavos }) => {
+        const inicio = anterior?.totais.find((total) => total.moeda === moeda)?.projetadoCentavos
+        return (
+          <Card key={moeda}>
+            <CardContent className="grid grid-cols-2 gap-4">
+              <Numero rotulo="Saldo confirmado hoje" valor={formatarMoeda(confirmadoCentavos, moeda)} />
+              <Numero
+                rotulo={encerrado ? `Saldo em ${formatarData(data.ate)}` : `Projetado até ${formatarData(data.ate)}`}
+                valor={formatarMoeda(projetadoCentavos, moeda)}
+              />
+              {inicio !== undefined && (
+                <Numero
+                  rotulo={encerrado ? 'Resultado do mês' : 'Resultado previsto do mês'}
+                  valor={formatarComSinal(projetadoCentavos - inicio, moeda)}
+                />
+              )}
+            </CardContent>
+          </Card>
+        )
+      })}
       {consolidado && (
         <Card className="sm:col-span-2">
           <CardContent className="flex flex-wrap items-center justify-between gap-4">
@@ -103,11 +129,11 @@ function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
   )
 }
 
-type PropriedadesLista = { podeEditar: boolean; aoEditar: (conta: Resumo<'contas'>) => void }
+type PropriedadesLista = { mes: string; podeEditar: boolean; aoEditar: (conta: Resumo<'contas'>) => void }
 
-function Lista({ podeEditar, aoEditar }: PropriedadesLista) {
+function Lista({ mes, podeEditar, aoEditar }: PropriedadesLista) {
   const { data, error, isPending, refetch } = useCadastro('contas')
-  const { data: saldos } = useSaldos()
+  const { data: saldos, anterior, encerrado } = useSaldosDoMes(mes)
   const { mutate: excluir } = useExcluir('contas', () => toast.success('Conta excluída'))
   if (isPending) return <Carregando />
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
@@ -115,13 +141,15 @@ function Lista({ podeEditar, aoEditar }: PropriedadesLista) {
   if (contas.length === 0) return <Vazio titulo="Nenhuma conta" descricao="Cadastre sua primeira conta para começar a lançar." />
 
   const porConta = new Map(saldos?.contas.map((saldo) => [saldo.contaId, saldo]))
+  const noInicio = new Map(anterior?.contas.map((saldo) => [saldo.contaId, saldo.projetadoCentavos]))
   return (
     <ul className="divide-y rounded-xl border">
       {contas.map((conta) => {
         const saldo = porConta.get(conta.id)
+        const inicio = noInicio.get(conta.id)
         return (
           <li key={conta.id} className="flex items-center gap-2 p-3 pl-4">
-            <Link to={`/contas/${conta.id}`} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
+            <Link to={`/contas/${conta.id}?mes=${mes}`} className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
               <div className="min-w-0">
                 <p className="truncate font-medium">{conta.nome}</p>
                 <p className="text-sm text-muted-foreground">
@@ -132,8 +160,13 @@ function Lista({ podeEditar, aoEditar }: PropriedadesLista) {
                 <div className="tabular-nums sm:text-right">
                   <p className="font-medium">{formatarMoeda(saldo.confirmadoCentavos, conta.moeda)}</p>
                   <p className="text-sm text-muted-foreground">
-                    {formatarMoeda(saldo.projetadoCentavos, conta.moeda)} projetado
+                    {formatarMoeda(saldo.projetadoCentavos, conta.moeda)} {encerrado ? 'no fim do mês' : 'projetado'}
                   </p>
+                  {inicio !== undefined && (
+                    <p className="text-sm text-muted-foreground">
+                      {formatarComSinal(saldo.projetadoCentavos - inicio, conta.moeda)} no mês
+                    </p>
+                  )}
                 </div>
               )}
             </Link>

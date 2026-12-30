@@ -100,6 +100,7 @@ public static class Registro
         servicos.AddScoped<NomesCadastros>();
         servicos.AddScoped<ServicoRelatorios>();
         servicos.AddScoped<ServicoFluxo>();
+        servicos.AddScoped<ServicoSimulacao>();
         servicos.AddScoped<ServicoPendencias>();
         servicos.AddScoped<ServicoExportacao>();
         servicos.AddScoped<ServicoPreferencias>();
