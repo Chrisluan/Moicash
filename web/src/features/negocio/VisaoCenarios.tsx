@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { EllipsisVerticalIcon, PlusIcon } from 'lucide-react'
 import { lazy, Suspense, useState } from 'react'
 import { toast } from 'sonner'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Button } from '@/components/ui/button'
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Skeleton } from '@/components/ui/skeleton'
@@ -15,7 +16,7 @@ import { FormularioCenario } from '@/features/negocio/FormularioCenario'
 import { CartaoNumeros } from '@/features/relatorios/Numeros'
 import { TabelaRelatorio } from '@/features/relatorios/TabelaRelatorio'
 import { api, exigir, mensagemDe } from '@/lib/api'
-import { formatarMesCurto, formatarMoeda } from '@/lib/formatos'
+import { formatarMesCurto } from '@/lib/formatos'
 
 type Cenario = Resumo<'cenarios'>
 
@@ -99,10 +100,10 @@ function Projecao({ cenario }: { cenario: Cenario }) {
     <>
       <CartaoNumeros
         numeros={[
-          { rotulo: 'Saldo hoje', valor: formatarMoeda(data.saldoInicialCentavos) },
-          { rotulo: 'Receita média por mês', valor: formatarMoeda(data.receitaMediaCentavos) },
-          { rotulo: 'Despesa média por mês', valor: formatarMoeda(data.despesaMediaCentavos) },
-          { rotulo: 'Saldo em 12 meses', valor: formatarMoeda(meses[meses.length - 1].saldoCentavos) },
+          { rotulo: 'Saldo hoje', valor: <Dinheiro centavos={data.saldoInicialCentavos} /> },
+          { rotulo: 'Receita média por mês', valor: <Dinheiro centavos={data.receitaMediaCentavos} /> },
+          { rotulo: 'Despesa média por mês', valor: <Dinheiro centavos={data.despesaMediaCentavos} /> },
+          { rotulo: 'Saldo em 12 meses', valor: <Dinheiro centavos={meses[meses.length - 1].saldoCentavos} /> },
         ]}
       />
       <Suspense fallback={<Skeleton className="h-64" />}>
@@ -122,7 +123,7 @@ function Projecao({ cenario }: { cenario: Cenario }) {
         linhas={meses.map((mes) => ({
           id: mes.mes,
           titulo: formatarMesCurto(mes.mes),
-          valores: [mes.receitasCentavos, mes.despesasCentavos, mes.saldoCentavos, mes.saldoSemMudancasCentavos].map((valor) => formatarMoeda(valor)),
+          valores: [mes.receitasCentavos, mes.despesasCentavos, mes.saldoCentavos, mes.saldoSemMudancasCentavos].map((valor, coluna) => <Dinheiro key={coluna} centavos={valor} />),
         }))}
       />
     </>

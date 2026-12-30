@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { CircleAlertIcon, CircleCheckIcon, CircleXIcon, type LucideIcon } from 'lucide-react'
 import { type FormEvent, useId, useState } from 'react'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -134,7 +135,6 @@ function Parecer({ resultado }: { resultado: Resultado }) {
     resultado
   const { titulo, Icone, cor } = vereditos[veredito]
   const textos = motivosDe(resultado)
-  const formatar = (valor: number) => formatarMoeda(valor, moeda)
 
   return (
     <section aria-label="Resultado" className="flex flex-col gap-4">
@@ -152,9 +152,9 @@ function Parecer({ resultado }: { resultado: Resultado }) {
           {aPartirDe && <p className="text-sm font-medium">Pela previsão, a partir de {formatarData(aPartirDe)} já daria.</p>}
           <ListaNumeros
             numeros={[
-              { rotulo: 'Cabe nessas condições até', valor: formatar(maximoCentavos) },
-              { rotulo: 'Menor saldo com a compra', valor: formatar(menorSaldoComCentavos) },
-              { rotulo: 'Menor saldo sem a compra', valor: formatar(menorSaldoSemCentavos) },
+              { rotulo: 'Cabe nessas condições até', valor: <Dinheiro centavos={maximoCentavos} moeda={moeda} /> },
+              { rotulo: 'Menor saldo com a compra', valor: <Dinheiro centavos={menorSaldoComCentavos} moeda={moeda} /> },
+              { rotulo: 'Menor saldo sem a compra', valor: <Dinheiro centavos={menorSaldoSemCentavos} moeda={moeda} /> },
             ]}
           />
         </CardContent>
@@ -173,13 +173,14 @@ function Parecer({ resultado }: { resultado: Resultado }) {
             {meses.map((mes) => (
               <TableRow key={mes.mes}>
                 <TableCell className="first-letter:uppercase">{formatarMes(mes.mes.slice(0, 7))}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatar(mes.parcelasCentavos)}</TableCell>
-                <TableCell className="text-right tabular-nums">{formatar(mes.saldoSemCentavos)}</TableCell>
-                <TableCell
-                  className="text-right font-medium tabular-nums"
-                  style={mes.menorSaldoComCentavos < 0 ? { color: 'var(--saldo-ruim)' } : undefined}
-                >
-                  {formatar(mes.saldoComCentavos)}
+                <TableCell className="text-right tabular-nums">
+                  <Dinheiro centavos={mes.parcelasCentavos} moeda={moeda} saida />
+                </TableCell>
+                <TableCell className="text-right tabular-nums">
+                  <Dinheiro centavos={mes.saldoSemCentavos} moeda={moeda} />
+                </TableCell>
+                <TableCell className="text-right font-medium tabular-nums">
+                  <Dinheiro centavos={mes.saldoComCentavos} moeda={moeda} />
                 </TableCell>
               </TableRow>
             ))}

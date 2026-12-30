@@ -1,9 +1,10 @@
 import { useId } from 'react'
 import { Area, AreaChart, CartesianGrid, ReferenceLine, XAxis, YAxis } from 'recharts'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from '@/components/ui/chart'
 import { coresFaixa, faixaDoSaldo, trechosDoSaldo } from '@/features/relatorios/faixasSaldo'
 import type { Esquemas } from '@/lib/api'
-import { formatarCompacto, formatarComSinal, formatarData, formatarDiaMes, formatarMoeda } from '@/lib/formatos'
+import { formatarCompacto, formatarData, formatarDiaMes } from '@/lib/formatos'
 
 const rotulos: Record<string, string> = { saldoCentavos: 'Saldo' }
 
@@ -44,9 +45,13 @@ export default function GraficoSaldoDiario({ fluxo, descricao }: { fluxo: Esquem
               formatter={(valor, nome, { payload }) => (
                 <span className="grid w-full grid-cols-2 gap-x-4 gap-y-1">
                   <span className="text-muted-foreground">{rotulos[String(nome)]}</span>
-                  <span className="text-right font-medium tabular-nums">{formatarMoeda(Number(valor), moeda)}</span>
+                  <span className="text-right font-medium tabular-nums">
+                    <Dinheiro centavos={Number(valor)} moeda={moeda} />
+                  </span>
                   <span className="text-muted-foreground">No dia</span>
-                  <span className="text-right tabular-nums">{formatarComSinal(payload.movimentoCentavos, moeda)}</span>
+                  <span className="text-right tabular-nums">
+                    <Dinheiro centavos={payload.movimentoCentavos} moeda={moeda} comSinal />
+                  </span>
                 </span>
               )}
             />

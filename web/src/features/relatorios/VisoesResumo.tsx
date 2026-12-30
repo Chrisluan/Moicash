@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { JanelaEdicao } from '@/componentes/JanelaEdicao'
 import { GraficoReceitasDespesas } from '@/features/relatorios/GraficosMensais'
@@ -7,7 +8,7 @@ import { CartaoNumeros } from '@/features/relatorios/Numeros'
 import { TabelaRelatorio } from '@/features/relatorios/TabelaRelatorio'
 import { type Consulta, useResumo } from '@/features/relatorios/useRelatorios'
 import type { Esquemas } from '@/lib/api'
-import { formatarMesCurto, formatarMoeda } from '@/lib/formatos'
+import { formatarMesCurto } from '@/lib/formatos'
 
 type Grupo = Esquemas['GrupoResumo']
 
@@ -19,7 +20,7 @@ export function VisaoResumo({ consulta, porMes }: { consulta: Consulta; porMes: 
   if (data.grupos.length === 0) return <Vazio titulo="Sem movimento" descricao="Não há receitas nem despesas neste período." />
 
   const { grupos, meses, moeda, receitasCentavos, despesasCentavos, resultadoCentavos } = data
-  const formatar = (valor: number) => formatarMoeda(valor, moeda)
+  const formatar = (valor: number) => <Dinheiro centavos={valor} moeda={moeda} />
   const valoresDe = (grupo: Grupo) =>
     porMes
       ? [...grupo.porMesCentavos, grupo.resultadoCentavos]

@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useParams } from 'react-router'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -15,7 +16,7 @@ import { type Fatura, useFatura, useReabrir } from '@/features/cartoes/useFatura
 import { usePodeEditar } from '@/features/conta/useAcesso'
 import { ListaLancamentos } from '@/features/lancamentos/ListaLancamentos'
 import { PaginaNaoEncontrada } from '@/layout/PaginaNaoEncontrada'
-import { formatarData, formatarMoeda, hojeIso } from '@/lib/formatos'
+import { formatarData, hojeIso } from '@/lib/formatos'
 
 export function PaginaCartao() {
   const { id } = useParams()
@@ -64,12 +65,12 @@ function FaturaDoMes({ cartao, competencia }: PropriedadesFatura) {
 
 function Resumido({ fatura, moeda }: { fatura: Fatura; moeda: string }) {
   const numeros = [
-    { rotulo: 'Saldo anterior', valor: fatura.saldoAnteriorCentavos },
-    { rotulo: 'Compras', valor: fatura.lancadoCentavos },
-    { rotulo: 'Total', valor: fatura.totalCentavos },
-    { rotulo: 'Pago', valor: fatura.pagoCentavos },
-    { rotulo: 'Pagamento agendado', valor: fatura.agendadoCentavos },
-    { rotulo: 'Falta pagar', valor: fatura.restanteCentavos },
+    { rotulo: 'Saldo anterior', valor: fatura.saldoAnteriorCentavos, saida: true },
+    { rotulo: 'Compras', valor: fatura.lancadoCentavos, saida: true },
+    { rotulo: 'Total', valor: fatura.totalCentavos, saida: true },
+    { rotulo: 'Pago', valor: fatura.pagoCentavos, saida: false },
+    { rotulo: 'Pagamento agendado', valor: fatura.agendadoCentavos, saida: false },
+    { rotulo: 'Falta pagar', valor: fatura.restanteCentavos, saida: true },
   ]
   return (
     <Card>
@@ -81,10 +82,12 @@ function Resumido({ fatura, moeda }: { fatura: Fatura; moeda: string }) {
           Fecha em {formatarData(fatura.fechamento)} e vence em {formatarData(fatura.vencimento)}
         </p>
         <dl className="grid grid-cols-2 gap-4 sm:grid-cols-3">
-          {numeros.map(({ rotulo, valor }) => (
+          {numeros.map(({ rotulo, valor, saida }) => (
             <div key={rotulo} className="min-w-0">
               <dt className="text-sm text-muted-foreground">{rotulo}</dt>
-              <dd className="text-lg font-semibold tabular-nums">{formatarMoeda(valor, moeda)}</dd>
+              <dd className="text-lg font-semibold tabular-nums">
+                <Dinheiro centavos={valor} moeda={moeda} saida={saida} />
+              </dd>
             </div>
           ))}
         </dl>

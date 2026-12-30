@@ -1,10 +1,11 @@
+import { type ReactNode } from 'react'
 import { Button } from '@/components/ui/button'
 import { Table, TableBody, TableCell, TableFooter, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { useIsMobile } from '@/hooks/use-mobile'
 
-export type Linha = { id: string; titulo: string; detalhe?: string; valores: string[]; aoAbrir?: () => void }
+export type Linha = { id: string; titulo: string; detalhe?: string; valores: ReactNode[]; aoAbrir?: () => void }
 
-type Propriedades = { colunas: [string, ...string[]]; linhas: Linha[]; total?: string[] }
+type Propriedades = { colunas: [string, ...string[]]; linhas: Linha[]; total?: ReactNode[] }
 
 export function TabelaRelatorio({ colunas: [primeira, ...demais], linhas, total }: Propriedades) {
   const celular = useIsMobile()
@@ -80,7 +81,7 @@ function Titulo({ linha: { titulo, detalhe, aoAbrir } }: { linha: Linha }) {
   )
 }
 
-function Valores({ valores, colunas }: { valores: string[]; colunas: string[] }) {
+function Valores({ valores, colunas }: { valores: ReactNode[]; colunas: string[] }) {
   return valores.map((valor, indice) => (
     <TableCell key={colunas[indice]} className="text-right tabular-nums last:pr-4">
       {valor}

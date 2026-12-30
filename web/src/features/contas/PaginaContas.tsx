@@ -1,7 +1,8 @@
 import { EllipsisVerticalIcon, PlusIcon } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card'
@@ -23,7 +24,7 @@ import { opcoesTipoConta } from '@/features/contas/tipos'
 import { useSaldos } from '@/features/contas/useSaldos'
 import { FechamentoCaixa } from '@/features/fechamento/FechamentoCaixa'
 import { mensagemDe } from '@/lib/api'
-import { deslocarMes, formatarComSinal, formatarData, formatarMoeda, hojeIso, limitesDoMes } from '@/lib/formatos'
+import { deslocarMes, formatarComSinal, formatarData, formatarMoeda, hojeIso, limitesDoMes, corDoValor } from '@/lib/formatos'
 
 type Janela = { conta?: Resumo<'contas'> }
 
@@ -84,15 +85,15 @@ function Totais({ mes }: { mes: string }) {
         return (
           <Card key={moeda}>
             <CardContent className="grid grid-cols-2 gap-4">
-              <Numero rotulo="Saldo confirmado hoje" valor={formatarMoeda(confirmadoCentavos, moeda)} />
+              <Numero rotulo="Saldo confirmado hoje" valor={<Dinheiro centavos={confirmadoCentavos} moeda={moeda} />} />
               <Numero
                 rotulo={encerrado ? `Saldo em ${formatarData(data.ate)}` : `Projetado até ${formatarData(data.ate)}`}
-                valor={formatarMoeda(projetadoCentavos, moeda)}
+                valor={<Dinheiro centavos={projetadoCentavos} moeda={moeda} />}
               />
               {inicio !== undefined && (
                 <Numero
                   rotulo={encerrado ? 'Resultado do mês' : 'Resultado previsto do mês'}
-                  valor={formatarComSinal(projetadoCentavos - inicio, moeda)}
+                  valor={<Dinheiro centavos={projetadoCentavos - inicio} moeda={moeda} comSinal />}
                 />
               )}
             </CardContent>
@@ -103,8 +104,8 @@ function Totais({ mes }: { mes: string }) {
         <Card className="sm:col-span-2">
           <CardContent className="flex flex-wrap items-center justify-between gap-4">
             <div className="grid min-w-full flex-1 grid-cols-2 gap-4 sm:min-w-0">
-              <Numero rotulo="Tudo em reais" valor={formatarMoeda(consolidado.confirmadoCentavos)} />
-              <Numero rotulo="Projetado em reais" valor={formatarMoeda(consolidado.projetadoCentavos)} />
+              <Numero rotulo="Tudo em reais" valor={<Dinheiro centavos={consolidado.confirmadoCentavos} />} />
+              <Numero rotulo="Projetado em reais" valor={<Dinheiro centavos={consolidado.projetadoCentavos} />} />
             </div>
             <Cotacoes moedas={estrangeiras} />
             {consolidado.semCotacao.length > 0 && (
@@ -120,7 +121,7 @@ function Totais({ mes }: { mes: string }) {
   )
 }
 
-function Numero({ rotulo, valor }: { rotulo: string; valor: string }) {
+function Numero({ rotulo, valor }: { rotulo: string; valor: ReactNode }) {
   return (
     <div className="min-w-0">
       <p className="text-sm text-muted-foreground">{rotulo}</p>
@@ -158,12 +159,14 @@ function Lista({ mes, podeEditar, aoEditar }: PropriedadesLista) {
               </div>
               {saldo && (
                 <div className="tabular-nums sm:text-right">
-                  <p className="font-medium">{formatarMoeda(saldo.confirmadoCentavos, conta.moeda)}</p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="font-medium">
+                    <Dinheiro centavos={saldo.confirmadoCentavos} moeda={conta.moeda} />
+                  </p>
+                  <p className={`text-sm ${corDoValor(saldo.projetadoCentavos) || 'text-muted-foreground'}`}>
                     {formatarMoeda(saldo.projetadoCentavos, conta.moeda)} {encerrado ? 'no fim do mês' : 'projetado'}
                   </p>
                   {inicio !== undefined && (
-                    <p className="text-sm text-muted-foreground">
+                    <p className={`text-sm ${corDoValor(saldo.projetadoCentavos - inicio) || 'text-muted-foreground'}`}>
                       {formatarComSinal(saldo.projetadoCentavos - inicio, conta.moeda)} no mês
                     </p>
                   )}

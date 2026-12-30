@@ -43,10 +43,10 @@ export function useFluxo({ De: de, Ate: ate, Moeda: moeda }: Consulta) {
   })
 }
 
-export function useFluxoDiario({ De: de, Ate: ate, Moeda: moeda }: Consulta) {
+export function useFluxoDiario({ De: de, Ate: ate, Moeda: moeda }: Consulta, contas?: string[]) {
   return useQuery({
-    queryKey: ['relatorio', 'fluxo-diario', de, ate, moeda],
-    queryFn: ({ signal }) => exigir(api.GET('/api/relatorios/fluxo-diario', { signal, params: { query: { de, ate, moeda } } })),
+    queryKey: ['relatorio', 'fluxo-diario', de, ate, moeda, contas],
+    queryFn: ({ signal }) => exigir(api.GET('/api/relatorios/fluxo-diario', { signal, params: { query: { de, ate, moeda, contas } } })),
     placeholderData: keepPreviousData,
   })
 }

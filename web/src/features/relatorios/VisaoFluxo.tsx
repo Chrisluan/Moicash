@@ -1,16 +1,17 @@
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Carregando, Falha } from '@/componentes/Estados'
 import { GraficoSaldo } from '@/features/relatorios/GraficosMensais'
 import { CartaoNumeros } from '@/features/relatorios/Numeros'
 import { TabelaRelatorio } from '@/features/relatorios/TabelaRelatorio'
 import { type Consulta, useFluxo } from '@/features/relatorios/useRelatorios'
-import { formatarMesCurto, formatarMoeda } from '@/lib/formatos'
+import { formatarMesCurto } from '@/lib/formatos'
 
 export function VisaoFluxo({ consulta }: { consulta: Consulta }) {
   const { data, error, isPending, refetch } = useFluxo(consulta)
   if (isPending) return <Carregando />
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
   const { meses, moeda, saldoInicialCentavos, saldoFinalCentavos } = data
-  const formatar = (valor: number) => formatarMoeda(valor, moeda)
+  const formatar = (valor: number) => <Dinheiro centavos={valor} moeda={moeda} />
 
   return (
     <>

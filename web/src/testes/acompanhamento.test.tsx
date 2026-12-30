@@ -3,10 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { expect, test, vi } from 'vitest'
 import type { Esquemas } from '@/lib/api'
 import { faixaDoSaldo, trechosDoSaldo } from '@/features/relatorios/faixasSaldo'
+import { ListaNumeros } from '@/features/relatorios/Numeros'
 import { numerosPendencias } from '@/features/relatorios/numerosPendencias'
 import { baixar } from '@/lib/baixar'
 import { formatarMoeda, hojeIso } from '@/lib/formatos'
-import { abrir, enviadas, perfil, preferencias, prepararServidor, responder } from '@/testes/apoio'
+import { abrir, enviadas, perfil, preferencias, prepararServidor, responder, renderizar } from '@/testes/apoio'
 
 vi.mock('@/lib/baixar', () => ({ baixar: vi.fn() }))
 vi.setConfig({ testTimeout: 15000 })
@@ -157,7 +158,8 @@ test('o mês escolhido vale para todos os quadros da visão geral', async () => 
 
 test('sem nada a pagar, o zero aparece sem sinal', () => {
   const zerado = { moeda: 'BRL', quantidadeVencidas: 0, quantidadeAVencer: 0, pagarVencidoCentavos: 0, pagarAVencerCentavos: 0, receberVencidoCentavos: 0, receberAVencerCentavos: 0 }
-  expect(numerosPendencias(zerado).map(({ valor }) => valor)).toEqual(Array(4).fill(formatarMoeda(0)))
+  renderizar(<ListaNumeros numeros={numerosPendencias(zerado)} />)
+  expect(screen.getAllByText(moeda(0))).toHaveLength(4)
 })
 
 test('ganhos por categoria separam o já recebido do agendado', async () => {

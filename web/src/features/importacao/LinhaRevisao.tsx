@@ -1,9 +1,10 @@
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Seletor } from '@/componentes/Seletor'
 import { opcoesCategoria } from '@/features/cadastros/opcoes'
 import type { Resumo } from '@/features/cadastros/recursos'
 import type { Decisao, Escolha, Linha } from '@/features/importacao/useImportacao'
-import { formatarComSinal, formatarData } from '@/lib/formatos'
+import { formatarData } from '@/lib/formatos'
 
 const situacoes: Record<Linha['situacao'], { rotulo: string; variante: 'default' | 'secondary' | 'outline' | 'destructive' }> = {
   nova: { rotulo: 'Novo', variante: 'default' },
@@ -42,7 +43,9 @@ export function LinhaRevisao({ decisao, conta, categorias, desativada, aoMudar }
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
           {valorCentavos !== null && (
-            <span className="font-medium whitespace-nowrap tabular-nums">{formatarComSinal(valorCentavos, conta?.moeda)}</span>
+            <span className="font-medium whitespace-nowrap tabular-nums">
+              <Dinheiro centavos={valorCentavos} moeda={conta?.moeda} comSinal />
+            </span>
           )}
           <Badge variant={variante}>{rotulo}</Badge>
         </div>

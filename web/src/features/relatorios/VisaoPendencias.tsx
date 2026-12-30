@@ -1,3 +1,4 @@
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
@@ -6,7 +7,7 @@ import { CartaoNumeros } from '@/features/relatorios/Numeros'
 import { numerosPendencias } from '@/features/relatorios/numerosPendencias'
 import { type Consulta, usePendencias } from '@/features/relatorios/useRelatorios'
 import type { Esquemas } from '@/lib/api'
-import { formatarComSinal, formatarData } from '@/lib/formatos'
+import { formatarData } from '@/lib/formatos'
 
 export function VisaoPendencias({ consulta }: { consulta: Consulta }) {
   const { data, error, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = usePendencias({
@@ -46,7 +47,9 @@ export function ListaPendencias({ itens }: { itens: Esquemas['LinhaPendencia'][]
             </p>
           </div>
           <div className="flex flex-col items-end gap-1">
-            <span className="font-medium whitespace-nowrap tabular-nums">{formatarComSinal(item.valorCentavos, item.moeda)}</span>
+            <span className="font-medium whitespace-nowrap tabular-nums">
+              <Dinheiro centavos={item.valorCentavos} moeda={item.moeda} comSinal />
+            </span>
             {item.vencida && <Badge variant="destructive">Vencida</Badge>}
           </div>
         </li>

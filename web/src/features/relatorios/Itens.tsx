@@ -1,14 +1,17 @@
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Button } from '@/components/ui/button'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { type Consulta, type Grupo, useItens } from '@/features/relatorios/useRelatorios'
-import { formatarComSinal, formatarData } from '@/lib/formatos'
+import { formatarData } from '@/lib/formatos'
 
-export function Itens({ consulta, grupo }: { consulta: Consulta; grupo: Grupo }) {
+type Propriedades = { consulta: Consulta; grupo: Grupo; somente?: 'receita' | 'despesa' }
+
+export function Itens({ consulta, grupo, somente }: Propriedades) {
   const { data, error, isPending, refetch, hasNextPage, fetchNextPage, isFetchingNextPage } = useItens(consulta, grupo)
   if (isPending) return <Carregando />
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
-  const itens = data.pages.flatMap((pagina) => pagina.itens)
-  if (itens.length === 0) return <Vazio titulo="Nenhum lançamento" descricao="Não há itens neste período." />
+  const itens = data.pages.flatMap((pagina) => pagina.itens).filter(({ tipo }) => !somente || tipo === somente)
+  if (itens.length === 0 && !hasNextPage) return <Vazio titulo="Nenhum lançamento" descricao="Não há itens neste período." />
 
   return (
     <div className="flex max-h-[60svh] flex-col gap-4 overflow-y-auto">
@@ -22,7 +25,9 @@ export function Itens({ consulta, grupo }: { consulta: Consulta; grupo: Grupo })
                 {!confirmado && ' · Previsto'}
               </p>
             </div>
-            <span className="font-medium whitespace-nowrap tabular-nums">{formatarComSinal(valorCentavos, consulta.Moeda)}</span>
+            <span className="font-medium whitespace-nowrap tabular-nums">
+              <Dinheiro centavos={valorCentavos} moeda={consulta.Moeda} comSinal />
+            </span>
           </li>
         ))}
       </ul>

@@ -1,6 +1,7 @@
+import { type ReactNode } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 
-type Numero = { rotulo: string; valor: string }
+type Numero = { rotulo: string; valor: ReactNode }
 
 export function ListaNumeros({ numeros }: { numeros: Numero[] }) {
   return (

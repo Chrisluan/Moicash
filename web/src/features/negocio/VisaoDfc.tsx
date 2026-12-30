@@ -1,10 +1,10 @@
 import { useQuery } from '@tanstack/react-query'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Carregando, Falha } from '@/componentes/Estados'
 import type { Intervalo } from '@/features/negocio/PaginaNegocio'
 import { CartaoNumeros } from '@/features/relatorios/Numeros'
 import { api, exigir } from '@/lib/api'
-import { formatarMoeda } from '@/lib/formatos'
 
 export function VisaoDfc({ de, ate }: Intervalo) {
   const { data, error, isPending, refetch } = useQuery({
@@ -18,9 +18,9 @@ export function VisaoDfc({ de, ate }: Intervalo) {
     <>
       <CartaoNumeros
         numeros={[
-          { rotulo: 'Saldo no início', valor: formatarMoeda(data.saldoInicialCentavos) },
-          { rotulo: 'Variação', valor: formatarMoeda(data.variacaoCentavos) },
-          { rotulo: 'Saldo no fim', valor: formatarMoeda(data.saldoFinalCentavos) },
+          { rotulo: 'Saldo no início', valor: <Dinheiro centavos={data.saldoInicialCentavos} /> },
+          { rotulo: 'Variação', valor: <Dinheiro centavos={data.variacaoCentavos} /> },
+          { rotulo: 'Saldo no fim', valor: <Dinheiro centavos={data.saldoFinalCentavos} /> },
         ]}
       />
       <div className="grid gap-4 lg:grid-cols-3">
@@ -29,7 +29,9 @@ export function VisaoDfc({ de, ate }: Intervalo) {
             <CardHeader>
               <CardTitle className="flex flex-wrap justify-between gap-2">
                 {nome}
-                <span className="tabular-nums">{formatarMoeda(totalCentavos)}</span>
+                <span className="tabular-nums">
+                  <Dinheiro centavos={totalCentavos} />
+                </span>
               </CardTitle>
             </CardHeader>
             <CardContent>
@@ -38,7 +40,9 @@ export function VisaoDfc({ de, ate }: Intervalo) {
                 {linhas.map((linha) => (
                   <div key={linha.nome} className="flex justify-between gap-2">
                     <dt className="min-w-0 truncate text-muted-foreground">{linha.nome}</dt>
-                    <dd className="tabular-nums">{formatarMoeda(linha.valorCentavos)}</dd>
+                    <dd className="tabular-nums">
+                      <Dinheiro centavos={linha.valorCentavos} />
+                    </dd>
                   </div>
                 ))}
               </dl>

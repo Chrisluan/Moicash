@@ -2,6 +2,7 @@ import { useMutation, useQuery } from '@tanstack/react-query'
 import { useId, useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Button } from '@/components/ui/button'
 import { Checkbox } from '@/components/ui/checkbox'
 import { Field, FieldLabel } from '@/components/ui/field'
@@ -103,7 +104,9 @@ function Abertos({ contaId, moeda, ate }: { contaId: string; moeda: string; ate:
                     <span className="block truncate font-medium">{descricao}</span>
                     <span className="text-sm text-muted-foreground">{formatarData(dia)}</span>
                   </span>
-                  <span className="font-medium tabular-nums">{formatarComSinal(valorCentavos, moeda)}</span>
+                  <span className="font-medium tabular-nums">
+                    <Dinheiro centavos={valorCentavos} moeda={moeda} comSinal />
+                  </span>
                 </label>
               </li>
             ))}

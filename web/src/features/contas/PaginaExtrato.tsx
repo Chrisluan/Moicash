@@ -1,6 +1,7 @@
 import { useInfiniteQuery } from '@tanstack/react-query'
 import { EllipsisVerticalIcon } from 'lucide-react'
 import { Link, useParams } from 'react-router'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -19,7 +20,7 @@ import { SeloStatus } from '@/features/lancamentos/SeloStatus'
 import { useAcaoLancamento, useReordenar } from '@/features/lancamentos/useLancamentos'
 import { PaginaNaoEncontrada } from '@/layout/PaginaNaoEncontrada'
 import { api, type Esquemas, exigir } from '@/lib/api'
-import { formatarComSinal, formatarData, formatarMoeda, limitesDoMes } from '@/lib/formatos'
+import { formatarData, formatarMoeda, limitesDoMes, corDoValor } from '@/lib/formatos'
 
 type Linha = Esquemas['LinhaExtrato']
 
@@ -73,7 +74,9 @@ function Linhas({ contaId, moeda, mes }: { contaId: string; moeda: string; mes: 
       <div className="flex flex-col gap-2 rounded-xl border p-4 text-sm">
         <p className="flex flex-wrap justify-between gap-2">
           <span className="text-muted-foreground">Saldo anterior</span>
-          <span className="font-medium tabular-nums">{formatarMoeda(inicial.saldoAnteriorConfirmadoCentavos, moeda)}</span>
+          <span className="font-medium tabular-nums">
+            <Dinheiro centavos={inicial.saldoAnteriorConfirmadoCentavos} moeda={moeda} />
+          </span>
         </p>
         <PrevisaoDoMes contaId={contaId} moeda={moeda} ate={ate} />
       </div>
@@ -110,7 +113,9 @@ function PrevisaoDoMes({ contaId, moeda, ate }: { contaId: string; moeda: string
   return (
     <p className="flex flex-wrap justify-between gap-2">
       <span className="text-muted-foreground">Previsto em {formatarData(ate)}</span>
-      <span className="font-medium tabular-nums">{formatarMoeda(saldo.projetadoCentavos, moeda)}</span>
+      <span className="font-medium tabular-nums">
+        <Dinheiro centavos={saldo.projetadoCentavos} moeda={moeda} />
+      </span>
     </p>
   )
 }
@@ -137,8 +142,10 @@ function LinhaDoExtrato({ linha, moeda, contaId, podeEditar, doDia, mostrarData 
           </div>
         </div>
         <div className="text-right tabular-nums">
-          <p className="font-medium">{formatarComSinal(linha.valorCentavos, moeda)}</p>
-          <p className="text-sm text-muted-foreground">Saldo {formatarMoeda(linha.saldoProjetadoCentavos, moeda)}</p>
+          <p className="font-medium">
+            <Dinheiro centavos={linha.valorCentavos} moeda={moeda} comSinal />
+          </p>
+          <p className={`text-sm ${corDoValor(linha.saldoProjetadoCentavos) || 'text-muted-foreground'}`}>Saldo {formatarMoeda(linha.saldoProjetadoCentavos, moeda)}</p>
         </div>
         {podeEditar && linha.lancamentoId && <Acoes linha={linha} id={linha.lancamentoId} contaId={contaId} doDia={doDia} />}
       </div>

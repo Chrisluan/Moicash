@@ -1,10 +1,13 @@
 import { lazy, Suspense } from 'react'
 import { Link } from 'react-router'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Skeleton } from '@/components/ui/skeleton'
 import { Carregando, Falha } from '@/componentes/Estados'
+import { SeletorContasDoGrafico } from '@/features/inicio/ContasDoGrafico'
+import { useContasDoGrafico } from '@/features/inicio/useContasDoGrafico'
 import type { Periodo } from '@/features/inicio/usePeriodo'
 import { coresFaixa, type Faixa, faixaDoSaldo } from '@/features/relatorios/faixasSaldo'
 import { ListaNumeros } from '@/features/relatorios/Numeros'
@@ -21,13 +24,16 @@ const situacoes: Record<Faixa, string> = {
 }
 
 export function FluxoDoMes({ de, ate }: Periodo) {
+  const { principal } = useMoedas()
+  const contas = useContasDoGrafico(principal)
   return (
     <Card className="min-w-0">
       <CardHeader>
         <CardTitle>
           <h2>Evolução do saldo</h2>
         </CardTitle>
-        <CardAction>
+        <CardAction className="flex gap-2">
+          <SeletorContasDoGrafico {...contas} />
           <Button asChild variant="ghost" size="sm">
             <Link to={`/relatorios/fluxo?de=${de}&ate=${ate}`} aria-label="Ver Fluxo de caixa">
               Ver tudo
@@ -36,15 +42,15 @@ export function FluxoDoMes({ de, ate }: Periodo) {
         </CardAction>
       </CardHeader>
       <CardContent className="flex flex-col gap-4">
-        <Conteudo de={de} ate={ate} />
+        <Conteudo de={de} ate={ate} contas={contas.escolhidas} />
       </CardContent>
     </Card>
   )
 }
 
-function Conteudo({ de, ate }: Periodo) {
+function Conteudo({ de, ate, contas }: Periodo & { contas?: string[] }) {
   const { principal } = useMoedas()
-  const { data, error, isPlaceholderData, refetch } = useFluxoDiario({ De: de, Ate: ate, Moeda: principal })
+  const { data, error, isPlaceholderData, refetch } = useFluxoDiario({ De: de, Ate: ate, Moeda: principal }, contas)
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
   if (!data) return <Carregando />
   return (
@@ -69,9 +75,9 @@ function Evolucao({ fluxo }: { fluxo: Esquemas['FluxoDiario'] }) {
     <>
       <ListaNumeros
         numeros={[
-          { rotulo: 'Saldo no início', valor: formatar(saldoInicialCentavos) },
-          { rotulo: `Menor saldo, em ${formatarData(menor.data)}`, valor: formatar(menor.saldoCentavos) },
-          { rotulo: 'Saldo no fim', valor: formatar(saldoFinalCentavos) },
+          { rotulo: 'Saldo no início', valor: <Dinheiro centavos={saldoInicialCentavos} moeda={moeda} /> },
+          { rotulo: `Menor saldo, em ${formatarData(menor.data)}`, valor: <Dinheiro centavos={menor.saldoCentavos} moeda={moeda} /> },
+          { rotulo: 'Saldo no fim', valor: <Dinheiro centavos={saldoFinalCentavos} moeda={moeda} /> },
         ]}
       />
       {(minimo > 0 || menor.saldoCentavos < 0) && (

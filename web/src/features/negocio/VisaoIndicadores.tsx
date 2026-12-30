@@ -1,4 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Carregando, Falha } from '@/componentes/Estados'
 import type { Intervalo } from '@/features/negocio/PaginaNegocio'
@@ -20,8 +21,8 @@ export function VisaoIndicadores({ de, ate }: Intervalo) {
     {
       titulo: 'Resultado',
       numeros: [
-        { rotulo: 'Receita líquida', valor: formatarMoeda(data.receitaLiquidaCentavos) },
-        { rotulo: 'Resultado líquido', valor: formatarMoeda(data.resultadoLiquidoCentavos) },
+        { rotulo: 'Receita líquida', valor: <Dinheiro centavos={data.receitaLiquidaCentavos} /> },
+        { rotulo: 'Resultado líquido', valor: <Dinheiro centavos={data.resultadoLiquidoCentavos} /> },
         { rotulo: 'Margem bruta', valor: percentual(data.margemBruta) },
         { rotulo: 'Margem operacional', valor: percentual(data.margemOperacional) },
         { rotulo: 'Margem líquida', valor: percentual(data.margemLiquida) },

@@ -1,15 +1,16 @@
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { CartaoNumeros } from '@/features/relatorios/Numeros'
 import { TabelaRelatorio } from '@/features/relatorios/TabelaRelatorio'
 import { type Consulta, useBalanco } from '@/features/relatorios/useRelatorios'
-import { formatarData, formatarMoeda } from '@/lib/formatos'
+import { formatarData } from '@/lib/formatos'
 
 export function VisaoBalanco({ consulta }: { consulta: Consulta }) {
   const { data, error, isPending, refetch } = useBalanco(consulta)
   if (isPending) return <Carregando />
   if (error) return <Falha erro={error} aoTentar={() => void refetch()} />
   const { ativos, passivos, moeda, totalAtivosCentavos, totalPassivosCentavos, patrimonioCentavos } = data
-  const formatar = (valor: number) => formatarMoeda(valor, moeda)
+  const formatar = (valor: number) => <Dinheiro centavos={valor} moeda={moeda} />
 
   return (
     <>

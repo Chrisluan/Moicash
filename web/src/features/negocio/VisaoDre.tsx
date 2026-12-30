@@ -1,11 +1,12 @@
 import { useQuery } from '@tanstack/react-query'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table'
 import { Carregando, Falha } from '@/componentes/Estados'
 import { Exportar } from '@/componentes/Exportar'
 import type { Intervalo } from '@/features/negocio/PaginaNegocio'
 import { useIsMobile } from '@/hooks/use-mobile'
 import { api, type Esquemas, exigir } from '@/lib/api'
-import { formatarMesCurto, formatarMoeda } from '@/lib/formatos'
+import { formatarMesCurto } from '@/lib/formatos'
 import { cn } from '@/lib/utils'
 
 const estilos: Record<Esquemas['TipoLinhaDre'], string> = {
@@ -52,10 +53,12 @@ export function VisaoDre({ de, ate }: Intervalo) {
                 <TableCell className={cn('min-w-32 pl-4 whitespace-normal', tipo === 'categoria' && 'pl-8')}>{nome}</TableCell>
                 {meses.map((mes, posicao) => (
                   <TableCell key={mes} className="text-right tabular-nums">
-                    {formatarMoeda(porMesCentavos[posicao])}
+                    <Dinheiro centavos={porMesCentavos[posicao]} />
                   </TableCell>
                 ))}
-                <TableCell className="pr-4 text-right tabular-nums">{formatarMoeda(totalCentavos)}</TableCell>
+                <TableCell className="pr-4 text-right tabular-nums">
+                  <Dinheiro centavos={totalCentavos} />
+                </TableCell>
               </TableRow>
             ))}
           </TableBody>

@@ -71,6 +71,8 @@ public sealed class RelatoriosTestes(ServidorTeste servidor) : IClassFixture<Ser
         Assert.Equal(-20_000, dias[vencimento].GetProperty("movimentoCentavos").GetInt64());
         Assert.Equal(30_000, fluxo.GetProperty("saldoFinalCentavos").GetInt64());
         Assert.Equal(7_000, fluxo.GetProperty("minimoCentavos").GetInt64());
+        var soCarteira = await cliente.LerAsync($"/api/relatorios/fluxo-diario?{Entre(Hoje, Hoje)}&contas={carteira}");
+        Assert.Equal(1_000, soCarteira.GetProperty("saldoFinalCentavos").GetInt64());
         Assert.Equal(
             fluxo.GetProperty("saldoFinalCentavos").GetInt64(),
             (await cliente.LerAsync($"/api/relatorios/fluxo?{Entre(Hoje.AddDays(-1), vencimento)}")).GetProperty("saldoFinalCentavos").GetInt64());

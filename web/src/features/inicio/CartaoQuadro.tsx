@@ -1,6 +1,8 @@
 import type { UseQueryResult } from '@tanstack/react-query'
-import type { ReactNode } from 'react'
+import { type ReactNode, useState } from 'react'
 import { Link } from 'react-router'
+import { Dinheiro } from '@/componentes/Dinheiro'
+import { JanelaEdicao } from '@/componentes/JanelaEdicao'
 import { Button } from '@/components/ui/button'
 import { Card, CardAction, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Carregando, Falha } from '@/componentes/Estados'
@@ -13,13 +15,14 @@ import type { Periodo } from '@/features/inicio/usePeriodo'
 import { Andamento } from '@/features/metas/Andamento'
 import { BarrasGrupos } from '@/features/relatorios/BarrasGrupos'
 import { GraficoReceitasDespesas } from '@/features/relatorios/GraficosMensais'
+import { Itens } from '@/features/relatorios/Itens'
 import { ListaNumeros } from '@/features/relatorios/Numeros'
-import { useAcompanhamento, useMoedas, usePendencias, useResumo } from '@/features/relatorios/useRelatorios'
+import { useAcompanhamento, useMoedas, usePendencias, useResumo, type Consulta as ConsultaRelatorio } from '@/features/relatorios/useRelatorios'
 import { numerosPendencias } from '@/features/relatorios/numerosPendencias'
 import { ListaPendencias } from '@/features/relatorios/VisaoPendencias'
 import { AndamentoTransferencia } from '@/features/transferencias/AndamentoTransferencia'
 import { useAcompanhamentoTransferencias } from '@/features/transferencias/useAcompanhamentoTransferencias'
-import { formatarData, formatarMesCurto, formatarMoeda, hojeIso } from '@/lib/formatos'
+import { formatarData, formatarMesCurto, hojeIso } from '@/lib/formatos'
 
 const MAXIMO = 5
 
@@ -80,10 +83,10 @@ function Saldos({ ate }: Periodo) {
             key={moeda}
             numeros={
               ate < hoje
-                ? [{ rotulo: `Em ${formatarData(ate)}`, valor: formatarMoeda(projetadoCentavos, moeda) }]
+                ? [{ rotulo: `Em ${formatarData(ate)}`, valor: <Dinheiro centavos={projetadoCentavos} moeda={moeda} /> }]
                 : [
-                    { rotulo: 'Hoje', valor: formatarMoeda(confirmadoCentavos, moeda) },
-                    { rotulo: `Projetado até ${formatarData(ate)}`, valor: formatarMoeda(projetadoCentavos, moeda) },
+                    { rotulo: 'Hoje', valor: <Dinheiro centavos={confirmadoCentavos} moeda={moeda} /> },
+                    { rotulo: `Projetado até ${formatarData(ate)}`, valor: <Dinheiro centavos={projetadoCentavos} moeda={moeda} /> },
                   ]
             }
           />
@@ -129,7 +132,9 @@ function Faturas({ de, ate }: Periodo) {
                       <p className="truncate font-medium">{cartao?.nome}</p>
                       <p className="text-sm text-muted-foreground">Vence em {formatarData(vencimento)}</p>
                     </div>
-                    <span className="font-medium whitespace-nowrap tabular-nums">{formatarMoeda(totalCentavos, cartao?.moeda)}</span>
+                    <span className="font-medium whitespace-nowrap tabular-nums">
+                      <Dinheiro centavos={totalCentavos} moeda={cartao?.moeda} saida />
+                    </span>
                   </Link>
                 </li>
               )
@@ -189,22 +194,43 @@ function Evolucao(periodo: Periodo) {
 
 function Categorias({ de, ate }: Periodo) {
   const { principal } = useMoedas()
+  const consulta = { De: de, Ate: ate, Moeda: principal, Agrupar: 'categoria' }
+  const [aberto, setAberto] = useState<Aberto>()
   return (
-    <Dados consulta={useResumo({ De: de, Ate: ate, Moeda: principal, Agrupar: 'categoria' })}>
+    <Dados consulta={useResumo(consulta)}>
       {({ grupos, moeda }) => {
         const gastos = grupos
           .map(({ id, nome, despesasCentavos }) => ({ id, nome, valor: 0 - despesasCentavos }))
           .filter(({ valor }) => valor > 0)
           .toSorted((a, b) => b.valor - a.valor)
           .slice(0, MAXIMO)
-        return gastos.length === 0 ? <Nada>Nenhum gasto neste período.</Nada> : <BarrasGrupos grupos={gastos} moeda={moeda} cor="var(--chart-2)" />
+        if (gastos.length === 0) return <Nada>Nenhum gasto neste período.</Nada>
+        return (
+          <>
+            <BarrasGrupos grupos={gastos} moeda={moeda} saida aoAbrir={setAberto} />
+            <JanelaCategoria consulta={consulta} aberto={aberto} somente="despesa" aoFechar={() => setAberto(undefined)} />
+          </>
+        )
       }}
     </Dados>
   )
 }
 
+type Aberto = { id: string | null; nome: string }
+
+type PropriedadesJanela = { consulta: ConsultaRelatorio; aberto?: Aberto; somente: 'receita' | 'despesa'; aoFechar: () => void }
+
+function JanelaCategoria({ consulta, aberto, somente, aoFechar }: PropriedadesJanela) {
+  return (
+    <JanelaEdicao aberta={aberto !== undefined} aoMudar={aoFechar} titulo={aberto?.nome ?? ''} descricao="Lançamentos desta categoria no período.">
+      {aberto && <Itens consulta={consulta} grupo={aberto.id ? { GrupoId: aberto.id } : { SemGrupo: true }} somente={somente} />}
+    </JanelaEdicao>
+  )
+}
+
 function Ganhos({ de, ate }: Periodo) {
   const { principal } = useMoedas()
+  const [aberto, setAberto] = useState<Aberto>()
   const consulta = { De: de, Ate: ate, Moeda: principal, Agrupar: 'categoria' }
   const { data: total, error: erroTotal, refetch: lerTotal } = useResumo(consulta)
   const { data: recebido, error: erroRecebido, refetch: lerRecebido } = useResumo({ ...consulta, SomenteConfirmados: true })
@@ -217,14 +243,15 @@ function Ganhos({ de, ate }: Periodo) {
     .filter(({ valor }) => valor !== 0)
     .toSorted((a, b) => b.valor - a.valor)
   if (ganhos.length === 0) return <Nada>Nenhum ganho neste período.</Nada>
-  const numeros = [{ rotulo: 'Já recebido', valor: formatarMoeda(recebido.receitasCentavos, moeda) }]
+  const numeros = [{ rotulo: 'Já recebido', valor: <Dinheiro centavos={recebido.receitasCentavos} moeda={moeda} /> }]
   if (recebido.receitasCentavos !== receitasCentavos) {
-    numeros.push({ rotulo: 'Total com agendados', valor: formatarMoeda(receitasCentavos, moeda) })
+    numeros.push({ rotulo: 'Total com agendados', valor: <Dinheiro centavos={receitasCentavos} moeda={moeda} /> })
   }
   return (
     <>
       <ListaNumeros numeros={numeros} />
-      <BarrasGrupos grupos={ganhos} moeda={moeda} cor="var(--chart-1)" />
+      <BarrasGrupos grupos={ganhos} moeda={moeda} aoAbrir={setAberto} />
+      <JanelaCategoria consulta={consulta} aberto={aberto} somente="receita" aoFechar={() => setAberto(undefined)} />
     </>
   )
 }

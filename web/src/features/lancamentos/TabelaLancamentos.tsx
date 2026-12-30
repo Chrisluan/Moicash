@@ -7,7 +7,7 @@ import { type Abrir, AcoesLancamento } from '@/features/lancamentos/AcoesLancame
 import { SeloStatus } from '@/features/lancamentos/SeloStatus'
 import type { Lancamento } from '@/features/lancamentos/useLancamentos'
 import { useIsMobile } from '@/hooks/use-mobile'
-import { formatarComSinal, formatarData, formatarMesCurto, formatarMoeda } from '@/lib/formatos'
+import { formatarComSinal, formatarData, formatarMesCurto, formatarMoeda, corDoValor } from '@/lib/formatos'
 
 export type Selecao = RowSelectionState
 export type Nomes = { contas: Map<string, { nome: string; moeda: string }>; categorias: Map<string, string> }
@@ -71,7 +71,7 @@ function Descricao({ lancamento, nomes, aoAbrir }: { lancamento: Lancamento; nom
 function Valor({ lancamento, nomes }: { lancamento: Lancamento; nomes: Nomes }) {
   const moeda = nomes.contas.get(lancamento.contaId)?.moeda
   const transferencia = lancamento.itens.every(({ tipo }) => tipo === 'transferencia')
-  const cor = !transferencia && lancamento.valorCentavos > 0 ? 'text-emerald-700 dark:text-emerald-400' : ''
+  const cor = transferencia ? '' : corDoValor(lancamento.valorCentavos)
   return (
     <span className={`font-medium whitespace-nowrap tabular-nums ${cor}`}>
       {transferencia ? formatarMoeda(Math.abs(lancamento.valorCentavos), moeda) : formatarComSinal(lancamento.valorCentavos, moeda)}

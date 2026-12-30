@@ -24,6 +24,12 @@ export function formatarComSinal(centavos: number, moeda = 'BRL') {
   return `${centavos > 0 ? '+' : ''}${formatarMoeda(centavos, moeda)}`
 }
 
+/** Verde para o que é positivo, vermelho para o que é negativo; zero fica neutro. */
+export function corDoValor(valor: number) {
+  if (valor === 0) return ''
+  return valor > 0 ? 'text-[var(--saldo-bom)]' : 'text-[var(--saldo-ruim)]'
+}
+
 export function formatarMegabytes(bytes: number) {
   return `${megabytes.format(bytes / 1024 / 1024)} MB`
 }

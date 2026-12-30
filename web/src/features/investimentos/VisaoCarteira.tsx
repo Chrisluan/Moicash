@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query'
 import { PlusIcon } from 'lucide-react'
 import { useState } from 'react'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Button } from '@/components/ui/button'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { JanelaEdicao } from '@/componentes/JanelaEdicao'
@@ -66,8 +67,8 @@ export function VisaoCarteira() {
             numeros={[
               { rotulo: 'Valor hoje', valor: formatarMoeda(data.valorCentavos) },
               { rotulo: 'Custo', valor: formatarMoeda(data.custoCentavos) },
-              { rotulo: 'Ganho a realizar', valor: formatarComSinal(data.resultadoCentavos) },
-              { rotulo: 'Ganho nas vendas', valor: formatarComSinal(data.realizadoCentavos) },
+              { rotulo: 'Ganho a realizar', valor: <Dinheiro centavos={data.resultadoCentavos} comSinal /> },
+              { rotulo: 'Ganho nas vendas', valor: <Dinheiro centavos={data.realizadoCentavos} comSinal /> },
               { rotulo: 'Proventos', valor: formatarMoeda(data.proventosCentavos) },
             ]}
           />
@@ -93,7 +94,7 @@ export function VisaoCarteira() {
                 `${item.moeda} ${formatarNumero(item.precoMedio)}`,
                 item.cotacao ? `${item.moeda} ${formatarNumero(item.cotacao)}` : '—',
                 formatarMoeda(item.valorCentavos),
-                formatarComSinal(item.resultadoCentavos + item.realizadoCentavos),
+                <Dinheiro key="ganho" centavos={item.resultadoCentavos + item.realizadoCentavos} comSinal />,
                 formatarMoeda(item.proventosCentavos),
               ],
             }))}

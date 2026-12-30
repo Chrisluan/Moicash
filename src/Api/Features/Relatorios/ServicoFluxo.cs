@@ -47,7 +47,12 @@ public sealed class ServicoFluxo(
         return new FluxoCaixa(valida, inicial, saldo, meses);
     }
 
-    public async Task<FluxoDiario> CalcularPorDiaAsync(DateOnly de, DateOnly ate, string moeda, CancellationToken cancelamento)
+    public async Task<FluxoDiario> CalcularPorDiaAsync(
+        DateOnly de,
+        DateOnly ate,
+        string moeda,
+        Guid[]? escolhidas,
+        CancellationToken cancelamento)
     {
         sessao.Exigir(Modulo.Relatorios, NivelAcesso.Leitura);
         var periodo = Periodo.Dias(de, ate);
@@ -55,7 +60,7 @@ public sealed class ServicoFluxo(
         await using var retrato = await contexto.Database.BeginTransactionAsync(
             System.Data.IsolationLevel.RepeatableRead, cancelamento);
         var hoje = await calendario.HojeAsync(cancelamento);
-        var contas = await ContasDeCaixaAsync(valida, cancelamento);
+        var contas = await ContasDeCaixaAsync(valida, cancelamento, escolhidas);
         var inicial = await SaldoAntesAsync(de, contas, cancelamento);
         var porDia = (await SomarAsync(periodo, contas, cancelamento)).ToLookup(s => s.Data, s => s.Total);
         var minimo = await MinimoAsync(hoje, contas, cancelamento);
@@ -108,11 +113,13 @@ public sealed class ServicoFluxo(
             .Where(s => contas.Contains(s.ContaId))
             .Sum(s => s.ProjetadoCentavos);
 
-    private async Task<List<Guid>> ContasDeCaixaAsync(string moeda, CancellationToken cancelamento)
+    /// <summary>Sem escolha, valem as contas que entram no total; com escolha, só as indicadas.</summary>
+    private async Task<List<Guid>> ContasDeCaixaAsync(string moeda, CancellationToken cancelamento, Guid[]? escolhidas = null)
     {
         var legiveis = sessao.ContasLegiveis();
         return await contexto.Contas
-            .Where(c => c.Moeda == moeda && c.IncluirNoTotal && !c.Arquivada && c.Tipo != TipoConta.Cartao)
+            .Where(c => c.Moeda == moeda && !c.Arquivada && c.Tipo != TipoConta.Cartao)
+            .Where(c => escolhidas == null || escolhidas.Length == 0 ? c.IncluirNoTotal : escolhidas.Contains(c.Id))
             .Where(c => legiveis == null || legiveis.Contains(c.Id))
             .Select(c => c.Id)
             .ToListAsync(cancelamento);

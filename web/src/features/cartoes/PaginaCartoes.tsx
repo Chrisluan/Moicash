@@ -2,6 +2,7 @@ import { EllipsisVerticalIcon, PlusIcon } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { toast } from 'sonner'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import {
@@ -129,7 +130,7 @@ function Situacao({ situacao, moeda, mes, fatura, carregando }: PropriedadesSitu
     <div className="tabular-nums sm:text-right">
       {fatura ? (
         <p className="font-medium">
-          {formatarMoeda(futura ? fatura.lancadoCentavos : fatura.totalCentavos, moeda)}
+          <Dinheiro centavos={futura ? fatura.lancadoCentavos : fatura.totalCentavos} moeda={moeda} saida />
           <span className="font-normal text-muted-foreground">
             {futura ? ' previsto para ' : ' vence em '}
             {formatarData(fatura.vencimento)}

@@ -6429,6 +6429,17 @@
             "schema": {
               "type": "string"
             }
+          },
+          {
+            "name": "contas",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "format": "uuid"
+              }
+            }
           }
         ],
         "responses": {
