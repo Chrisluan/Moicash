@@ -40,6 +40,7 @@ public sealed class ServicoAplicacao(
     AcervoLancamentos acervo,
     ValidadorLancamento validador,
     ServicoSituacao situacao,
+    PrevisaoTransferencias previsao,
     TimeProvider relogio)
 {
     public async Task<List<SugestaoTransferencia>> SugerirAsync(Guid entradaId, CancellationToken cancelamento)
@@ -97,6 +98,9 @@ public sealed class ServicoAplicacao(
             join c in contexto.Contas on r.ContaOrigemId equals c.Id
             orderby r.Nome, r.Id
             select new { Regra = r, c.Moeda }).AsNoTracking().ToListAsync(cancelamento);
+        var previstas = (await previsao.PreverAsync(cancelamento))
+            .Where(t => t.DataOriginal >= periodo.De && t.DataOriginal <= periodo.Ate)
+            .ToLookup(t => t.RegraId, t => t.ValorCentavos);
         return visiveis
             .Where(v => !v.Regra.Arquivada || somas.ContainsKey(v.Regra.Id))
             .Select(v => new AcompanhamentoTransferencia(
@@ -106,7 +110,7 @@ public sealed class ServicoAplicacao(
                 v.Regra.ContaDestinoId,
                 v.Moeda,
                 somas.GetValueOrDefault(v.Regra.Id)?.Confirmado ?? 0,
-                somas.GetValueOrDefault(v.Regra.Id)?.Agendado ?? 0))
+                (somas.GetValueOrDefault(v.Regra.Id)?.Agendado ?? 0) + previstas[v.Regra.Id].Sum()))
             .ToList();
     }
 

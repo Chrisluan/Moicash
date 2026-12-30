@@ -74,6 +74,31 @@ public sealed class TransferenciasTestes(ServidorTeste servidor) : IClassFixture
     }
 
     [Fact]
+    public async Task EntradaAgendadaEntraNaPrevisaoAntesEDepoisDeAplicarSemContarDuasVezes()
+    {
+        var (cliente, banco, inter) = await PrepararAsync();
+        var regra = await RegraAsync(cliente, banco, inter, 1_000);
+        var data = Hoje.AddDays(3);
+        var entrada = await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(10_000), data));
+
+        await ConferirAsync();
+        await Cliente.ExigirAsync(
+            await cliente.PostAsync($"/api/lancamentos/{Cliente.Id(entrada)}/transferencias", new { regraIds = new[] { regra } }),
+            HttpStatusCode.OK);
+        await ConferirAsync();
+
+        async Task ConferirAsync()
+        {
+            Assert.Equal(9_000, (await cliente.SaldoAsync(banco, data)).Projetado);
+            Assert.Equal(1_000, (await cliente.SaldoAsync(inter, data)).Projetado);
+            var extrato = await cliente.LerAsync($"/api/contas/{inter}/extrato?de={Hoje:yyyy-MM-dd}&ate={data:yyyy-MM-dd}");
+            Assert.Equal(1_000, Assert.Single(extrato.GetProperty("itens").EnumerateArray()).Valor());
+            var acompanhamento = await cliente.LerAsync($"/api/transferencias/acompanhamento?de={Hoje:yyyy-MM-dd}&ate={data:yyyy-MM-dd}");
+            Assert.Equal(1_000, Assert.Single(acompanhamento.EnumerateArray()).GetProperty("agendadoCentavos").GetInt64());
+        }
+    }
+
+    [Fact]
     public async Task SoReceitaDaContaDeOrigemGeraSugestao()
     {
         var (cliente, banco, inter) = await PrepararAsync();

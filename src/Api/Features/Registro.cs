@@ -93,6 +93,7 @@ public static class Registro
         servicos.AddScoped<ServicoPrevia>();
         servicos.AddScoped<ServicoImportacao>();
         servicos.AddScoped<ServicoTransferencias>();
+        servicos.AddScoped<PrevisaoTransferencias>();
         servicos.AddScoped<ServicoAplicacao>();
         servicos.AddScoped<ServicoMetas>();
         servicos.AddScoped<ServicoAcompanhamento>();

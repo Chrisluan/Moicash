@@ -1,5 +1,6 @@
 using Api.Features.Cartoes;
 using Api.Features.Lancamentos;
+using Api.Features.Transferencias;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Dados;
@@ -15,7 +16,8 @@ public sealed class ServicoFluxo(
     SessaoAtual sessao,
     CalendarioTenant calendario,
     ServicoExtrato extrato,
-    ServicoQuadros quadros)
+    ServicoQuadros quadros,
+    PrevisaoTransferencias transferencias)
 {
     private const int DiasObservados = 90;
     private const int MinimoDiasObservados = 30;
@@ -166,7 +168,15 @@ public sealed class ServicoFluxo(
                 Data = p.Pagamento.Fatura.Vencimento,
                 Faturas = -p.Pagamento.ValorCentavos,
             });
-        return [.. saidas, .. entradas, .. previstas];
+        var programadas = (await transferencias.PreverAsync(cancelamento))
+            .Where(t => t.Data >= periodo.De && t.Data <= periodo.Ate)
+            .Select(t => new SomaFluxo
+            {
+                Data = t.Data,
+                Outras = (contas.Contains(t.ContaDestinoId) ? t.ValorCentavos : 0)
+                    - (contas.Contains(t.ContaOrigemId) ? t.ValorCentavos : 0),
+            });
+        return [.. saidas, .. entradas, .. previstas, .. programadas];
     }
 
     private sealed class Movimento

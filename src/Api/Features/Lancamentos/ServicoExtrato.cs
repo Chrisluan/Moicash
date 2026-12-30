@@ -1,4 +1,5 @@
 using Api.Features.Cartoes;
+using Api.Features.Transferencias;
 using Api.Infra;
 using Api.Infra.Seguranca;
 using Api.Infra.Web;
@@ -15,7 +16,8 @@ public sealed class ServicoExtrato(
     FinancasContexto contexto,
     SessaoAtual sessao,
     CalendarioTenant calendario,
-    ServicoQuadros quadros)
+    ServicoQuadros quadros,
+    PrevisaoTransferencias transferencias)
 {
     public async Task<Extrato> ExtratoAsync(Guid contaId, ConsultaExtrato consulta, CancellationToken cancelamento)
     {
@@ -184,12 +186,31 @@ public sealed class ServicoExtrato(
         return total;
     }
 
+    /// <summary>O que ainda não é lançamento mas já se sabe que vai acontecer: faturas e transferências programadas.</summary>
     private async Task<List<Movimento>> PreverAsync(CancellationToken cancelamento) =>
-        (await quadros.PreverAsync(cancelamento)).SelectMany(p => new[]
+    [
+        .. (await quadros.PreverAsync(cancelamento)).SelectMany(p => new[]
         {
             Prever(p, p.Cartao.ContaPagamentoId!.Value, -p.Pagamento.ValorCentavos),
             Prever(p, p.Cartao.Id, p.Pagamento.ValorCentavos),
-        }).ToList();
+        }),
+        .. (await transferencias.PreverAsync(cancelamento)).SelectMany(t => new[]
+        {
+            Prever(t, t.ContaOrigemId, -t.ValorCentavos),
+            Prever(t, t.ContaDestinoId, t.ValorCentavos),
+        }),
+    ];
+
+    private static Movimento Prever(TransferenciaPrevista transferencia, Guid contaId, long valor) => new()
+    {
+        Id = transferencia.Id,
+        ContaId = contaId,
+        Data = transferencia.Data,
+        DataOriginal = transferencia.DataOriginal,
+        Ordem = int.MaxValue,
+        Descricao = transferencia.Nome,
+        Valor = valor,
+    };
 
     private static Movimento Prever(PrevisaoCartao previsao, Guid contaId, long valor) => new()
     {
