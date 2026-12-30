@@ -40,7 +40,7 @@ const entrada = {
   itens: [{ tipo: 'receita', valorCentavos: 500000 }],
 }
 const sugestao = { regraId: 'r1', nome: 'Reserva', contaDestinoId: 'c2', percentualCentesimos: 1000, valorCentavos: 50000, jaAgendada: false }
-const andamento = { regraId: 'r1', nome: 'Reserva', contaOrigemId: 'c1', contaDestinoId: 'c2', moeda: 'BRL', confirmadoCentavos: 50000, agendadoCentavos: 700 }
+const andamento = { regraId: 'r1', nome: 'Reserva', contaOrigemId: 'c1', contaDestinoId: 'c2', moeda: 'BRL', confirmadoCentavos: 50000, agendadoCentavos: 700, acumuladoCentavos: 90000 }
 
 const moeda = (centavos: number) => formatarMoeda(centavos).replace(/\s/g, ' ')
 const pagina = (...itens: unknown[]) => ({ corpo: { itens, proximo: null } })
@@ -130,8 +130,8 @@ test('visão geral mostra o transferido e o agendado do período', async () => {
   cadastrar(regra)
   responder('GET /api/preferencias', { corpo: { ...preferencias, painel: ['transferencias'] } })
   abrir('/?mes=2020-02')
-  expect(await screen.findByText(`${moeda(50000)} transferido`)).toBeInTheDocument()
-  expect(screen.getByText(`${moeda(700)} agendado`)).toBeInTheDocument()
+  expect(await screen.findByText(`${moeda(50000)} transferido no mês`)).toBeInTheDocument()
+  expect(screen.getByText(`${moeda(700)} agendado no mês`)).toBeInTheDocument()
   expect(screen.getByRole('link', { name: 'Ver Transferências programadas' })).toHaveAttribute('href', '/transferencias?mes=2020-02')
   expect(enviadas.find(({ rota }) => rota === 'GET /api/transferencias/acompanhamento')?.consulta).toBe('?de=2020-02-01&ate=2020-02-29')
 })

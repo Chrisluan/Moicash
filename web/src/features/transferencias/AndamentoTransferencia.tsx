@@ -1,3 +1,4 @@
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { useCadastro } from '@/features/cadastros/recursos'
 import type { Esquemas } from '@/lib/api'
 import { formatarMoeda } from '@/lib/formatos'
@@ -7,7 +8,7 @@ type Propriedades = { regra: Esquemas['AcompanhamentoTransferencia']; detalhe?: 
 export function AndamentoTransferencia({ regra, detalhe }: Propriedades) {
   const { data: contas } = useCadastro('contas')
   const nomeDe = (id: string) => contas?.find((conta) => conta.id === id)?.nome
-  const { nome, contaOrigemId, contaDestinoId, moeda, confirmadoCentavos, agendadoCentavos } = regra
+  const { nome, contaOrigemId, contaDestinoId, moeda, confirmadoCentavos, agendadoCentavos, acumuladoCentavos } = regra
   return (
     <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
       <div className="min-w-0">
@@ -18,8 +19,13 @@ export function AndamentoTransferencia({ regra, detalhe }: Propriedades) {
         </p>
       </div>
       <div className="tabular-nums sm:text-right">
-        <p className="font-medium">{formatarMoeda(confirmadoCentavos, moeda)} transferido</p>
-        {agendadoCentavos > 0 && <p className="text-sm text-muted-foreground">{formatarMoeda(agendadoCentavos, moeda)} agendado</p>}
+        <p className="font-medium">
+          <Dinheiro centavos={acumuladoCentavos} moeda={moeda} /> guardado no total
+        </p>
+        <p className="text-sm text-muted-foreground">{formatarMoeda(confirmadoCentavos, moeda)} transferido no mês</p>
+        {agendadoCentavos > 0 && (
+          <p className="text-sm text-muted-foreground">{formatarMoeda(agendadoCentavos, moeda)} agendado no mês</p>
+        )}
       </div>
     </div>
   )

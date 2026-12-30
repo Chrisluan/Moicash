@@ -95,6 +95,11 @@ public sealed class TransferenciasTestes(ServidorTeste servidor) : IClassFixture
             Assert.Equal(1_000, Assert.Single(extrato.GetProperty("itens").EnumerateArray()).Valor());
             var acompanhamento = await cliente.LerAsync($"/api/transferencias/acompanhamento?de={Hoje:yyyy-MM-dd}&ate={data:yyyy-MM-dd}");
             Assert.Equal(1_000, Assert.Single(acompanhamento.EnumerateArray()).GetProperty("agendadoCentavos").GetInt64());
+            var depois = data.AddMonths(2);
+            var adiante = Assert.Single((await cliente.LerAsync(
+                $"/api/transferencias/acompanhamento?de={depois:yyyy-MM-dd}&ate={depois:yyyy-MM-dd}")).EnumerateArray());
+            Assert.Equal(0, adiante.GetProperty("agendadoCentavos").GetInt64());
+            Assert.Equal(1_000, adiante.GetProperty("acumuladoCentavos").GetInt64());
         }
     }
 

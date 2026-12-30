@@ -9,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
+import { Dinheiro } from '@/componentes/Dinheiro'
 import { Carregando, Falha, Vazio } from '@/componentes/Estados'
 import { JanelaEdicao } from '@/componentes/JanelaEdicao'
 import { NavegadorMes } from '@/componentes/NavegadorMes'
@@ -19,7 +20,7 @@ import { AndamentoTransferencia } from '@/features/transferencias/AndamentoTrans
 import { FormularioTransferencia } from '@/features/transferencias/FormularioTransferencia'
 import { useAcompanhamentoTransferencias } from '@/features/transferencias/useAcompanhamentoTransferencias'
 import { mensagemDe } from '@/lib/api'
-import { formatarMoeda, formatarPercentual, limitesDoMes } from '@/lib/formatos'
+import { formatarData, formatarMoeda, formatarPercentual, limitesDoMes } from '@/lib/formatos'
 
 type Regra = Resumo<'transferencias'>
 
@@ -70,24 +71,37 @@ function Lista({ mes, podeEditar, aoEditar }: PropriedadesLista) {
     return <Vazio titulo="Nenhuma transferência programada" descricao="Programe, por exemplo, 10% de tudo que entra para outra conta." />
   }
 
+  const totais = new Map<string, number>()
+  for (const { moeda, acumuladoCentavos } of andamentos) totais.set(moeda, (totais.get(moeda) ?? 0) + acumuladoCentavos)
+
   return (
-    <ul className="divide-y rounded-xl border">
-      {regras.map((regra) => {
-        const moeda = contas?.find(({ id }) => id === regra.contaOrigemId)?.moeda ?? 'BRL'
-        const andamento = andamentos.find(({ regraId }) => regraId === regra.id)
-        const zerado = { ...regra, regraId: regra.id, moeda, confirmadoCentavos: 0, agendadoCentavos: 0 }
-        const quanto = regra.percentualCentesimos
-          ? `${formatarPercentual(regra.percentualCentesimos)} de cada entrada`
-          : `${formatarMoeda(regra.valorCentavos ?? 0, moeda)} por entrada`
-        return (
-          <li key={regra.id} className="flex items-center gap-2 p-3 pl-4">
-            <AndamentoTransferencia regra={andamento ?? zerado} detalhe={quanto} />
-            {regra.arquivada && <Badge variant="outline">Pausada</Badge>}
-            {podeEditar && <Acoes regra={regra} aoEditar={() => aoEditar(regra)} />}
-          </li>
-        )
-      })}
-    </ul>
+    <>
+      {[...totais].map(([moeda, total]) => (
+        <div key={moeda} className="rounded-xl border p-4">
+          <p className="text-sm text-muted-foreground">Total guardado até {formatarData(ate)}</p>
+          <p className="text-2xl font-semibold tabular-nums">
+            <Dinheiro centavos={total} moeda={moeda} />
+          </p>
+        </div>
+      ))}
+      <ul className="divide-y rounded-xl border">
+        {regras.map((regra) => {
+          const moeda = contas?.find(({ id }) => id === regra.contaOrigemId)?.moeda ?? 'BRL'
+          const andamento = andamentos.find(({ regraId }) => regraId === regra.id)
+          const zerado = { ...regra, regraId: regra.id, moeda, confirmadoCentavos: 0, agendadoCentavos: 0, acumuladoCentavos: 0 }
+          const quanto = regra.percentualCentesimos
+            ? `${formatarPercentual(regra.percentualCentesimos)} de cada entrada`
+            : `${formatarMoeda(regra.valorCentavos ?? 0, moeda)} por entrada`
+          return (
+            <li key={regra.id} className="flex items-center gap-2 p-3 pl-4">
+              <AndamentoTransferencia regra={andamento ?? zerado} detalhe={quanto} />
+              {regra.arquivada && <Badge variant="outline">Pausada</Badge>}
+              {podeEditar && <Acoes regra={regra} aoEditar={() => aoEditar(regra)} />}
+            </li>
+          )
+        })}
+      </ul>
+    </>
   )
 }
 

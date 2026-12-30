@@ -31,7 +31,8 @@ public sealed record AcompanhamentoTransferencia(
     Guid ContaDestinoId,
     string Moeda,
     long ConfirmadoCentavos,
-    long AgendadoCentavos);
+    long AgendadoCentavos,
+    long AcumuladoCentavos);
 
 public sealed class ServicoAplicacao(
     FinancasContexto contexto,
@@ -85,13 +86,14 @@ public sealed class ServicoAplicacao(
         var somas = await (
             from g in contexto.TransferenciasGeradas
             join l in contexto.Lancamentos on g.LancamentoId equals l.Id
-            where !l.Estornado && l.Data >= periodo.De && l.Data <= periodo.Ate
+            where !l.Estornado && l.Data <= periodo.Ate
             group l by g.RegraId into grupo
             select new
             {
                 RegraId = grupo.Key,
-                Confirmado = grupo.Sum(l => l.ConfirmadoEm != null ? -l.ValorCentavos : 0L),
-                Agendado = grupo.Sum(l => l.ConfirmadoEm == null ? -l.ValorCentavos : 0L),
+                Confirmado = grupo.Sum(l => l.Data >= periodo.De && l.ConfirmadoEm != null ? -l.ValorCentavos : 0L),
+                Agendado = grupo.Sum(l => l.Data >= periodo.De && l.ConfirmadoEm == null ? -l.ValorCentavos : 0L),
+                Acumulado = grupo.Sum(l => -l.ValorCentavos),
             }).ToDictionaryAsync(s => s.RegraId, cancelamento);
         var visiveis = await (
             from r in regras.Permitidas()
@@ -99,8 +101,8 @@ public sealed class ServicoAplicacao(
             orderby r.Nome, r.Id
             select new { Regra = r, c.Moeda }).AsNoTracking().ToListAsync(cancelamento);
         var previstas = (await previsao.PreverAsync(cancelamento))
-            .Where(t => t.DataOriginal >= periodo.De && t.DataOriginal <= periodo.Ate)
-            .ToLookup(t => t.RegraId, t => t.ValorCentavos);
+            .Where(t => t.DataOriginal <= periodo.Ate)
+            .ToLookup(t => t.RegraId);
         return visiveis
             .Where(v => !v.Regra.Arquivada || somas.ContainsKey(v.Regra.Id))
             .Select(v => new AcompanhamentoTransferencia(
@@ -110,7 +112,9 @@ public sealed class ServicoAplicacao(
                 v.Regra.ContaDestinoId,
                 v.Moeda,
                 somas.GetValueOrDefault(v.Regra.Id)?.Confirmado ?? 0,
-                (somas.GetValueOrDefault(v.Regra.Id)?.Agendado ?? 0) + previstas[v.Regra.Id].Sum()))
+                (somas.GetValueOrDefault(v.Regra.Id)?.Agendado ?? 0)
+                    + previstas[v.Regra.Id].Where(t => t.DataOriginal >= periodo.De).Sum(t => t.ValorCentavos),
+                (somas.GetValueOrDefault(v.Regra.Id)?.Acumulado ?? 0) + previstas[v.Regra.Id].Sum(t => t.ValorCentavos)))
             .ToList();
     }
 

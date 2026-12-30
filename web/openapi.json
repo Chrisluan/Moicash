@@ -6845,7 +6845,8 @@
           "contaDestinoId",
           "moeda",
           "confirmadoCentavos",
-          "agendadoCentavos"
+          "agendadoCentavos",
+          "acumuladoCentavos"
         ],
         "type": "object",
         "properties": {
@@ -6872,6 +6873,10 @@
             "format": "int64"
           },
           "agendadoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "acumuladoCentavos": {
             "type": "integer",
             "format": "int64"
           }
