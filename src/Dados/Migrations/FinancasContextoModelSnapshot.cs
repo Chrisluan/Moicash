@@ -295,6 +295,11 @@ namespace Dados.Migrations
                         .HasColumnType("binary(16)")
                         .HasColumnName("id");
 
+                    b.Property<string>("ChaveIa")
+                        .HasMaxLength(600)
+                        .HasColumnType("varchar(600)")
+                        .HasColumnName("chave_ia");
+
                     b.Property<DateTime>("CriadoEm")
                         .HasColumnType("datetime(6)")
                         .HasColumnName("criado_em");

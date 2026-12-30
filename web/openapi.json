@@ -6692,6 +6692,76 @@
         }
       }
     },
+    "/api/ia": {
+      "get": {
+        "tags": [
+          "Ia"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SituacaoIa"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/ia/chave": {
+      "put": {
+        "tags": [
+          "Ia"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DadosChaveIa"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Ia"
+        ],
+        "responses": {
+          "204": {
+            "description": "No Content"
+          }
+        }
+      }
+    },
+    "/api/ia/dicas": {
+      "post": {
+        "tags": [
+          "Ia"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Dicas"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/sync": {
       "get": {
         "tags": [
@@ -8276,6 +8346,19 @@
           }
         }
       },
+      "DadosChaveIa": {
+        "required": [
+          "chave"
+        ],
+        "type": "object",
+        "properties": {
+          "chave": {
+            "maxLength": 200,
+            "minLength": 20,
+            "type": "string"
+          }
+        }
+      },
       "DadosClassificacaoCategoria": {
         "type": "object",
         "properties": {
@@ -9618,6 +9701,42 @@
           "saldoCentavos": {
             "type": "integer",
             "format": "int64"
+          }
+        }
+      },
+      "Dica": {
+        "required": [
+          "titulo",
+          "texto"
+        ],
+        "type": "object",
+        "properties": {
+          "titulo": {
+            "type": "string"
+          },
+          "texto": {
+            "type": "string"
+          }
+        }
+      },
+      "Dicas": {
+        "required": [
+          "momento",
+          "gerais"
+        ],
+        "type": "object",
+        "properties": {
+          "momento": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dica"
+            }
+          },
+          "gerais": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Dica"
+            }
           }
         }
       },
@@ -13490,6 +13609,17 @@
           }
         }
       },
+      "SituacaoIa": {
+        "required": [
+          "configurada"
+        ],
+        "type": "object",
+        "properties": {
+          "configurada": {
+            "type": "boolean"
+          }
+        }
+      },
       "SituacaoImportacao": {
         "enum": [
           "nova",
@@ -13948,6 +14078,9 @@
     },
     {
       "name": "Fechamento"
+    },
+    {
+      "name": "Ia"
     },
     {
       "name": "Sincronizacao"

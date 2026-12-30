@@ -13,6 +13,7 @@ using Api.Features.Espacos;
 using Api.Features.Fechamentos;
 using Api.Features.FiltrosSalvos;
 using Api.Features.Fiscal;
+using Api.Features.Ia;
 using Api.Features.Importacoes;
 using Api.Features.Investimentos;
 using Api.Features.Lancamentos;
@@ -55,6 +56,7 @@ public static class Registro
         servicos.AddScoped<ServicoCarneLeao>();
         servicos.AdicionarConsultas();
         servicos.AdicionarInvestimentos();
+        servicos.AdicionarIa();
         servicos.AddScoped<ServicoResultados>();
         servicos.AddScoped<ServicoContabil>();
         servicos.AddScoped<ServicoCenarios>();
@@ -155,6 +157,7 @@ public static class Registro
         api.MapearTransferencias();
         api.MapearMetas();
         api.MapearRelatorios();
+        api.MapearIa();
         api.MapearAvisos();
         api.MapearSincronizacao();
     }

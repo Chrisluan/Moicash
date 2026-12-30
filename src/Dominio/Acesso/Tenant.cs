@@ -18,6 +18,9 @@ public sealed class Tenant
 
     public string Fuso { get; set; } = FusoPadrao;
 
+    /// <summary>Chave do Google AI, cifrada.</summary>
+    public string? ChaveIa { get; set; }
+
     public long Rev { get; set; }
 
     public DateTime CriadoEm { get; set; }

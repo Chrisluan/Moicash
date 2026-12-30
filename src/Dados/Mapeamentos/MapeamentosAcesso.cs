@@ -34,6 +34,7 @@ public sealed class MapeamentoTenant : IEntityTypeConfiguration<Tenant>
         builder.Property(t => t.Nome).HasMaxLength(Tamanhos.Nome);
         builder.Property(t => t.Tipo).ComoTexto();
         builder.Property(t => t.Fuso).HasMaxLength(60);
+        builder.Property(t => t.ChaveIa).HasMaxLength(600);
     }
 }
 
