@@ -64,6 +64,27 @@ public sealed class SimulacaoTestes(ServidorTeste servidor) : IClassFixture<Serv
     }
 
     [Fact]
+    public async Task DisponivelEOMenorSaldoPrevistoMenosAReserva()
+    {
+        var cliente = await servidor.NovoCliente().CadastrarAsync();
+        var banco = await cliente.CriarContaAsync("Banco", 100_000);
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(-70_000), Hoje.AddDays(10)));
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(200_000), Hoje.AddMonths(2)));
+
+        var disponivel = await cliente.LerAsync("/api/relatorios/disponivel");
+
+        Assert.Equal(30_000, disponivel.GetProperty("disponivelCentavos").GetInt64());
+        Assert.Equal(30_000, disponivel.GetProperty("menorSaldoCentavos").GetInt64());
+        Assert.Equal(Hoje.AddDays(10), disponivel.Data("dataMenorSaldo"));
+
+        await cliente.CriarAsync("lancamentos", Lancar.Dados(banco, Lancar.Item(-50_000), Hoje.AddDays(20)));
+        var negativo = await cliente.LerAsync("/api/relatorios/disponivel");
+
+        Assert.Equal(0, negativo.GetProperty("disponivelCentavos").GetInt64());
+        Assert.Equal(-20_000, negativo.GetProperty("menorSaldoCentavos").GetInt64());
+    }
+
+    [Fact]
     public async Task CartaoUsaVencimentoDaFaturaELimite()
     {
         var cliente = await servidor.NovoCliente().CadastrarAsync();

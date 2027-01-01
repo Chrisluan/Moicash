@@ -52,6 +52,15 @@ public sealed record ResultadoSimulacao(
     DateOnly Ate,
     IReadOnlyList<MesSimulado> Meses);
 
+public sealed record DisponivelParaGastar(
+    string Moeda,
+    long DisponivelCentavos,
+    long ReservaCentavos,
+    long MenorSaldoCentavos,
+    DateOnly DataMenorSaldo,
+    DateOnly Ate,
+    bool CartaoSemContaDePagamento);
+
 public sealed class ServicoSimulacao(
     FinancasContexto contexto,
     SessaoAtual sessao,
@@ -90,12 +99,7 @@ public sealed class ServicoSimulacao(
         var cartao = conta.Tipo == TipoConta.Cartao
             ? await quadros.Visiveis().AsNoTracking().SingleAsync(c => c.Id == conta.Id, cancelamento)
             : null;
-        var legiveis = sessao.ContasLegiveis();
-        var caixa = await contexto.Contas
-            .Where(c => c.Moeda == conta.Moeda && c.IncluirNoTotal && !c.Arquivada && Disponiveis.Contains(c.Tipo))
-            .Where(c => legiveis == null || legiveis.Contains(c.Id))
-            .Select(c => c.Id)
-            .ToListAsync(cancelamento);
+        var caixa = await CaixaAsync(conta.Moeda, cancelamento);
         var pagadora = cartao is null ? conta.Id : cartao.ContaPagamentoId ?? Guid.Empty;
         if (!caixa.Contains(pagadora))
         {
@@ -151,8 +155,7 @@ public sealed class ServicoSimulacao(
             motivos.Add(MotivoSimulacao.ParcelasAlemDaPrevisao);
         }
 
-        if (await quadros.Visiveis().AnyAsync(
-            c => c.ContaPagamentoId == null && !c.Conta.Arquivada && c.Conta.Moeda == conta.Moeda, cancelamento))
+        if (await HaCartaoSemContaDePagamentoAsync(conta.Moeda, cancelamento))
         {
             motivos.Add(MotivoSimulacao.CartaoSemContaDePagamento);
         }
@@ -177,6 +180,42 @@ public sealed class ServicoSimulacao(
             avaliacao.Ate,
             PorMes(saldos, hoje, avaliacao.Ate, parcelas));
     }
+
+    /// <summary>O maior gasto, feito hoje, que não deixa nenhum dia previsto abaixo da reserva.</summary>
+    public async Task<DisponivelParaGastar> DisponivelAsync(string moeda, CancellationToken cancelamento)
+    {
+        sessao.Exigir(Modulo.Relatorios, NivelAcesso.Leitura);
+        var valida = Conta.ValidarMoeda(moeda);
+        await using var retrato = await contexto.Database.BeginTransactionAsync(
+            System.Data.IsolationLevel.RepeatableRead, cancelamento);
+        var hoje = await calendario.HojeAsync(cancelamento);
+        var caixa = await CaixaAsync(valida, cancelamento);
+        var ate = hoje.AddMonths(SimulacaoCompra.MesesObservadosNoMinimo);
+        var (saldos, reserva) = await fluxo.ProjetarCaixaAsync(hoje, ate, caixa, cancelamento);
+        var menor = saldos.Min();
+        return new DisponivelParaGastar(
+            valida,
+            Math.Max(0, menor - reserva),
+            reserva,
+            menor,
+            hoje.AddDays(saldos.IndexOf(menor)),
+            ate,
+            await HaCartaoSemContaDePagamentoAsync(valida, cancelamento));
+    }
+
+    private async Task<List<Guid>> CaixaAsync(string moeda, CancellationToken cancelamento)
+    {
+        var legiveis = sessao.ContasLegiveis();
+        return await contexto.Contas
+            .Where(c => c.Moeda == moeda && c.IncluirNoTotal && !c.Arquivada && Disponiveis.Contains(c.Tipo))
+            .Where(c => legiveis == null || legiveis.Contains(c.Id))
+            .Select(c => c.Id)
+            .ToListAsync(cancelamento);
+    }
+
+    private Task<bool> HaCartaoSemContaDePagamentoAsync(string moeda, CancellationToken cancelamento) =>
+        quadros.Visiveis().AnyAsync(
+            c => c.ContaPagamentoId == null && !c.Conta.Arquivada && c.Conta.Moeda == moeda, cancelamento);
 
     private static List<ParcelaSimulada> Parcelar(ConsultaSimulacao consulta, Cartao? cartao, DateOnly data) =>
         SimulacaoCompra.Parcelar(

@@ -6514,6 +6514,34 @@
         }
       }
     },
+    "/api/relatorios/disponivel": {
+      "get": {
+        "tags": [
+          "Relatorios"
+        ],
+        "parameters": [
+          {
+            "name": "moeda",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DisponivelParaGastar"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/relatorios/balanco": {
       "get": {
         "tags": [
@@ -9737,6 +9765,46 @@
             "items": {
               "$ref": "#/components/schemas/Dica"
             }
+          }
+        }
+      },
+      "DisponivelParaGastar": {
+        "required": [
+          "moeda",
+          "disponivelCentavos",
+          "reservaCentavos",
+          "menorSaldoCentavos",
+          "dataMenorSaldo",
+          "ate",
+          "cartaoSemContaDePagamento"
+        ],
+        "type": "object",
+        "properties": {
+          "moeda": {
+            "type": "string"
+          },
+          "disponivelCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "reservaCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "menorSaldoCentavos": {
+            "type": "integer",
+            "format": "int64"
+          },
+          "dataMenorSaldo": {
+            "type": "string",
+            "format": "date"
+          },
+          "ate": {
+            "type": "string",
+            "format": "date"
+          },
+          "cartaoSemContaDePagamento": {
+            "type": "boolean"
           }
         }
       },

@@ -42,6 +42,11 @@ public static class Endpoints
             ServicoSimulacao servico,
             CancellationToken cancelamento) =>
             TypedResults.Ok(await servico.SimularAsync(consulta, cancelamento)));
+        grupo.MapGet("/disponivel", async (
+            string? moeda,
+            ServicoSimulacao servico,
+            CancellationToken cancelamento) =>
+            TypedResults.Ok(await servico.DisponivelAsync(moeda ?? Conta.MoedaPadrao, cancelamento)));
         grupo.MapGet("/balanco", async (
             DateOnly data,
             string? moeda,

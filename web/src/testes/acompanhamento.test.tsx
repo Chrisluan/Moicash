@@ -75,6 +75,17 @@ function cadastrar() {
   responder('GET /api/metas/acompanhamento', { corpo: [andamento] })
   responder('GET /api/relatorios/resumo', { corpo: resumo })
   responder('GET /api/relatorios/fluxo-diario', { corpo: fluxoDiario })
+  responder('GET /api/relatorios/disponivel', {
+    corpo: {
+      moeda: 'BRL',
+      disponivelCentavos: 2500,
+      reservaCentavos: 5000,
+      menorSaldoCentavos: 7500,
+      dataMenorSaldo: '2026-12-10',
+      ate: '2027-12-02',
+      cartaoSemContaDePagamento: false,
+    },
+  })
   responder('GET /api/contas/saldos', {
     corpo: { ate: '2026-12-31', contas: [], totais: [{ moeda: 'BRL', confirmadoCentavos: 700, projetadoCentavos: 900 }] },
   })
@@ -91,14 +102,15 @@ test('visão geral mostra os quadros na ordem salva e guarda a mudança', async 
   expect(await screen.findByText('Acima do limite')).toBeInTheDocument()
   expect(await screen.findByText(moeda(12000))).toBeInTheDocument()
   const titulos = () => screen.getAllByRole('heading', { level: 2 }).map((titulo) => titulo.textContent)
-  expect(titulos()).toEqual(['Evolução do saldo', 'Metas', 'Saldos', 'Gastos por categoria'])
+  expect(titulos()).toEqual(['Pode gastar sem comprometer nada', 'Evolução do saldo', 'Metas', 'Saldos', 'Gastos por categoria'])
+  expect(await screen.findByText(moeda(2500))).toBeInTheDocument()
 
   await userEvent.click(screen.getByRole('button', { name: 'Personalizar' }))
   const janela = within(await screen.findByRole('dialog'))
   await userEvent.click(janela.getByRole('button', { name: 'Subir Saldos' }))
   await userEvent.click(janela.getByRole('switch', { name: 'Gastos por categoria' }))
   await userEvent.click(janela.getByRole('button', { name: 'Salvar' }))
-  await waitFor(() => expect(titulos()).toEqual(['Evolução do saldo', 'Saldos', 'Metas']))
+  await waitFor(() => expect(titulos()).toEqual(['Pode gastar sem comprometer nada', 'Evolução do saldo', 'Saldos', 'Metas']))
   expect(enviada('PUT /api/preferencias')).toEqual({
     painel: ['saldos', 'metas'],
     avisarVencimentos: true,

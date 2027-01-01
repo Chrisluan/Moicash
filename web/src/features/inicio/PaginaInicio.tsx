@@ -8,6 +8,7 @@ import { useCadastro } from '@/features/cadastros/recursos'
 import { usePerfil } from '@/features/conta/usePerfil'
 import { ConfigurarPainel } from '@/features/inicio/ConfigurarPainel'
 import { CartaoQuadro } from '@/features/inicio/CartaoQuadro'
+import { DisponivelParaGastar } from '@/features/inicio/DisponivelParaGastar'
 import { FluxoDoMes } from '@/features/inicio/FluxoDoMes'
 import { quadros } from '@/features/inicio/quadros'
 import { SeletorPeriodo } from '@/features/inicio/SeletorPeriodo'
@@ -69,13 +70,15 @@ function Conteudo() {
   const visiveis = preferencias.painel.filter((quadro) =>
     quadros[quadro].modulos.some((modulo) => (perfil?.acessos[modulo] ?? 'nenhum') !== 'nenhum'),
   )
+  const comRelatorios = (perfil?.acessos.relatorios ?? 'nenhum') !== 'nenhum'
   return (
     <>
+      {comRelatorios && <DisponivelParaGastar />}
       <SeletorPeriodo />
       {periodo.de > periodo.ate ? (
         <Vazio titulo="Período inválido" descricao="A data inicial precisa ser anterior à final." />
       ) : (
-        <Quadros visiveis={visiveis} comFluxo={(perfil?.acessos.relatorios ?? 'nenhum') !== 'nenhum'} periodo={periodo} />
+        <Quadros visiveis={visiveis} comFluxo={comRelatorios} periodo={periodo} />
       )}
     </>
   )
